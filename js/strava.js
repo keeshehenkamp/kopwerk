@@ -2,28 +2,56 @@
 /* ================= Strava ================= */
 /* Tokens staan in state.strava (dus gesynchroniseerd, niet in back-ups); het geheim staat alleen in de Worker. */
 const stravaReady=()=>!!(CONFIG.strava&&CONFIG.strava.clientId&&CONFIG.strava.worker);
-const stravaRedirect=()=>location.origin+location.pathname;
+/* Strava stuurt na het inloggen terug naar de Worker (/callback); die stuurt door naar deze pagina of, in de iPhone-app,
+   naar nl.kopwerk.app://strava. `state` draagt een eenmalige code mee, zodat alleen een koppeling die hier begon telt. */
+const stravaApp=()=>!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+const stravaBack=()=>stravaApp()?'app':location.origin+location.pathname;
 let stravaBusy=false;
 function stravaConnect(){
-  const q=new URLSearchParams({client_id:CONFIG.strava.clientId,response_type:'code',redirect_uri:stravaRedirect(),approval_prompt:'auto',scope:'activity:read_all'});
-  location.href='https://www.strava.com/oauth/authorize?'+q;
+  const n=Math.random().toString(36).slice(2)+Date.now().toString(36);
+  try{localStorage.setItem('kw-strava-state',n)}catch(e){}
+  const q=new URLSearchParams({client_id:CONFIG.strava.clientId,response_type:'code',redirect_uri:CONFIG.strava.worker+'/callback',
+    approval_prompt:'auto',scope:'activity:read_all',state:n+'|'+stravaBack()});
+  if(!stravaApp())return void(location.href='https://www.strava.com/oauth/authorize?'+q);
+  /* in de app: inloggen in een browservenster boven de app (met de Strava-app als die er is), terug via appUrlOpen */
+  const url='https://www.strava.com/oauth/mobile/authorize?'+q,B=Capacitor.Plugins.Browser;
+  if(B)B.open({url,presentationStyle:'popover'});else window.open(url,'_blank');
 }
+/* in de app: Strava komt terug op nl.kopwerk.app://strava?code=... */
+(function(){
+  if(!stravaApp()||!stravaReady())return;
+  const A=Capacitor.Plugins.App;if(!A)return;
+  A.addListener('appUrlOpen',ev=>{
+    const u=String(ev&&ev.url||'');if(!u.startsWith('nl.kopwerk.app://strava'))return;
+    const B=Capacitor.Plugins.Browser;if(B)B.close().catch(()=>{});
+    stravaFinish(new URLSearchParams(u.split('?')[1]||''));
+  });
+})();
 async function stravaTokenCall(body){
   const r=await fetch(CONFIG.strava.worker+'/token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   const t=await r.json().catch(()=>({}));if(!r.ok||!t.access_token)throw new Error('token');return t;
 }
-/* terugkomst van Strava na het koppelen: ?code=...&scope=... */
+/* terugkomst van Strava op de website: ?code=...&scope=...&state=... */
 async function stravaCallback(){
   const q=new URLSearchParams(location.search);if(!q.has('code')&&!q.has('error'))return false;
-  history.replaceState(null,'',stravaRedirect());
-  if(q.get('error')||!/activity:read/.test(q.get('scope')||''))return toast('Strava is niet gekoppeld. Geef toegang tot je activiteiten om ritten op te halen.'),true;
+  history.replaceState(null,'',location.pathname+location.hash);
+  await stravaFinish(q);return true;
+}
+async function stravaFinish(q){
+  let n=null;try{n=localStorage.getItem('kw-strava-state');localStorage.removeItem('kw-strava-state')}catch(e){}
+  if(q.get('error')||!/activity:read/.test(q.get('scope')||''))return toast('Strava is niet gekoppeld. Geef toegang tot je activiteiten om ritten op te halen.');
+  if(!n||q.get('state')!==n)return toast('Koppelen met Strava lukte niet. Probeer het opnieuw.');
   try{
     const t=await stravaTokenCall({code:q.get('code')});
     state.strava={access:t.access_token,refresh:t.refresh_token,exp:t.expires_at,name:t.athlete?[t.athlete.firstname,t.athlete.lastname].filter(Boolean).join(' '):'',since:Math.floor(Date.now()/1000)-60*86400};
     save();render();toast('Strava is gekoppeld. Je ritten van de laatste twee maanden worden opgehaald.');
     stravaFetch(true);
   }catch(e){toast('Koppelen met Strava lukte niet. Probeer het opnieuw.')}
-  return true;
+}
+/* ontkoppelen: ook bij Strava de toegang intrekken; lukt dat niet (geen verbinding), dan toch hier los */
+function stravaOff(){
+  const s=state.strava;delete state.strava;save();render();toast('Strava is ontkoppeld.');
+  if(s&&s.access&&stravaReady())fetch(CONFIG.strava.worker+'/revoke',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:s.access})}).catch(()=>{});
 }
 async function stravaGet(path){
   const s=state.strava;

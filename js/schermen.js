@@ -595,7 +595,7 @@ function profileCard(){
    waar ritten van Garmin, Wahoo en Strava vanzelf binnenkomen */
 function linkCard(){
   const s=state.strava;
-  const str=!stravaReady()?'':s?`<div class="li"><span class="w"><b>Strava gekoppeld${s.name?' · '+esc(s.name):''}</b><span>${s.checked?'Bijgewerkt om '+pad(new Date(s.checked).getHours())+':'+pad(new Date(s.checked).getMinutes()):'Ritten komen vanzelf binnen'}</span></span><span class="row"><button class="btn small" data-act="stravaFetch">Nu ophalen</button><button class="btn small warn" data-act="stravaOff">Ontkoppelen</button></span></div>`
+  const str=!stravaReady()?'':s?`<div class="li"><span class="w"><b>Strava</b><span>${[s.name?esc(s.name):'Gekoppeld',s.checked?'bijgewerkt '+pad(new Date(s.checked).getHours())+':'+pad(new Date(s.checked).getMinutes()):'ritten komen vanzelf binnen'].join(' · ')}</span></span><span class="row"><button class="btn small" data-act="stravaFetch">Nu ophalen</button><button class="btn small warn" data-act="stravaOff">Ontkoppelen</button></span></div>`
     :`<div class="li"><span class="w"><b>Strava</b></span><button class="btn small" data-act="stravaConnect">Koppel Strava</button></div>`;
   const soon=(t,s)=>`<div class="li"><span class="w"><b>${t}</b><span>${s}</span></span></div>`;
   const str2=stravaReady()?str:soon('Strava','Ritten vanzelf ophalen · binnenkort');

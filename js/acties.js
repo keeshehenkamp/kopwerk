@@ -248,7 +248,7 @@ const actions={
   },
   stravaConnect(){stravaConnect()},
   stravaFetch(){stravaFetch(true)},
-  stravaOff(){delete state.strava;save();render();toast('Strava is ontkoppeld.')},
+  stravaOff(){stravaOff()},
   calEdit(d){ui.calEdit=ui.calEdit===d.k?null:d.k;ui.avSel=null;render()},
   perf(d){ui.perf=+d.p;render()},
   theme(d,el){setTheme(el.value);render()},
@@ -340,7 +340,7 @@ const actions={
   kaartZoom(d){kaartZoom(+d.d)}
 };
 /* acties die je met één tik kunt terugdraaien: de melding erna krijgt 'Ongedaan maken' */
-const UNDO=new Set(['stravaOff','healthDrop','healthUndo','healthBetter','saveHealth','missedWhy','setFtp']);
+const UNDO=new Set(['healthDrop','healthUndo','healthBetter','saveHealth','missedWhy','setFtp']);
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]');if(!el)return;
   const k=el.dataset.act,a=actions[k];if(!a)return;

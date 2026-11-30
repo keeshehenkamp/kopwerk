@@ -1,0 +1,38 @@
+# Strava-koppeling aanzetten
+
+De koppeling zit in de app (Profiel, Koppelingen, knop "Koppel Strava"). Hij staat uit tot `CONFIG.strava` in `js/config.js` is ingevuld. Daarvoor zijn twee dingen nodig die alleen Kees kan maken: een Strava-app en een klein stukje server bij Cloudflare.
+
+## Hoe het werkt
+
+1. Je tikt op "Koppel Strava". Strava vraagt of Kopwerk je activiteiten mag lezen (niet schrijven).
+2. Strava stuurt je terug naar de Worker bij Cloudflare. Die stuurt je door naar de website of naar de iPhone-app (`nl.kopwerk.app://strava`). Zo is er bij Strava maar één callback-domein nodig: dat van de Worker.
+3. De Worker ruilt de code om voor een sleutel. Het Strava-geheim staat alleen in de Worker, nooit in de app.
+4. Kopwerk haalt je fietsritten op (de eerste keer van de laatste twee maanden), daarna elk uur. Elke rit wordt naast de training van die dag gelegd.
+5. Ontkoppelen trekt de toegang ook bij Strava in (`/revoke`).
+
+## Stappen voor Kees
+
+1. **Cloudflare-account** maken op dash.cloudflare.com (gratis).
+2. **Worker maken**: Workers & Pages, Create, Worker, naam `kopwerk-strava`, Deploy. Daarna Edit code, de inhoud van `worker/strava-worker.js` erin plakken, Deploy. Noteer het adres, bijvoorbeeld `https://kopwerk-strava.<jouwnaam>.workers.dev`.
+3. **Strava-app maken** op strava.com/settings/api:
+   - Application Name: Kopwerk. Category: Training. Website: het adres van de webversie.
+   - Authorization Callback Domain: alleen het domein van de Worker, zonder `https://`, bijvoorbeeld `kopwerk-strava.<jouwnaam>.workers.dev`.
+   - Een icoon uploaden (het Kopwerk-logo).
+   - Noteer de Client ID en het Client Secret.
+4. **Worker instellen**: in de Worker, Settings, Variables and Secrets:
+   - `STRAVA_CLIENT_ID` als tekst: de Client ID.
+   - `STRAVA_CLIENT_SECRET` als Secret: het Client Secret.
+5. **Client ID en Worker-adres aan Claude geven.** Die komen in `js/config.js` (dat zijn openbare gegevens, geen geheim).
+
+## Voor andere gebruikers
+
+- Een nieuwe Strava-app werkt eerst alleen voor jezelf (1 sporter). In de Strava API-instellingen kun je zelf naar 10 sporters. Voor meer stuur je de app ter beoordeling in (Developer Program-formulier), met schermafbeeldingen van de knop en van elke plek waar Strava-gegevens staan. Strava belooft geen termijn en geen goedkeuring.
+- Volgens het Strava API Policy (geldig vanaf 1 juni 2026) hoort bij een gewone app een betaald Strava-abonnement van de ontwikkelaar (art. 3.3).
+
+## Open punt: bewaren
+
+Het Strava API Policy staat maar zeven dagen bewaren toe (art. 6.2: "You may not retain Strava Data in your cache for longer than seven (7) days") en verbiedt AI-gebruik van de gegevens (art. 5.3). Kopwerk bewaart een opgehaalde rit nu blijvend. Voor jezelf is dat geen probleem, maar voor de beoordeling door Strava wel. Opties: navragen bij developers@strava.com, ritten van Strava na zeven dagen weghalen, of andere gebruikers hun ritten laten binnenkomen via Apple Gezondheid (daar komen ritten van Strava, Garmin en Wahoo ook terecht).
+
+## iPhone-app
+
+In de app opent het inloggen bij Strava in een browservenster boven de app (`@capacitor/browser`); Strava stuurt terug naar `nl.kopwerk.app://strava`, dat de app opvangt (`@capacitor/app`, `appUrlOpen`). Daarvoor moet het iOS-project de URL-scheme `nl.kopwerk.app` registreren (Info.plist, `CFBundleURLTypes`) en beide plugins hebben.
