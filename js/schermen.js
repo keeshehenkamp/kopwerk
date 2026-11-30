@@ -132,7 +132,7 @@ function settingsForm(first){
         <div><label class="f" for="s-evkm">Afstand in km</label><input type="number" id="s-evkm" min="20" max="400" value="${ev.id?'':ev.km||''}" placeholder="optioneel"></div>`:''}
       </div>
       ${E?`<p class="small muted" style="margin-top:10px">${E.v.length===1?evVarTxt(E.v[0])+'. ':''}Meestal ${esc(E.maand)}. Richtwaarden.</p>`:''}
-      ${first?'':evNotice(cur)}</details>`;
+      ${first?'':evNotice(cur)}${first||cur.id!==(ev.id||(ev.name||ev.kind?'eigen':''))?'':profileCard()}</details>`;
   const niv=p.niveau||'',nivNow=NIVEAU[(ui.draft&&ui.draft['s-niv'])||niv||(first?'recreant':'')];
   return `<div class="stack">
     <div class="card stack"${hid(0)}>${sech('tacc',I.target,'Wat wil je bereiken?')}
@@ -277,7 +277,7 @@ function dayCard(d,tk){
       ${act}`;
   }
   const m=d.health&&d.health.during?`${healthWord(d.health.h).replace(/^./,c=>c.toUpperCase())} gemeld`:d.o.skip?'Overgeslagen':'';
-  return `<div class="wcard day"><h3>Rustdag</h3>${m?`<div class="m">${m}</div>`:''}</div><div class="dacts">${d.iso===tk&&!(d.health&&d.health.during)?logBtn(d,'Toch iets gedaan'):''}${canRide()?'<button class="btn" data-act="vrij">Vrij rijden</button>':''}<button class="btn" data-act="openDay" data-iso="${d.iso}">Toch trainen</button></div>`;
+  return `<div class="wcard day"><h3>Rustdag</h3>${m?`<div class="m">${m}</div>`:''}</div><div class="dacts">${canRide()?'<button class="btn" data-act="vrij">Vrij rijden</button>':''}</div><div class="row dlinks">${d.iso===tk&&!(d.health&&d.health.during)?`<button class="link small" data-act="openLog" data-iso="${d.iso}">Al gedaan</button>`:''}<button class="link small" data-act="openDay" data-iso="${d.iso}">Toch trainen</button></div>`;
 }
 /* na een geplande training die voorbij is en waarvan de app niets weet: buiten gereden, iets anders gedaan, of niet gedaan.
    Geen vraag als je die dag reed, als je dezelfde training die week op een andere dag deed, of als hij is doorgeschoven.
@@ -308,7 +308,7 @@ function weekAskCard(today){
   const mon=parseISO(k),sun=addDays(mon,6),nxt=k!==iso(mondayOf(today));
   const span=`${mon.getDate()}${mon.getMonth()!==sun.getMonth()?' '+MONTHS[mon.getMonth()].slice(0,3):''} – ${sun.getDate()} ${MONTHS[sun.getMonth()].slice(0,3)}`;
   return `<div class="card wkask"><div class="sthead"><div>${sech('tgreen',I.clock,`Tijd ${nxt?'volgende week':'deze week'}`)}
-      <p class="small muted" style="margin-top:3px">Week ${weekNo(mon)} · ${span}</p></div></div>
+      <p class="small muted" style="margin-top:3px">${span}</p></div></div>
     <div style="margin-top:14px">${availEditor(k)}</div>
     <div class="row" style="margin-top:12px"><button class="btn pri" data-act="wkAskDone" data-k="${k}">Klaar</button></div></div>`;
 }
@@ -321,13 +321,13 @@ function whyHTML(plan){
   const tijd=K==='event'||!sum.m?'':`${durTxt(sum.m)} gepland van ${durTxt(availM)}.${free>=60&&idealM-sum.m<45?' Meer helpt deze week niet.':free>=30?' De rest is rust.':''}`;
   const pf=plan.ctx.toGo!=null&&evProfile(state.event),PS=pf&&profileSummary(pf,state.profile.ftp,state.profile.weight||75);
   const chk=plan.ctx.toGo!=null&&evCheck(state,state.event,new Date());
-  const evt=PS?`${esc(pf.naam)}: ${Math.round(pf.afstand_km)} km${pf.hoogtemeters?`, ${Math.round(pf.hoogtemeters).toLocaleString('nl-NL')} hoogtemeters`:''}${PS.climbs.length?`, ${PS.climbs.length} hellingen van meestal ${durTxt(Math.max(1,Math.round(PS.median)))}`:''}.`:'';
+  const evt=PS?`${esc(pf.naam.replace(/ \(\d+ km\)$/,''))}: ${Math.round(pf.afstand_km)} km${pf.hoogtemeters?`, ${Math.round(pf.hoogtemeters).toLocaleString('nl-NL')} hoogtemeters`:''}${PS.climbs.length?`, ${PS.climbs.length} hellingen van meestal ${durTxt(Math.max(1,Math.round(PS.median)))}`:''}.`:'';
   const evc=chk&&chk.st!=='ok'?`${chk.st==='krap'?'Krap':'Waarschijnlijk te zwaar'}: je bent op de dag ongeveer ${durTxt(r5(chk.h*60))} onderweg. Bij Profiel kun je een kortere afstand kiezen.`:'';
   const tr=plan.trend,ftpT=tr?`Van ${tr.from} naar ${tr.to} W. ${plan.stalled?'Weinig groei, dus deze weken ligt het accent anders.':tr.stall?'Weinig groei.':'Dit werkt, dus we gaan door.'}`:'';
   const bk=plan.ctx.toGo==null&&state.block,bkTxt=bk?blockLine().replace(/<[^>]+>/g,''):'';
   const rows=[['Deze week',esc(plan.label)+'. '+phaseTxt],['Doel',bkTxt],[prof===goal?goal.name:prof.name,esc(prof.plan)],['Jouw tijd',tijd],['Evenement',[evt,evc].filter(Boolean).join(' ')],['Aangepast',rodeTxt(plan)],['FTP-test',ftpT],
     ['Zwaarte',state.levelAdj?`De zware trainingen staan een stap ${state.levelAdj>0?'zwaarder':'lichter'}. <button class="link" data-act="resetAdj">Terugzetten</button>`:'']].filter(r=>r[1]);
-  return `<details class="why"><summary>Waarom dit schema?</summary><dl class="whyl">${rows.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('')}</dl></details>`;
+  return `<details class="why"><summary>Waarom dit schema?</summary><dl class="whyl">${rows.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>${canRide()?'<p style="margin-top:10px"><button class="link small" data-act="zwoWeek">Week naar Zwift</button></p>':''}</details>`;
 }
 /* aangepast aan wat je echt deed: zwaarder of rustiger dan gepland */
 function rodeTxt(plan){
@@ -356,7 +356,7 @@ function weekCard(today){
   return `<div class="card wk"><div class="wkhead"><div>${sech('tblue',ICON.schema,`Week ${weekNo(mon)}`)}<p class="small muted">${sub.join(' · ')}</p></div></div>
     <div class="prog"><i style="width:${sum.m?Math.min(100,Math.round(doneM/sum.m*100)):0}%"></i></div>
     <div class="kvl"><span><b>${Math.min(wk.length,planned.length)}/${planned.length}</b> trainingen</span><span><b>${durTxt(doneM)}</b> van ${durTxt(sum.m)}</span></div>
-    <div class="row spread" style="margin-top:6px;align-items:flex-start;flex-wrap:nowrap">${whyHTML(plan)}${canRide()?'<button class="btn small" data-act="zwoWeek">Zwift</button>':''}</div></div>`;
+    <div style="margin-top:6px">${whyHTML(plan)}</div></div>`;
 }
 function vandaagView(){
   if(!state.setup)return setupView();
@@ -401,7 +401,7 @@ function trainingView(){
   if(day){
     const types=[['','Automatisch']].concat(Object.entries(TYPES).filter(([k])=>!isFtpTest(k)).map(([k,t])=>[k,t.name]));
     const ty=`<div class="form"><div><label class="f" for="m-type">Soort training</label>${sel('id="m-type" data-chg="ovType"',w?types:[['','Rust']].concat(types.slice(1)),day.o.type||'')}</div></div>`;
-    adjust=w?(day.o.type?'<button class="link small" data-act="pickAlt" data-t="">Terug naar de training van het schema</button>':''):`<div class="card stack"><h3>Toch trainen</h3>${ty}</div>`;
+    adjust=w?(day.o.type?'<button class="link small" data-act="pickAlt" data-t="">Terug naar de training van het schema</button>':''):`<div class="stack"><h3>Toch trainen</h3><div class="row">${['herstel','duur'].map(k=>`<button class="btn" data-act="pickAlt" data-t="${k}">${TYPES[k].name}</button>`).join('')}</div><details class="why"><summary>Andere training</summary><div style="margin-top:10px">${ty}</div></details></div>`;
   }
   if(w&&w.own)return `${back}<div class="head"><div><h1>Eigen rit</h1><p>${title}</p></div></div>
     <div class="stack"><div class="nrow"><div class="tacc"><b>${durTxt(w.minutes)}</b><span>duur</span></div><div class="tblue"><b>${w.tss}</b><span>TSS · ${OWN_E[w.e]}</span></div></div>
@@ -497,7 +497,7 @@ function progressCard(){
     const i=Math.round(f*(N-1)),p=pts[i],v=p.fut||p.v;
     return {x:i/(N-1),html:`<span>Week ${weekNo(p.m)} · ${dt(p.m)}${i===N0-1?' · nu':''}</span><span><b>${v||'–'} W</b> ${p.fut?(bl?'volgens schema':'verwacht'):p.prob&&v===p.prob?'waarschijnlijk':p.est?'geschat':'ingesteld'}</span>${p.prob&&p.est&&p.est!==v?`<span>Uit je ritten ${p.est} W</span>`:goal&&v&&goal>v?`<span>Nog ${goal-v} W tot je doel</span>`:''}`};
   };
-  const ftpCard=`<div class="card"><div class="bignum tacc"><span>${pr||est?'Geschatte FTP':'FTP'}</span><b>${head}<i>W ±${ftpMargin(head)}</i></b><small>${nl(hk.toFixed(1))} W/kg${up?` · <em class="up">+${up} W</em> door je trainingen sinds ${dt(parseISO(pr.a0))}`:''}</small></div>
+  const ftpCard=`<div class="card"><div class="bignum tacc"><span>${pr||est?'Geschatte FTP':'FTP'}</span><b>${head}<i>W ±${ftpMargin(head)}</i></b><small>${nl(hk.toFixed(1))} W/kg${up?` · <em class="up">+${up} W</em> door je trainingen sinds ${dt(parseISO(pr.a0))}`:''}${head!==state.profile.ftp?` · ingesteld ${state.profile.ftp} W`:''}</small></div>
     ${goalHTML}
     <div class="chart" data-scrub="ftp" style="height:170px;margin-top:14px"><svg viewBox="0 0 1000 200" preserveAspectRatio="none" role="img" aria-label="Je FTP: was, nu en verwacht">
       <line x1="${X(N0-1)}" x2="${X(N0-1)}" y1="0" y2="200" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"/>
@@ -584,12 +584,11 @@ function profileCard(){
   const S=profileSummary(p,state.profile.ftp,state.profile.weight||75),k=evKind(state),K=EVENTS[k];
   const rows=S.climbs.slice(0,15).map(c=>`<tr><td>${esc(c.naam)}</td><td>${nl((+c.lengte_km).toFixed(1))} km</td><td>${nl((+c.gemiddeld_pct).toFixed(1))}%${c.max_pct?` <span class="muted">max ${Math.round(c.max_pct)}%</span>`:''}</td><td>${clock(c.min*60)}</td><td>${c.watt} W</td></tr>`).join('');
   const how=S.climbs.length?`De hellingen duren voor jou meestal ${durTxt(Math.max(1,Math.round(S.median)))}${S.longest>S.median*1.5?`, de langste ${durTxt(Math.round(S.longest))}`:''}.`:'';
-  return `<div class="card stack"><div><h2>${esc(p.naam)}</h2>
-      <p class="muted small" style="margin-top:4px">${Math.round(p.afstand_km)} km${p.hoogtemeters?` · ${Math.round(p.hoogtemeters).toLocaleString('nl-NL')} hoogtemeters`:''}${S.climbs.length?` · ${S.climbs.length} ${S.climbs.length===1?'helling':'hellingen'}`:''}</p></div>
-    <p style="max-width:70ch">${esc(p.kenmerken)}</p>
+  return `<details class="why evdet"><summary>${S.climbs.length?`${S.climbs.length} ${S.climbs.length===1?'helling':'hellingen'} en je schema`:'Over je evenement'}</summary><div class="stack" style="margin-top:10px">
+    ${p.kenmerken?`<p style="max-width:70ch">${esc(p.kenmerken)}</p>`:''}
     ${K?`<p class="small" style="max-width:70ch"><b style="font-weight:600">Je schema: ${esc(K.name.toLowerCase())}.</b> <span class="muted">${how}</span></p>`:''}
     ${rows?`<div class="scroll"><table><thead><tr><th>Helling</th><th>Lengte</th><th>Stijging</th><th>Jouw tijd</th><th>Richtvermogen</th></tr></thead><tbody>${rows}</tbody></table></div>${S.climbs.length>15?`<p class="small muted">En nog ${S.climbs.length-15} hellingen.</p>`:''}`:''}
-    ${p.lijst?'<p class="small muted">Richtwaarden; de route verschilt per jaar iets.</p>':''}</div>`;
+    </div></details>`;
 }
 /* Koppelingen staan altijd in beeld, ook wat nog komt: Strava (zodra de koppeling aan staat) en Apple Gezondheid in de iPhone-app,
    waar ritten van Garmin, Wahoo en Strava vanzelf binnenkomen */
@@ -607,7 +606,7 @@ function profielView(){
   return `<div class="head"><div><h1>Profiel</h1></div></div>
     <div class="stack">${settingsForm(false)}
     <div class="card stack">${sech('tyellow',I.sun,'Weergave')}<div class="form"><div><label class="f" for="s-theme">Licht of donker</label>${sel('id="s-theme" data-chg="theme"',[['auto','Zoals je apparaat'],['light','Licht'],['dark','Donker']],getTheme())}</div></div></div>
-    ${profileCard()}${acctCard()}${linkCard()}
+    ${acctCard()}${linkCard()}
     <div class="card"><div style="margin-bottom:6px">${sech('tgreen',I.data,'Je gegevens')}</div><div class="list">
       <div class="li"><span class="w"><b>Back-up</b></span><span class="row"><button class="btn small" data-act="backup">Downloaden</button><label class="btn small" style="cursor:pointer">Terugzetten<input type="file" accept=".json,application/json" data-chg="restore" style="position:absolute;opacity:0;width:1px;height:1px"></label></span></div>
       <div class="li"><span class="w"><b>Opnieuw beginnen</b></span><button class="btn small warn" data-act="wipe">Alles wissen</button></div></div></div></div>`;
