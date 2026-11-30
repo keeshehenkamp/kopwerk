@@ -50,6 +50,8 @@ Wat een App Store-lancering nu tegenhoudt:
 - [Claude] `tools/planner-test/` automatisch laten draaien bij elke push (headless browser), zodat ALLES GOED niet alleen met de hand gecontroleerd wordt.
 - [samen] `docs/onderbouwing.md` in de repo zetten.
 
+- [Claude] Eigen trainingen maken, bewaren, aanpassen en rijden in Trainingen (PR, 30-11-2026). Later te overwegen: een eigen training op een dag in het schema zetten.
+
 **Fase C: abonnement**
 
 - [Claude] Abonnement via Apple (StoreKit), met een proefperiode, betaalscherm, herstellen van aankopen. Een dienst als RevenueCat maakt dit en Android later veel eenvoudiger.

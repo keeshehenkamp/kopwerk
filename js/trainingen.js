@@ -422,3 +422,50 @@ function buildWorkout(type,T,L,lvl,opt){
   const IF=(p4/sec)**.25;
   return {id:`${type}-${T}-${L}-${lvl||0}${ob?'-b'+ob:''}${opt&&opt.kaal?'-k':''}`,b:ob||undefined,type,L,lvl:LADDER[type]?lvl:null,lvlMax:LADDER[type]?LADDER[type].steps.length:null,name:TYPES[type].name+(tag?' '+tag:''),desc:TYPES[type].desc,segs,sec,minutes:Math.round(sec/60),IF,tss:Math.round(sec/3600*IF*IF*100)};
 }
+/* ---------- eigen trainingen ----------
+   Zelf samengesteld in Trainingen (state.eigen): blokken en herhalingen. Een blok is {k:'blok',s,p,q,c}: duur in seconden,
+   vermogen in procent van je FTP (q = eindpunt als het blok oploopt of afloopt) en eventueel een cadans. Een herhaling is
+   {k:'herh',n,s,p,c,s2,p2,c2}: n keer s seconden op p%, met s2 seconden op p2% ertussen (niet na de laatste).
+   Een rit ervan heeft type 'eigen': hij telt mee in je belasting en als wat je reed, niet op de ladder van de planner. */
+const EIGEN_LIM={s:[5,6*3600],p:[20,300],n:[1,60],c:[40,140],tot:[300,6*3600],items:120};
+function eigenSegs(items){
+  const segs=[],L=items.length,mid=it=>((it.p||0)+(it.q||it.p||0))/200;
+  /* kd: de soort blok uit een training van de bibliotheek, zolang je het vermogen niet verandert */
+  const isW=it=>it.kd?it.kd==='work':mid(it)>=.76,nWork=items.filter(it=>it.k!=='herh'&&isW(it)).length;let w=0;
+  items.forEach((it,i)=>{
+    if(it.k==='herh'){const n=clamp(it.n|0,1,EIGEN_LIM.n[1]);
+      for(let j=0;j<n;j++){segs.push(S(it.s,it.p/100,null,`Interval ${j+1} van ${n}`,it.kd||(it.p>=76?'work':'steady'),it.c));if(j<n-1&&it.s2)segs.push(S(it.s2,it.p2/100,null,'Herstel',it.kd2||(it.p2>=76?'work':'rest'),it.c2))}
+      return}
+    const a=it.p/100,b=(it.q||it.p)/100,m=(a+b)/2;
+    let kind=it.kd||(m>=.76?'work':i===0&&L>1?'warmup':i===L-1&&L>1?'cooldown':m<.6&&i>0&&i<L-1?'rest':'steady');
+    const label=kind==='work'?(w++,nWork>1?`Blok ${w} van ${nWork}`:'Blok'):{warmup:'Warming-up',cooldown:'Cooling-down',rest:'Herstel'}[kind]||'Rustig';
+    segs.push(S(it.s,a,b,label,kind,it.c));
+  });
+  return segs;
+}
+function eigenWo(e){
+  const segs=eigenSegs(e.items||[]),sec=segs.reduce((x,s)=>x+s.d,0)||1;
+  let p4=0;for(const s of segs){const m=(s.a+s.b)/2;p4+=s.d*m**4}
+  const IF=(p4/sec)**.25;
+  return {id:'eigen-'+e.id,eid:e.id,type:'eigen',L:0,lvl:null,lvlMax:null,name:e.name||'Eigen training',desc:'',segs,sec,minutes:Math.round(sec/60),IF,tss:Math.round(sec/3600*IF*IF*100)};
+}
+/* een training uit de bibliotheek als begin van een eigen training: gelijke paren achter elkaar worden één herhaling */
+function eigenFromSegs(segs){
+  const same=(x,y)=>x&&y&&x.d===y.d&&x.a===y.a&&x.b===y.b&&(x.cad||0)===(y.cad||0),pc=v=>Math.round(v*100),out=[];
+  for(let i=0;i<segs.length;){
+    const A=segs[i],B=segs[i+1];let n=0;
+    if(B&&A.a===A.b&&B.a===B.b&&(A.a>B.a||A.a===B.a&&A.d<B.d&&(A.cad||0)!==(B.cad||0)))while(same(segs[i+2*n],A)&&same(segs[i+2*n+1],B))n++;
+    if(n>=1&&same(segs[i+2*n],A)){out.push({k:'herh',n:n+1,s:A.d,p:pc(A.a),c:A.cad||0,s2:B.d,p2:pc(B.a),c2:B.cad||0,kd:A.kind,kd2:B.kind});i+=2*n+1;continue}
+    if(n>=2){out.push({k:'herh',n,s:A.d,p:pc(A.a),c:A.cad||0,s2:B.d,p2:pc(B.a),c2:B.cad||0,kd:A.kind,kd2:B.kind});out.push({k:'blok',s:B.d,p:pc(B.a),q:0,c:B.cad||0,kd:B.kind});i+=2*n;continue}
+    out.push({k:'blok',s:A.d,p:pc(A.a),q:A.b!==A.a?pc(A.b):0,c:A.cad||0,kd:A.kind});i++;
+  }
+  return out.slice(0,EIGEN_LIM.items);
+}
+/* duur typen en tonen: 90 = 90 minuten, 1:30 = anderhalve minuut, 30s = dertig seconden, 1:00:00 = een uur */
+function durParse(v){
+  v=String(v||'').trim().toLowerCase().replace(',','.');if(!v)return 0;
+  if(/^\d+(\.\d+)?\s*s(ec)?$/.test(v))return Math.round(parseFloat(v));
+  if(v.includes(':')){const p=v.split(':').map(x=>+x||0);return Math.round(p.length>2?p[0]*3600+p[1]*60+p[2]:p[0]*60+p[1])}
+  const m=parseFloat(v);return isFinite(m)?Math.round(m*60):0;
+}
+const durFmt=s=>s>=3600?`${Math.floor(s/3600)}:${pad(Math.floor(s%3600/60))}:${pad(s%60)}`:`${Math.floor(s/60)}:${pad(s%60)}`;
