@@ -540,7 +540,7 @@ function rideView(){
   const speed=road&&r.dur?nl((r.dist/1000/(r.dur/3600)).toFixed(1)):'',tijd=[clock(r.dur),!outdoor&&!other&&r.planned&&Math.abs(r.planned-r.dur)>30?`tijd · van ${clock(r.planned)}`:'tijd'];
   const keyN=(run?[[km,'km'],tijd,[r.tss,'TSS']]:road?[[km,'km'],hm?[hm,'hoogtemeters']:null,tijd,hm?null:[r.tss,'TSS']]:[tijd,r.avgP?[r.avgP,'watt gemiddeld']:null,[r.tss,'TSS']]).filter(Boolean);
   const keyM=[road&&hm?`${r.tss} TSS`:'',!road&&!run&&km?km+' km':'',!road&&hm?hm+' hm':'',speed?`${speed} km/u`:'',road&&r.avgP?`${r.avgP} W gemiddeld`:'',r.np?`${r.np} W genormaliseerd`:'',r.kj?`${r.kj.toLocaleString('nl-NL')} kcal`:'',r.avgHr?`♥ ${r.avgHr} bpm${r.maxHr?`, max ${r.maxHr}`:''}`:''].filter(Boolean).join(' · ');
-  const keys=`<div><div class="nrow md ncol">${keyN.map(([v,k])=>`<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>${keyM?`<p class="small muted keym">${keyM}</p>`:''}</div>`;
+  const keys=`<div><div class="nrow md ncol">${keyN.map(([v,k])=>`<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>${keyM?`<p class="small muted keym">${keyM}</p>`:''}${r.strava?`<p class="small"><a class="onstrava" href="https://www.strava.com/activities/${+r.strava}" target="_blank" rel="noopener">View on Strava</a></p>`:''}</div>`;
   /* gevoel: eerst de vraag; na je antwoord een korte regel die je kunt aanpassen */
   const scale=rpeScale('rpe',r.rpe);
   const rpe=r.sim?'':r.rpe==null?`<div class="card stack"><h3>Hoe zwaar was het?</h3>${scale}</div>`

@@ -26,8 +26,19 @@ De koppeling zit in de app (Profiel, Koppelingen, knop "Koppel Strava"). Hij sta
 
 ## Voor andere gebruikers
 
-- Een nieuwe Strava-app werkt eerst alleen voor jezelf (1 sporter). In de Strava API-instellingen kun je zelf naar 10 sporters. Voor meer stuur je de app ter beoordeling in (Developer Program-formulier), met schermafbeeldingen van de knop en van elke plek waar Strava-gegevens staan. Strava belooft geen termijn en geen goedkeuring.
-- Volgens het Strava API Policy (geldig vanaf 1 juni 2026) hoort bij een gewone app een betaald Strava-abonnement van de ontwikkelaar (art. 3.3).
+Een nieuwe Strava-app werkt eerst alleen voor jezelf (1 sporter). Daarna:
+
+1. **Tot 10 sporters**: zelf ophogen in de Strava API-instellingen, zonder beoordeling (Strava, 1 juni 2026).
+2. **Meer dan 10**: de app ter beoordeling insturen via het Developer Program-formulier (link op developers.strava.com/docs/rate-limits). Strava vraagt schermafbeeldingen van de knop "Connect with Strava" en van elke plek waar Strava-gegevens staan. Strava belooft geen termijn en geen goedkeuring (API Policy 3.6).
+
+Wat Strava daarvoor eist:
+
+- Een privacybeleid dat online staat (API Policy 7.3). Het concept staat in `bedrijf/3-juridisch-appstore/privacybeleid.md` en is nog niet online.
+- Een betaald Strava-abonnement van de ontwikkelaar voor een gewone app (API Policy 3.3).
+- De officiële knop "Connect with Strava" (oranje of wit, 48 px hoog), ongewijzigd, die naar Strava's inlogpagina leidt. Download: developers.strava.com/downloads/1.1-Connect-with-Strava-Buttons.zip.
+- Wie naar de rit op Strava linkt, gebruikt de tekst "View on Strava" (vet, onderstreept of #FC5200). Dat staat in de app bij ritten van Strava.
+- Wie Strava noemt, zegt "Powered by Strava" of "Compatible with Strava", met het officiële logo los van het Kopwerk-logo. Download: developers.strava.com/downloads/1.2-Strava-API-Logos.zip.
+- Strava-gegevens alleen aan die gebruiker tonen (API Policy 2.3), niet voor AI gebruiken (5.3), en op verzoek binnen 48 uur verwijderen (2.5, 6.3).
 
 ## Open punt: bewaren
 
