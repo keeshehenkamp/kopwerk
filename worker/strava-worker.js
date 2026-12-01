@@ -33,8 +33,11 @@ export default{async fetch(req,env){
     /* oude manier, werkt tot juni 2027 */
     return pass(r.ok?r:await fetch('https://www.strava.com/oauth/deauthorize',{method:'POST',body:new URLSearchParams({access_token:b.token})}));
   }
-  /* alleen wat Kopwerk zelf gebruikt: je ritten en de meetgegevens van één rit */
-  if(/^\/api\/(athlete\/activities|activities\/\d+\/streams)$/.test(url.pathname)&&req.method==='GET')
+  /* een rit uit Kopwerk naar Strava (multipart, zoals Kopwerk hem maakt) */
+  if(url.pathname==='/upload'&&req.method==='POST')
+    return pass(await fetch('https://www.strava.com/api/v3/uploads',{method:'POST',headers:{Authorization:req.headers.get('Authorization')||'','Content-Type':req.headers.get('Content-Type')||''},body:req.body}));
+  /* alleen wat Kopwerk zelf gebruikt: je ritten, de meetgegevens van één rit en of een upload klaar is */
+  if(/^\/api\/(athlete\/activities|activities\/\d+\/streams|uploads\/\d+)$/.test(url.pathname)&&req.method==='GET')
     return pass(await fetch('https://www.strava.com/api/v3/'+url.pathname.slice(5)+url.search,{headers:{Authorization:req.headers.get('Authorization')||''}}));
   return new Response('{"error":"not found"}',{status:404,headers:cors});
 }};

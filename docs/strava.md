@@ -4,11 +4,12 @@ De koppeling zit in de app (Profiel, Koppelingen, knop "Koppel Strava"). Hij sta
 
 ## Hoe het werkt
 
-1. Je tikt op "Koppel Strava". Strava vraagt of Kopwerk je activiteiten mag lezen (niet schrijven).
+1. Je tikt op "Koppel Strava". Strava vraagt of Kopwerk je activiteiten mag lezen en ritten mag toevoegen.
 2. Strava stuurt je terug naar de Worker bij Cloudflare. Die stuurt je door naar de website of naar de iPhone-app (`nl.kopwerk.app://strava`). Zo is er bij Strava maar één callback-domein nodig: dat van de Worker.
 3. De Worker ruilt de code om voor een sleutel. Het Strava-geheim staat alleen in de Worker, nooit in de app.
 4. Kopwerk haalt je fietsritten op (de eerste keer van de laatste twee maanden), daarna elk uur. Elke rit wordt naast de training van die dag gelegd.
-5. Ontkoppelen trekt de toegang ook bij Strava in (`/revoke`).
+5. Een rit die je in Kopwerk reed, gaat vanzelf naar Strava als binnenrit (.tcx met vermogen, hartslag en cadans; `stravaPush`, Worker `/upload`). Daarna staat er "View on Strava" bij. Ritten van buiten of uit een bestand gaan niet terug. Wie bij het koppelen alleen lezen toestond, ziet "ook versturen".
+6. Ontkoppelen trekt de toegang ook bij Strava in (`/revoke`).
 
 ## Stappen voor Kees
 

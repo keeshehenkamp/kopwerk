@@ -373,6 +373,7 @@ async function storeRide(a){
     if((ride.type==='ramptest'||ride.std||ride.cal)&&ftpAdopt(e,old)){state.profile.ftp=e;logFtp(e);ride.ftpSet={from:old,to:e}}}
   state.rides.push(ride);if(before){ride.change=planDiff(before,ride);ui.planBefore={id:ride.id,snap:before}}save();
   await idb.put('s:'+ride.id,a.rec);await idb.del('active');
+  if(!a.sim&&typeof stravaPush==='function')stravaPush(ride,a.rec);
   ui.rideFrom=tabOf(ui.view);ui.deep=false;ui.rpeEdit=false;ui.streams={id:ride.id,rec:a.rec};ui.view='ride';ui.rideId=ride.id;
 }
 /* einde van de rit: over de finish, of op stop gedrukt. De rit staat stil (in 3D rolt de fietser uit) en je ziet je cijfers;

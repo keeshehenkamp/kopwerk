@@ -410,7 +410,7 @@ window.addEventListener('beforeunload',e=>{if(P&&(P.mode==='run'||P.mode==='paus
   if(new URLSearchParams(location.search).has('u'))history.replaceState(history.state,'',location.pathname+location.hash);
   /* uitnodiging voor een groepsrit: ?samen=CODE */
   {const sc=new URLSearchParams(location.search).get('samen');if(sc){history.replaceState(history.state,'',location.pathname+location.hash);if(state.setup)startVrij(sc)}}
-  if(stravaReady()&&!(await stravaCallback())&&state.strava&&Date.now()-(state.strava.checked||0)>36e5)stravaFetch(false);
+  if(stravaReady()&&!(await stravaCallback())&&state.strava){if(Date.now()-(state.strava.checked||0)>36e5)stravaFetch(false);stravaRetry()}
 })();
 /* ---------- nieuwe versie ----------
    Een app op je beginscherm of in een eigen venster houdt de pagina vast. Bij openen en bij terugkomen kijkt Kopwerk
