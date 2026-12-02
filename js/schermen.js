@@ -36,6 +36,7 @@ const I={
   say:ic('<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>'),
   aup:ic('<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>'),adown:ic('<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>'),
   done:ic('<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/>'),
+  heart:ic('<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>'),
   user:ic('<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>')
 };
 /* cijfer of feit met een icoon ervoor */
@@ -599,7 +600,9 @@ function linkCard(){
     :`<div class="li"><span class="w"><b>Strava</b></span><button class="btn small" data-act="stravaConnect">Koppel Strava</button></div>`;
   const soon=(t,s)=>`<div class="li"><span class="w"><b>${t}</b><span>${s}</span></span></div>`;
   const str2=stravaReady()?str:soon('Strava','Ritten vanzelf ophalen · binnenkort');
-  const apple=soon('Apple Gezondheid','Ritten van Garmin, Wahoo en Strava · in de iPhone-app');
+  const apple=!hkReady()?soon('Apple Gezondheid','Ritten van Garmin, Wahoo en Strava · in de iPhone-app')
+    :hkAsked()?soon('Apple Gezondheid','Ritten kies je bij Rit importeren')
+    :`<div class="li"><span class="w"><b>Apple Gezondheid</b><span>Ritten van Garmin, Wahoo en Strava</span></span><button class="btn small" data-act="hkAsk">Toegang geven</button></div>`;
   return `<div class="card"><div style="margin-bottom:6px">${sech('tpurple',I.link,'Koppelingen')}</div><div class="list">${str2}${apple}</div></div>`;
 }
 function profielView(){
@@ -656,10 +659,16 @@ function logModal(){
   let body;
   if(M.step===0){
     const opt=(how,i,t,s)=>`<button data-act="logHow" data-how="${how}">${i}<b>${t}</b>${s?`<small>${s}</small>`:''}</button>`;
-    body=`${head('Wat heb je gedaan?')}<div class="logopts">${opt('file',I.upload,'Rit importeren','Strava of fietscomputer')}${Object.entries(LOG_KIND).map(([k,v])=>opt(k,I[v.i],v.t)).join('')}</div>
+    /* staat er in Apple Gezondheid een rit van deze dag, dan staat die bovenaan */
+    const hd=(M.hk||[]).find(x=>iso(new Date(x.start))===M.iso);
+    body=`${head('Wat heb je gedaan?')}${hd?`<div class="logopts">${hkRow(hd)}</div>`:''}<div class="logopts">${opt('file',I.upload,'Rit importeren',hkReady()?'Apple Gezondheid, Strava of fietscomputer':'Strava of fietscomputer')}${Object.entries(LOG_KIND).map(([k,v])=>opt(k,I[v.i],v.t)).join('')}</div>
       ${w?`<button class="link small" data-act="openMissed" data-iso="${M.iso}">Niet gedaan</button>`:''}`;
   }else if(M.step===1&&M.how==='file'){
-    body=`${head('Rit importeren')}<div class="stack" style="gap:10px"><label class="btn pri big lab logfile">${I.upload}Kies bestand<input type="file" accept=".fit,.gpx,.tcx" data-chg="logFile" style="position:absolute;opacity:0;width:1px;height:1px"></label><p class="small muted">.fit, .gpx of .tcx. Op Strava: rit openen, exporteren.</p>
+    const hk=hkReady(),hkPart=!hk?'':!hkAsked()?`<button class="btn pri big lab" data-act="hkAsk">${I.heart}Apple Gezondheid</button>`
+      :M.hk==null?'<p class="small muted">Ritten zoeken in Apple Gezondheid…</p>'
+      :M.hk.length?`<div class="logopts">${M.hk.slice(0,6).map(hkRow).join('')}</div>`
+      :'<p class="small muted">Geen nieuwe ritten in Apple Gezondheid. Toegang: Instellingen, Gezondheid, Gegevenstoegang.</p>';
+    body=`${head('Rit importeren')}<div class="stack" style="gap:10px">${hkPart}<label class="btn ${hk?'':'pri big '}lab logfile">${I.upload}Kies bestand<input type="file" accept=".fit,.gpx,.tcx" data-chg="logFile" style="position:absolute;opacity:0;width:1px;height:1px"></label><p class="small muted">.fit, .gpx of .tcx. Op Strava: rit openen, exporteren.</p>
       ${state.strava&&stravaReady()?`<button class="btn lab" data-act="stravaFetch">${I.upload}Ophalen van Strava</button>`:''}</div>`;
   }else if(M.step===1){
     const min=M.min||(M.how==='manual'&&w?w.minutes:K.min),km=M.km||(M.how==='hardlopen'?5:'');

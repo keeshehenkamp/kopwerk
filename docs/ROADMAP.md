@@ -25,6 +25,7 @@ Wat een App Store-lancering nu tegenhoudt:
 - 17-11-2026: Kees heeft een Mac; de iOS-app wordt daar gebouwd.
 - 17-11-2026: inloggen kan met Apple, Google of een eigen account.
 - 17-11-2026: op de telefoon rijd je alleen in cijfers, zonder 3D-wereld.
+- 02-12-2026: zolang Strava maar één gebruiker toelaat, laadt de iPhone-app ritten uit Apple Gezondheid (alleen lezen). Strava, Garmin en Wahoo zetten ritten daar vaak al vanzelf in. Kees zet in de Strava-app Gezondheid aan (Instellingen, Koppelingen of Apps, Gezondheid).
 - 17-11-2026: er komt ook een versie voor de laptop (Mac en Windows). Voorstel: de repo wordt privé, de webversie verhuist naar Cloudflare Pages (gratis) en de iPad-app staat ook in de Mac App Store voor Macs met een Apple-chip. Een abonnement moet dan ook op het web te kopen zijn (bijvoorbeeld Stripe, samen met de App Store via RevenueCat).
 
 ## Spoor 1: Product en code
@@ -60,7 +61,7 @@ Wat een App Store-lancering nu tegenhoudt:
 
 - [Claude] Engelse versie (de Nederlandse markt is klein; Engels vergroot het bereik flink).
 - [Claude] Android in de Play Store (op Android werkt Web Bluetooth al; met Capacitor is het vooral inpakken).
-- [Claude] Ritten naar Apple Gezondheid schrijven; Apple Watch als hartslagmeter.
+- [Claude] Ritten naar Apple Gezondheid schrijven (lezen kan al); Apple Watch als hartslagmeter.
 - [Kees] Strava-API-capaciteit aanvragen zodra er gebruikers zijn.
 
 ## Spoor 2: App Store en regels

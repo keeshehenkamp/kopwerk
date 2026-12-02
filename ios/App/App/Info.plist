@@ -56,6 +56,10 @@
 	</array>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Kopwerk verbindt via Bluetooth met je smart trainer en hartslagmeter om je training aan te sturen en te meten.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Kopwerk leest je fietsritten uit Gezondheid (duur, afstand, hartslag, vermogen en cadans), zodat je ze kunt importeren en je schema erop wordt bijgestuurd.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Kopwerk zet niets in Gezondheid zonder dat je dat zelf aanzet.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>bluetooth-central</string>

@@ -92,6 +92,14 @@ function resample(pts){
   }
   return {rec,hasP,dist:Math.round(dist),elev:climbOf(pts.map(x=>x.alt)),start:pts.length?pts[0].t*1000:0};
 }
+/* Een rit van buiten (bestand of Apple Gezondheid) als Kopwerk-rit, naast de training van die dag gelegd (matchPlan) */
+function importedRide(r,id){
+  const start=r.start||Date.now(),ride=makeRide({wo:{name:'Buitenrit',type:'buiten',sec:r.rec.p.length},ftp:state.profile.ftp,rec:r.rec,dist:r.dist,laps:[{l:'Buitenrit',k:'steady',c:0,s:0}],sim:false,startTs:start});
+  ride.id=id||'i'+Math.round(start/1000).toString(36);ride.adj=true;ride.dist=r.dist;ride.elev=r.elev||0;
+  if(!r.hasP){ride.noPower=true;ride.best={};ride.zones=[0,0,0,0,0,0,0]}
+  else matchPlan(ride,r.rec);
+  return ride;
+}
 const EFFORT=[[.55,'Rustig, praattempo'],[.68,'Gemiddeld, stevig doorgereden'],[.8,'Zwaar, veel tempo of klimmen'],[.9,'Zeer zwaar, koers of alles gegeven']];
 
 /* ================= export ================= */
