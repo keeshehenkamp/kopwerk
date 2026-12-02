@@ -241,7 +241,7 @@ function playerHTML(){
   const chartIn=`<svg viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="Verloop van de training">${polys}<rect id="p-past" x="0" y="0" width="0" height="100"/><polyline id="p-trace" points=""/><line id="p-cur" x1="0" x2="0" y1="0" y2="100"/></svg>`;
   const tr=ble.on?`<span class="dotst on"></span>${esc(ble.name)}`:`<span class="dotst"></span>Geen trainer gekoppeld`;
   const hr=ble.hrOn?`<span class="dotst on"></span>${esc(ble.hrName)}`:ble.hrBusy?`<span class="dotst"></span>${esc(ble.hrName)} verbinden…`:'';
-  const status=P.sim?'<span class="badge">Demo zonder trainer</span>':`<span class="small muted">${tr}${hr?' &nbsp; '+hr:''}</span>`;
+  const status=P.sim?(/demo/i.test(w.name)?'':'<span class="badge">Demo</span>'):!navigator.bluetooth&&!ble.on?'':`<span class="small muted">${tr}${hr?' &nbsp; '+hr:''}</span>`;
   /* voor de start: weergave, route, vrij/samen rijden, trainer koppelen en starten */
   const viewSeg=`<div class="seg" role="group" aria-label="Weergave"><button class="btn small" data-act="view" data-v="3d" aria-pressed="${v3}">3D-wereld</button><button class="btn small" data-act="view" data-v="cijfers" aria-pressed="${!v3}">Alleen cijfers</button></div>`;
   const bleRow=navigator.bluetooth?`<div class="row">
@@ -282,7 +282,7 @@ function playerHTML(){
         ${P.free?'':`${plb('skip','volgend','Overslaan','Naar het volgende blok')}${plb('extend','plus5','Uitrijden','5 minuten uitrijden toevoegen',' id="p-ext" hidden')}`}
         ${pib('stop','stop','Stoppen','',' warn')}
       </div>`;
-  const hud=v3&&P.game.on?`<div class="phud"><b id="p-pts">0</b><span>punten</span><span id="p-mult" class="pmult"></span><span id="p-stars" class="pstars">★ 0</span></div><div class="ppop" id="p-pop" hidden></div>`:'';
+  const hud=v3&&P.game.on?'<div class="ppop" id="p-pop" hidden></div>':'',game=v3&&P.game.on?'<span class="zgame"><b id="p-pts">0</b><i>punten</i><em id="p-stars">★ 0</em><small id="p-mult"></small></span>':'';
   const load=v3?'<div class="pload" id="p-load" hidden><span>Wereld laden</span><b><i></i></b></div><div class="pprof"><div class="pkaart"><canvas id="p-kaart" width="540" height="330"></canvas><b id="p-plaats" hidden></b><div class="pzoom"><button data-act="kaartZoom" data-d="1" aria-label="Inzoomen" title="Inzoomen">+</button><button data-act="kaartZoom" data-d="-1" aria-label="Uitzoomen" title="Uitzoomen">−</button></div><small class="pbron">OpenFreeMap © OpenMapTiles © OpenStreetMap</small></div><canvas id="p-prof" width="360" height="84"></canvas><span id="p-proft"></span></div><div class="pcd" id="p-cd" hidden></div>':'';
   const endBox=P.end?endHTML():'';
   if(v3)return `<div class="player w3${P.vrij?' vrij':''}${ready?' start':''}${P.end?' end':''}">${endBox}
@@ -291,12 +291,12 @@ function playerHTML(){
       <div class="zp2"><span><b id="p-cad">–</b><i>rpm</i></span>${gearOn()?`<span title="Versnelling"><b class="pgear">${P.gear}</b><i>versn.</i></span>`:''}</div>
       <span id="p-cadadv" class="padv"></span>
       <div class="zgauge" aria-hidden="true"><span class="ok"></span><span class="mid"></span><span class="dot" id="p-dot"></span></div><span id="p-cadl" hidden></span></div>
-    <div class="zbar"><div class="zb1"><span><b id="p-spd">0</b><i>km/u</i></span><span><b id="p-km">0,0</b><i>km</i></span><span><b id="p-hm">0</b><i>m</i></span><span><b id="p-elapsed">0:00</b><i>${P.vrij?'':`/ ${clock(P.total)}${P.free?' +':''}`}</i></span></div>
+    <div class="zbar"><div class="zb1"><span><b id="p-spd">0</b><i>km/u</i></span><span><b id="p-km">0,0</b><i>km</i></span><span><b id="p-hm">0</b><i>m</i></span>${game}<span><b id="p-elapsed">0:00</b><i>${P.vrij?'':`/ ${clock(P.total)}${P.free?' +':''}`}</i></span></div>
       <div class="zprog"><i id="p-prog"></i></div>
       <div class="zb2"><span class="zname">${esc(w.name)}</span>${status}<span class="zbtns">${ready?'<button class="btn small" data-act="closePlayer">Sluiten</button>':'<button class="btn small" data-act="view3d">Alleen cijfers</button>'}</span></div></div>
     <div class="zlist"><div class="zlh"><b>${P.vrij?'Rit':'Schema'}</b><span>${P.vrij?'':'nog '}<b id="p-rest">${clock(P.total)}</b></span></div><div id="p-list"></div>
       <div class="zcur"><span id="p-seg"></span><div class="zct"><span><b id="p-target">–</b><i>W</i></span><b id="p-left"></b></div><div class="pbar"><i id="p-blk"></i></div><span id="p-next" class="znext"></span></div></div>
-    ${hud?`<div class="zside">${hud}</div>`:''}${load}
+    ${hud}${load}
     ${startBox}
     <div class="zchart">${chartIn}</div>
     <div class="phint" id="p-hint" hidden><span id="p-hintt"></span><span class="row"><button class="btn small pri" data-act="hintLower">Stap lager</button><button class="btn small" data-act="hintOk">Gaat goed</button></span></div>
@@ -329,9 +329,9 @@ function playerHTML(){
 /* 3D: schema als lijst, het huidige blok uitgelicht, sterren bij afgeronde blokken */
 function paintList(i){
   const el=document.getElementById('p-list');if(!el)return;
-  const g=P.game||{},key=i+'|'+(g.stars?g.stars.length:0)+'|'+P.bias;if(el.dataset.k===key)return;el.dataset.k=key;
+  const g=P.game||{},key=i+'|'+(g.stars?g.stars.length:0)+'|'+P.bias+'|'+v3now();if(el.dataset.k===key)return;el.dataset.k=key;
   const segs=P.wo.segs,a=Math.max(0,i-2),b=Math.min(segs.length,a+8);
-  el.innerHTML=segs.slice(a,b).map((s,j)=>{const k=a+j,st=g.by&&g.by[k];
+  el.innerHTML=segs.slice(a,b).map((s,j)=>{const k=a+j,st=v3now()&&g.by&&g.by[k];
     return `<div class="zrow${k===i?' on':''}${k<i?' done':''}"><i style="background:var(--z${zoneOf((s.a+s.b)/2*P.bias)})"></i><span>${st!=null?'<em>'+'★'.repeat(st)+'</em>':''}${esc(s.label)}</span><b>${clock(s.d)}</b><b>${Math.round(s.a*P.ftp*P.bias)} W</b></div>`}).join('');
 }
 function renderPlayer(){if(!P)return;const sb=document.querySelector('.zsbody'),top=sb?sb.scrollTop:0;
