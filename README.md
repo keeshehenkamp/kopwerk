@@ -86,6 +86,7 @@ De app is de webapp in een native schil ([Capacitor](https://capacitorjs.com) 8)
 | Bluetooth | `@capacitor-community/bluetooth-le`, met `js/native.js` als vertaling naar Web Bluetooth. Kiezen gaat met een lijstje van iOS zelf. Toestemmingstekst en achtergrondmodus `bluetooth-central` in `ios/App/App/Info.plist` |
 | Scherm aan | `@capacitor-community/keep-awake`, via `navigator.wakeLock` |
 | Terug uit de browser | URL-scheme `nl.kopwerk.app` in `Info.plist`, `@capacitor/app` (`appUrlOpen`) en `@capacitor/browser`, voor inloggen bij Strava (zie `docs/strava.md`) |
+| Apple Gezondheid | Alleen lezen: fietsritten met hartslag, vermogen, cadans en afstand (`ios/App/App/GezondheidPlugin.swift`, eigen plugin, aangemeld in `MainViewController.swift`; `js/gezondheid.js`). Importeren gaat via Training afronden, Rit importeren (`logModal`), net als een bestand. Een rit van die dag staat bovenaan de eerste stap. Toestemmingsteksten in `Info.plist`, recht in `App.entitlements`. Toestemming is per apparaat (`kopwerk.hk` in localStorage); iOS zegt niet of je ja zei. Ritten die al in Kopwerk staan (zelfde rit, of begonnen binnen een half uur) worden niet aangeboden |
 | Inloggen | In de app alleen e-mail met wachtwoord (`initializeAuth`, zonder pop-ups). Apple en Google komen via iOS zelf in een volgende stap |
 | Icoon en opstartscherm | `ios/App/App/Assets.xcassets` (logo op `#111318`) |
 | Webbestanden | `npm run web` kopieert `index.html`, `css`, `js`, `icons`, `models` naar `www/`; `cap sync` zet die in de app. `www/` en `ios/App/App/public` staan niet in git |
@@ -111,6 +112,8 @@ Elke keer:
 2. In Xcode: klik links op **App**, tab **Signing & Capabilities**, kies bij **Team** je Apple ID (Xcode, Settings, Accounts, + als hij er nog niet staat). Zonder betaald ontwikkelaarsaccount werkt dit ook (Personal Team), maar dan stopt de app na 7 dagen en moet je opnieuw op ▶ drukken.
 3. Sluit je iPhone aan met een kabel, kies hem bovenaan als bestemming en druk op ▶.
 4. De eerste keer op de iPhone: Instellingen, Algemeen, VPN en apparaatbeheer, je Apple ID vertrouwen.
+
+Apple Gezondheid: in **Signing & Capabilities** moet **HealthKit** in de lijst staan (komt uit `App.entitlements`). Staat er een fout bij, klik dan op **+ Capability**, kies **HealthKit** en kies daarna opnieuw je Team. In de Simulator kun je dit testen met ritten uit de Gezondheid-app daar.
 
 Na een wijziging in de webcode: `npm run sync` en opnieuw ▶. Een wijziging in alleen `ios/` vraagt alleen ▶.
 

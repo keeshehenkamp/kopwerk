@@ -196,8 +196,11 @@ const actions={
   },
   openRide(d){ui.modal=null;openRide(d.id)},
   /* training afronden: wat je deed, de gegevens, hoe zwaar het was. Daarna de analyse op het ritscherm */
-  openLog(d){ui.modal={kind:'log',iso:d.iso||iso(new Date()),pick:!!d.p,step:0,rpe:null};render()},
-  logHow(d){const M=ui.modal;M.how=d.how;M.step=1;render()},
+  openLog(d){ui.modal={kind:'log',iso:d.iso||iso(new Date()),pick:!!d.p,step:0,rpe:null};render();hkLoad(false)},
+  logHow(d){const M=ui.modal;M.how=d.how;M.step=1;render();if(d.how==='file')hkLoad(false)},
+  /* Apple Gezondheid (js/gezondheid.js): toegang vragen, of een rit uit de lijst kiezen */
+  async hkAsk(){await hkAsk();if(!ui.modal)render()},
+  hkPick(d){hkPick(d.id)},
   logBack(){const M=ui.modal;M.step--;M.ride=null;M.rec=null;render()},
   logNext(){
     const M=ui.modal,g=id=>document.getElementById(id),dEl=g('c-date');
@@ -215,11 +218,8 @@ const actions={
       try{
         const txt=rd.result,r=resample(isFit?parseFit(txt):/\.gpx$/i.test(f.name)?parseGpx(txt):parseTcx(txt));
         if(r.rec.p.length<120)throw 0;
-        const start=r.start||Date.now(),ride=makeRide({wo:{name:'Buitenrit',type:'buiten',sec:r.rec.p.length},ftp:state.profile.ftp,rec:r.rec,dist:r.dist,laps:[{l:'Buitenrit',k:'steady',c:0,s:0}],sim:false,startTs:start});
-        ride.id='i'+Math.round(start/1000).toString(36);ride.adj=true;ride.dist=r.dist;ride.elev=r.elev||0;
+        const ride=importedRide(r);
         if(state.rides.some(x=>x.id===ride.id)){ui.modal=null;render();return toast('Deze rit staat er al in.')}
-        if(!r.hasP){ride.noPower=true;ride.best={};ride.zones=[0,0,0,0,0,0,0]}
-        else matchPlan(ride,r.rec);
         Object.assign(ui.modal,{ride,rec:r.rec,step:2,iso:ride.date});render();
       }catch(e){toast('Dit bestand kon niet worden gelezen. Gebruik een .fit-, .gpx- of .tcx-bestand van een rit.')}
     };
@@ -446,6 +446,7 @@ window.addEventListener('beforeunload',e=>{if(P&&(P.mode==='run'||P.mode==='paus
   }catch(e){}
   try{const a=await idb.get('active');if(a&&a.rec&&a.rec.p&&a.rec.p.length>=60&&a.wo){ui.pending=a;if(!P)render()}}catch(e){}
   checkVersion();
+  hkInit();
   /* koppelingen: inloggen (synchroniseert vanzelf), terugkomst van Strava, en elk uur nieuwe Strava-ritten */
   acctFb();
   /* net bijgewerkt (zie checkVersion): het versienummer weer uit de adresbalk */
