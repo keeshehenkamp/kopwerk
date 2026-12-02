@@ -297,6 +297,16 @@ function runChecks(){
   if(gaps.rec.p.length<30)add('rijtijd','bestand',`30 s rijden met een punt per 10 s telt als ${gaps.rec.p.length} s`);
   if(stil.rec.p.length>5)add('rijtijd','bestand',`10 min stilstand telt als ${stil.rec.p.length} s`);
   if(gaps.dist!==240)add('rijtijd','bestand',`afstand ${gaps.dist} m in plaats van 240 m`);
+  /* 11. eigen trainingen: een training uit de bibliotheek als eigen training is dezelfde training, met herhalingen als één regel */
+  for(const t of Object.keys(TYPES))for(const T of [60,120]){const w=buildWorkout(t,T,1),it=eigenFromSegs(w.segs),e=eigenWo({id:'x',name:'x',items:it}),k=s=>`${s.d}/${Math.round(s.a*100)}/${Math.round(s.b*100)}/${s.cad||0}`;
+    if(e.segs.map(k).join()!==w.segs.map(k).join())add('eigen',t,`${T} min: als eigen training niet dezelfde blokken`);
+    if(Math.abs(e.tss-w.tss)>1)add('eigen',t,`${T} min: TSS ${e.tss} in plaats van ${w.tss}`);
+    if(w.segs.length>=12&&it.length>=w.segs.length&&/^(vo2|i3015|i4020|anaeroob|microbursts|minuut|tabata)$/.test(t))add('eigen',t,`${T} min: herhalingen niet samengenomen (${it.length} regels)`)}
+  {const e=eigenWo({id:'x',items:[{k:'blok',s:600,p:50,q:75},{k:'herh',n:4,s:240,p:105,s2:180,p2:55},{k:'blok',s:300,p:60,q:40}]});
+    if(e.minutes!==40)add('eigen','herhaling',`4 × 4 min met 3 min ertussen plus 15 min: ${e.minutes} min`);
+    if(e.segs.filter(s=>s.kind==='work').length!==4)add('eigen','herhaling','niet vier werkblokken');
+    if(e.segs[0].kind!=='warmup'||e.segs[e.segs.length-1].kind!=='cooldown')add('eigen','herhaling','eerste en laatste blok niet als warming-up en cooling-down')}
+  for(const [v,s] of [['10',600],['0:30',30],['1:30',90],['45s',45],['1:00:00',3600],['2,5',150]])if(durParse(v)!==s)add('eigen','duur',`'${v}' wordt ${durParse(v)} s in plaats van ${s}`);
   runCoachChecks(add);
   runWeekChecks(add);
   return bad;

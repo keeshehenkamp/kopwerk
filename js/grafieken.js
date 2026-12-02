@@ -76,11 +76,11 @@ function woScroll(w){
   const segs=w.segs,T=segs.reduce((a,s)=>a+s.d,0);if(!T)return '';
   const work=segs.filter(s=>s.kind==='work'||(s.a+s.b)/2>=.76),md=Math.min(...(work.length?work:segs).map(s=>s.d));
   const pps=clamp(44/md,.25,1.2),W=Math.round(T*pps),H=120,maxI=Math.max(1.25,...segs.map(s=>Math.max(s.a,s.b)))*1.08,y=v=>H-v/maxI*H;
-  let x=0,poly='',lab='';
-  for(const s of segs){const x0=x*pps,x1=(x+s.d)*pps;x+=s.d;
+  let x=0,poly='',lab='',si=-1;
+  for(const s of segs){si++;const x0=x*pps,x1=(x+s.d)*pps;x+=s.d;
     poly+=`<polygon points="${x0.toFixed(1)},${H} ${x0.toFixed(1)},${y(s.a).toFixed(1)} ${x1.toFixed(1)},${y(s.b).toFixed(1)} ${x1.toFixed(1)},${H}" fill="var(--z${zoneOf((s.a+s.b)/2)})"/>`;
     /* watt boven het blok, als het past; een lang rustig stuk één keer */
-    if(x1-x0>=40)lab+=`<span style="left:${((x0+x1)/2).toFixed(1)}px;top:${(y((s.a+s.b)/2)-18).toFixed(1)}px">${s.a===s.b||/^Sweet spot/.test(s.label)?segWatt(s,0):watts(s.a)+'–'+watts(s.b)}</span>`}
+    if(x1-x0>=40)lab+=`<span data-i="${si}" style="left:${((x0+x1)/2).toFixed(1)}px;top:${(y((s.a+s.b)/2)-18).toFixed(1)}px">${s.a===s.b||/^Sweet spot/.test(s.label)?segWatt(s,0):watts(s.a)+'–'+watts(s.b)}</span>`}
   const step=T>5400?900:T>2400?600:300;let ticks='';
   for(let t=step;t<T;t+=step)ticks+=`<span style="left:${(t*pps).toFixed(1)}px">${t>=3600?Math.floor(t/3600)+':'+pad(t%3600/60):t/60+' min'}</span>`;
   const ftp=y(1).toFixed(1);
@@ -94,7 +94,9 @@ function bindWoScroll(){
   const c=document.getElementById('wos'),X=WOS.cur;if(!c||!X)return;
   const pad=Math.round(c.clientWidth/2);c.firstElementChild.style.margin=`0 ${pad}px`;
   const w=document.getElementById('wos-w'),l=document.getElementById('wos-l'),tt=document.getElementById('wos-t');
-  const upd=()=>{const t=clamp(c.scrollLeft/X.pps,0,X.T-.01);let a=0,s=X.segs[0];for(const g of X.segs){if(t<a+g.d){s=g;break}a+=g.d}
+  const upd=()=>{const t=clamp(c.scrollLeft/X.pps,0,X.T-.01);let a=0,s=X.segs[0],si=0;for(const g of X.segs){if(t<a+g.d){s=g;break}a+=g.d;si++}
+    /* het watt-label van het blok onder de streep staat al groot bovenaan */
+    c.querySelectorAll('.wosl span').forEach(e=>e.style.visibility=+e.dataset.i===si?'hidden':'');
     const f=(t-a)/s.d;w.innerHTML=`${segWatt(s,f)}<i>W</i>`;
     l.textContent=`${s.label}${s.cad?` · ${s.cad} rpm`:''} · ${clock(s.d)}`;tt.textContent=clock(t)};
   c.addEventListener('scroll',()=>requestAnimationFrame(upd),{passive:true});upd();
