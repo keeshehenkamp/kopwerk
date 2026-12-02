@@ -23,7 +23,8 @@ const ROUTE_VIEWS=['kalender','prestaties','voortgang','profiel','lib'];
 function routeOf(){
   const v=ui.view,d=ui.detail;
   if(v==='ride'&&ui.rideId)return '#/rit/'+encodeURIComponent(ui.rideId);
-  if(v==='training'&&d)return d.kind==='day'?'#/dag/'+d.iso:`#/training/${d.type}/${d.min}`;
+  if(v==='training'&&d)return d.kind==='day'?'#/dag/'+d.iso:d.kind==='eigen'?'#/eigen/'+encodeURIComponent(d.id):`#/training/${d.type}/${d.min}`;
+  if(v==='maak')return '#/maak';
   return ROUTE_VIEWS.includes(v)?'#/'+v:'#/';
 }
 const routeState=()=>({view:ui.view,detail:ui.detail,rideId:ui.rideId,rideFrom:ui.rideFrom,i:routeIdx});
@@ -32,6 +33,7 @@ function routeParse(h){
   if(p[0]==='rit'&&p[1]&&state.rides.some(r=>r.id===p[1]))return {view:'ride',rideId:p[1],rideFrom:'kalender'};
   if(p[0]==='dag'&&rideOn(p[1]))return {view:'ride',rideId:rideOn(p[1]).id,rideFrom:'kalender'};
   if(p[0]==='dag'&&/^\d{4}-\d{2}-\d{2}$/.test(p[1]||''))return {view:'training',detail:{kind:'day',iso:p[1],from:'vandaag'}};
+  if(p[0]==='eigen'&&(state.eigen||[]).some(e=>e.id===p[1]))return {view:'training',detail:{kind:'eigen',id:p[1],from:'lib'}};
   if(p[0]==='training'&&TYPES[p[1]])return {view:'training',detail:{kind:'wo',type:p[1],min:+p[2]||60,from:'lib'}};
   return {view:ROUTE_VIEWS.includes(p[0])?p[0]:'vandaag'};
 }
@@ -104,6 +106,46 @@ const actions={
     toast(n<=3?'Fijn. Eerst rustig, daarna weer volgens schema.':n<=14?'Fijn. De komende week bouw je rustig op.':'Fijn. De komende weken bouw je rustig op, met daarna een FTP-test.')},
   openWo(d){ui.detail={kind:'wo',type:d.type,min:+d.m||ui.lib.min||60,from:'lib'};ui.view='training';render();window.scrollTo(0,0)},
   closeModal(){ui.modal=null;render()},
+  /* eigen trainingen: maken, aanpassen, bewaren (js/trainingen.js, eigenWo) */
+  eigenOpen(d){ui.detail={kind:'eigen',id:d.id,from:'lib'};ui.view='training';render();window.scrollTo(0,0)},
+  eigenNew(){ui.edit={id:null,name:'',items:[{k:'blok',s:600,p:50,q:75,c:0},{k:'herh',n:4,s:240,p:105,c:0,s2:180,p2:55},{k:'blok',s:300,p:60,q:40,c:0}]};ui.view='maak';render();window.scrollTo(0,0)},
+  eigenEdit(){const m=ui.detail,e=m&&(state.eigen||[]).find(x=>x.id===m.id);if(!e)return;ui.edit=JSON.parse(JSON.stringify(e));ui.view='maak';render();window.scrollTo(0,0)},
+  eigenCopy(){const x=modalWo();if(!x||!x.wo)return;ui.edit={id:null,name:x.wo.name,items:eigenFromSegs(x.wo.segs)};ui.view='maak';render();window.scrollTo(0,0)},
+  eigenBack(){const id=ui.edit&&ui.edit.id;ui.edit=null;if(id){ui.detail={kind:'eigen',id,from:'lib'};ui.view='training'}else ui.view='lib';render();window.scrollTo(0,0)},
+  eiName(d,el){if(ui.edit)ui.edit.name=el.value.trim().slice(0,60)},
+  eiSet(d,el){
+    const E=ui.edit,it=E&&E.items[+d.i];if(!it)return;
+    const L=EIGEN_LIM,v=String(el.value).trim().toLowerCase().replace(',','.').replace(/%/g,'').trim(),ftp=state.profile.ftp;
+    /* vermogen in procent, of in watt als je er W achter typt; 50-75 loopt op */
+    const pct=x=>{const n=parseFloat(x);if(!isFinite(n))return null;return clamp(Math.round(/w/.test(x)?n/ftp*100:n),L.p[0],L.p[1])};
+    const f=d.f;
+    if(f==='s'||f==='s2'){const s=durParse(v);if(s)it[f]=clamp(s,L.s[0],L.s[1])}
+    else if(f==='n'){const n=parseInt(v,10);if(n)it.n=clamp(n,L.n[0],L.n[1])}
+    else if(f==='c'||f==='c2'){const n=parseInt(v,10);it[f]=n?clamp(n,L.c[0],L.c[1]):0}
+    else if(f==='p2'){const n=pct(v);if(n&&n!==it.p2){it.p2=n;delete it.kd2}}
+    else if(f==='p'){const m=v.match(/^([\d.]+\s*w?)\s*(?:-|–|tot)\s*([\d.]+\s*w?)$/);
+      if(m&&it.k!=='herh'){const a=pct(m[1]),b=pct(m[2]);if(a&&b&&(a!==it.p||b!==(it.q||it.p))){it.p=a;it.q=a===b?0:b;delete it.kd}}
+      else{const n=pct(v);if(n&&(n!==it.p||it.q)){it.p=n;it.q=0;delete it.kd}}}
+    render();
+  },
+  eiAdd(d){const E=ui.edit;if(!E)return;if(E.items.length>=EIGEN_LIM.items)return toast('Meer blokken passen er niet in.');
+    const it=d.k==='herh'?{k:'herh',n:5,s:60,p:110,c:0,s2:60,p2:55}:{k:'blok',s:600,p:85,q:0,c:0},l=E.items,last=l[l.length-1];
+    /* vóór de cooling-down, als die er is */
+    const cd=l.length>1&&last.k!=='herh'&&(last.p+(last.q||last.p))/2<76;l.splice(cd?l.length-1:l.length,0,it);render()},
+  eiMove(d){const l=ui.edit&&ui.edit.items,i=+d.i;if(!l||i<1)return;[l[i-1],l[i]]=[l[i],l[i-1]];render()},
+  eiDel(d){const l=ui.edit&&ui.edit.items;if(!l)return;l.splice(+d.i,1);render()},
+  eigenSave(){
+    const E=ui.edit;if(!E)return;const n=document.getElementById('ei-name');if(n)E.name=n.value.trim().slice(0,60);
+    const sec=eigenWo(E).sec;
+    if(!E.items.length)return toast('Voeg eerst een blok toe.');
+    if(sec<EIGEN_LIM.tot[0])return toast('Een training duurt minstens 5 minuten.');
+    if(sec>EIGEN_LIM.tot[1])return toast('Een training duurt hooguit 6 uur.');
+    const l=state.eigen=state.eigen||[],id=E.id||'e'+Date.now().toString(36);
+    const e={id,name:E.name||'Eigen training',items:E.items,upd:Date.now()},i=l.findIndex(x=>x.id===id);
+    if(i>=0)l[i]=e;else l.push(e);
+    save();ui.edit=null;ui.detail={kind:'eigen',id,from:'lib'};ui.view='training';render();window.scrollTo(0,0);toast('Opgeslagen');
+  },
+  eigenDel(){const E=ui.edit;if(!E||!E.id)return;state.eigen=(state.eigen||[]).filter(x=>x.id!==E.id);ui.edit=null;ui.detail=null;ui.view='lib';save();render();window.scrollTo(0,0);toast('Training verwijderd')},
   /* eigen rit: plannen, aanpassen of verwijderen. Hij vervangt wat er die dag stond */
   ownOpen(d){ui.modal={kind:'own',iso:d.iso||''};render()},
   ownSave(){
@@ -340,7 +382,7 @@ const actions={
   kaartZoom(d){kaartZoom(+d.d)}
 };
 /* acties die je met één tik kunt terugdraaien: de melding erna krijgt 'Ongedaan maken' */
-const UNDO=new Set(['stravaOff','healthDrop','healthUndo','healthBetter','saveHealth','missedWhy','setFtp']);
+const UNDO=new Set(['eigenDel','stravaOff','healthDrop','healthUndo','healthBetter','saveHealth','missedWhy','setFtp']);
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]');if(!el)return;
   const k=el.dataset.act,a=actions[k];if(!a)return;

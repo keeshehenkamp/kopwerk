@@ -383,6 +383,7 @@ function phaseStrip(today){
 function modalWo(){
   const m=ui.detail;if(!m)return null;
   if(m.kind==='wo')return {wo:libWo(m.type,m.min)};
+  if(m.kind==='eigen'){const e=(state.eigen||[]).find(x=>x.id===m.id);return e?{wo:eigenWo(e)}:null}
   const d=parseISO(m.iso),plan=planWeek(state,mondayOf(d),new Date());
   const day=plan.days.find(x=>x.iso===m.iso);
   return {wo:day.wo,day};
@@ -408,6 +409,12 @@ function trainingView(){
       ${day.iso<iso(new Date())&&!rideOn(day.iso)?`<div class="card">${sech('tacc',I.done,'Hoe ging je rit?')}${checkBtns(day.iso)}</div>`:`<div class="row"><button class="btn lab" data-act="ownOpen" data-iso="${day.iso}">${I.pencil}Aanpassen</button></div>`}</div>`;
   if(!w)return `${back}<div class="head"><div><h1>Rustdag</h1><p>${title}</p></div></div>
     <div class="detail">${adjust}</div>`;
+  if(w.type==='eigen'){const more=`<button class="btn lab" data-act="eigenEdit">${I.pencil}Aanpassen</button><button class="btn" data-act="zwoModal">Zwift</button>`;
+    return `${back}<div class="head"><div><h1>${esc(w.name)}</h1><p>Eigen training</p></div></div>
+    <div class="stack">
+      <div class="nrow sm"><div class="tacc"><b>${durTxt(w.minutes)}</b><span>duur</span></div><div class="tblue"><b>${w.tss}</b><span>TSS</span></div></div>
+      ${woScroll(w)}
+      ${canRide()?`<div class="cta"><button class="btn pri big lab" data-act="startModal">${I.play}Start training</button>${more}</div>`:`<div class="row">${more}</div>`}</div>`}
   const why=whyOn(day?day.date:new Date(),w.type);
   return `${back}<div class="head"><div><h1>${esc(w.name)}</h1><p>${title}</p></div></div>
     <div class="stack">
@@ -415,7 +422,7 @@ function trainingView(){
       ${woScroll(w)}
       ${day&&day.iso<iso(new Date())&&!rideOn(day.iso)?`<div class="card">${sech('tacc',I.done,'Hoe ging deze training?')}${checkBtns(day.iso)}</div>`
       :canRide()?`<div class="cta"><button class="btn pri big lab" data-act="startModal">${I.play}Start training</button>${swapBtn(day)}<button class="btn" data-act="zwoModal">Zwift</button></div>`:`<div class="noride">${swapBtn(day)}</div>`}
-      <div class="card stack"><p>${esc(w.desc)}</p>${['duur','duurgolf','duuropbouw'].includes(w.type)&&state.profile.maxHr?`<p class="small muted">♥ onder ${Math.round(state.profile.maxHr*.7)} bpm</p>`:''}${why?`<details class="why"><summary>Waarom deze training?</summary><p class="small muted" style="margin-top:8px">${esc(why)}</p></details>`:''}</div>
+      <div class="card stack"><p>${esc(w.desc)}</p>${['duur','duurgolf','duuropbouw'].includes(w.type)&&state.profile.maxHr?`<p class="small muted">♥ onder ${Math.round(state.profile.maxHr*.7)} bpm</p>`:''}${why?`<details class="why"><summary>Waarom deze training?</summary><p class="small muted" style="margin-top:8px">${esc(why)}</p></details>`:''}${!day&&!isFtpTest(w.type)?'<p><button class="link small" data-act="eigenCopy">Zelf aanpassen</button></p>':''}</div>
       ${adjust}</div>`;
 }
 
@@ -438,13 +445,44 @@ function libView(){
   if(!l.min)list.sort((a,b)=>a.w.minutes-b.w.minutes||a.w.tss-b.w.tss);
   const cards=list.map(({k,m,w})=>
     `<button class="wcard" data-act="openWo" data-type="${k}" data-m="${m}"><h3>${esc(w.name)}</h3><div class="m">${metaOf(w)}</div>${profileSVG(w.segs)}</button>`).join('');
+  /* je eigen trainingen bovenaan, de nieuwste eerst; bij een filter alleen de bibliotheek */
+  const mine=n?[]:(state.eigen||[]).slice().sort((a,b)=>(b.upd||0)-(a.upd||0)).map(e=>{const w=eigenWo(e);
+    return `<button class="wcard" data-act="eigenOpen" data-id="${esc(e.id)}"><h3>${esc(w.name)}</h3><div class="m">${metaOf(w)}</div>${profileSVG(w.segs)}</button>`}).join('');
   return `<div class="head"><div><h1>Trainingen</h1></div>
-    ${canRide()?'<div class="row"><button class="btn pri" data-act="vrij">Vrij rijden</button></div>':''}</div>
+    <div class="row"><button class="btn lab" data-act="eigenNew">${I.plus}Nieuw</button>${canRide()?'<button class="btn pri" data-act="vrij">Vrij rijden</button>':''}</div></div>
+    ${mine?`<h2 class="libh">Eigen</h2><div class="grid">${mine}</div><h2 class="libh">Bibliotheek</h2>`:''}
     <div class="libbar"><button class="btn small lab" data-act="libFilter" aria-expanded="${!!l.open}">${I.filter}Filter${n?` · ${n}`:''}</button><span class="small muted">${keys.length}${l.min?' · '+durTxt(l.min):''}</span>${n?'<button class="link small" data-act="libClear">Wissen</button>':''}</div>
     ${l.open?`<div class="libfil">${grp('Soort',CATS.filter(([k])=>k).map(([k,t])=>`<button class="btn small" data-act="libCat" data-c="${k}" aria-pressed="${on.includes(k)}">${t}</button>`).join(''))}
       ${grp('Zwaarte',ZWAAR.map(([k,t])=>`<button class="btn small" data-act="libZw" data-z="${k}" aria-pressed="${zw.includes(k)}">${t}</button>`).join(''))}
       ${grp('Tijd',LIB_MIN.map(m=>`<button class="btn small" data-act="libMin" data-m="${m}" aria-pressed="${l.min===m}">${durTxt(m)}</button>`).join(''))}</div>`:''}
     <div class="grid">${cards}</div>${canRide()?'<p style="margin-top:18px"><button class="link small" data-act="demo">Bekijk de demo</button></p>':''}`;
+}
+
+/* ---------- eigen training maken ----------
+   Blokken en herhalingen onder elkaar; per regel duur, vermogen in % van je FTP (met de watt eronder) en eventueel cadans.
+   Bovenaan wat het geheel wordt: duur, TSS en het verloop. Opslaan is de enige hoofdknop. */
+function maakView(){
+  const E=ui.edit;if(!E){ui.view='lib';return libView()}
+  const w=eigenWo(E),ftp=state.profile.ftp,W=p=>Math.round(p/100*ftp);
+  const f=(i,k,val,lab,cls,mode)=>`<label class="ef${cls?' '+cls:''}"><input type="text" inputmode="${mode||'text'}" autocomplete="off" id="ei-${i}-${k}" data-chg="eiSet" data-i="${i}" data-f="${k}" value="${esc(String(val))}"><span>${lab}</span></label>`;
+  const dot=p=>`<i class="edot" style="background:var(--z${zoneOf(p/100)})"></i>`;
+  const ctl=i=>`<span class="ectl"><button class="ibtn" data-act="eiMove" data-i="${i}" aria-label="Omhoog"${i?'':' disabled'}>${I.up}</button><button class="ibtn" data-act="eiDel" data-i="${i}" aria-label="Verwijderen">${I.x}</button></span>`;
+  const rows=E.items.map((it,i)=>{
+    if(it.k==='herh')return `<div class="eitem herh"><div class="erow">${f(i,'n',it.n,'keer','n','numeric')}<b class="ex">×</b>${ctl(i)}</div>
+      <div class="erow sub">${dot(it.p)}${f(i,'s',durFmt(it.s),'aan')}${f(i,'p',it.p+'%',`${W(it.p)} W`,'p')}${f(i,'c',it.c||'','rpm','c','numeric')}</div>
+      <div class="erow sub">${dot(it.p2)}${f(i,'s2',durFmt(it.s2),'ertussen')}${f(i,'p2',it.p2+'%',`${W(it.p2)} W`,'p')}${f(i,'c2',it.c2||'','rpm','c','numeric')}</div></div>`;
+    const q=it.q&&it.q!==it.p;
+    return `<div class="eitem"><div class="erow">${dot(q?(it.p+it.q)/2:it.p)}${f(i,'s',durFmt(it.s),'duur')}${f(i,'p',q?`${it.p}-${it.q}%`:it.p+'%',`${q?`${W(it.p)}–${W(it.q)}`:W(it.p)} W`,'p')}${f(i,'c',it.c||'','rpm','c','numeric')}${ctl(i)}</div></div>`}).join('');
+  return `<button class="back" data-act="eigenBack">${I.l}${E.id?'Terug':'Trainingen'}</button>
+    <div class="head"><div><h1>${E.id?'Aanpassen':'Nieuwe training'}</h1></div></div>
+    <div class="stack maak">
+      <label class="ename"><input type="text" id="ei-name" data-chg="eiName" maxlength="60" placeholder="Naam" value="${esc(E.name||'')}" aria-label="Naam"></label>
+      <div class="nrow sm"><div class="tacc"><b>${durTxt(w.minutes)}</b><span>duur</span></div><div class="tblue"><b>${w.tss}</b><span>TSS</span></div></div>
+      ${w.segs.length?profileSVG(w.segs):''}
+      <div class="elist">${rows||'<p class="muted">Nog leeg.</p>'}</div>
+      <div class="row"><button class="btn small lab" data-act="eiAdd" data-k="blok">${I.plus}Blok</button><button class="btn small lab" data-act="eiAdd" data-k="herh">${I.plus}Herhaling</button></div>
+      <div class="mfoot"><button class="btn pri" data-act="eigenSave">Opslaan</button>${E.id?'<button class="btn" data-act="eigenDel">Verwijderen</button>':''}</div>
+    </div>`;
 }
 
 /* ---------- ritten ---------- */
@@ -720,7 +758,7 @@ function render(){
   if(W)worldClose();
   /* zonder account geen app: inloggen eerst (js/account.js) */
   {const g=acctGate();if(g){app.innerHTML=g;document.getElementById('modal').innerHTML='';lastScreen='';return}}
-  const views={vandaag:vandaagView,kalender:kalenderView,schema:kalenderView,ritten:kalenderView,prestaties:prestatiesView,voortgang:voortgangView,analyse:voortgangView,ride:rideView,lib:libView,profiel:profielView,settings:profielView,training:trainingView};
+  const views={vandaag:vandaagView,kalender:kalenderView,schema:kalenderView,ritten:kalenderView,prestaties:prestatiesView,voortgang:voortgangView,analyse:voortgangView,ride:rideView,lib:libView,profiel:profielView,settings:profielView,training:trainingView,maak:maakView};
   const v=views[ui.view]||vandaagView,fe=document.activeElement,fid=fe&&fe.id&&/^(INPUT|SELECT|TEXTAREA)$/.test(fe.tagName)?fe.id:'';
   const body=v(),scr=typeof routeOf==='function'?routeOf():ui.view;
   enterMain=!!lastScreen&&scr!==lastScreen;lastScreen=scr;
