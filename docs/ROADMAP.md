@@ -45,10 +45,13 @@ Wat een App Store-lancering nu tegenhoudt:
 - [Claude] Inloggen met Apple, Google of een eigen account met e-mail en wachtwoord (besloten 17-11-2026); account en alle gegevens verwijderen vanuit Profiel.
 - [Claude] Toestemmingsvraag voor hartslag en gezondheidsgegevens bij de eerste keer.
 - [Claude] Eerste keer openen voor een onbekende gebruiker: kort en zonder uitleg, binnen de ontwerpregels (niveau, tijd, doel, trainer koppelen).
+- [Claude] Kwaliteitsronde tekst en ruwe randjes (30-11-2026). Deel 1 (Home, Profiel, Voortgang, training bekijken) in een PR. Deel 2 (rijscherm: dubbele demo- en blokregels, punten in 3D, sterren in cijfers, bovenbalk klein en zwart) zodra PR #9 is samengevoegd.
 - [Claude] Scherm met licenties en bronnen (OpenStreetMap, OpenFreeMap, Terrain Tiles, Kenney, three.js, lettertypes).
 - [Claude] Foutmeldingen opvangen met een privacyvriendelijke dienst (zonder tracking), zodat crashes van gebruikers zichtbaar worden.
 - [Claude] `tools/planner-test/` automatisch laten draaien bij elke push (headless browser), zodat ALLES GOED niet alleen met de hand gecontroleerd wordt.
 - [samen] `docs/onderbouwing.md` in de repo zetten.
+
+- [Claude] Eigen trainingen maken, bewaren, aanpassen en rijden in Trainingen (PR, 30-11-2026). Later te overwegen: een eigen training op een dag in het schema zetten.
 
 **Fase C: abonnement**
 

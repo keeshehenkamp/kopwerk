@@ -132,7 +132,7 @@ function settingsForm(first){
         <div><label class="f" for="s-evkm">Afstand in km</label><input type="number" id="s-evkm" min="20" max="400" value="${ev.id?'':ev.km||''}" placeholder="optioneel"></div>`:''}
       </div>
       ${E?`<p class="small muted" style="margin-top:10px">${E.v.length===1?evVarTxt(E.v[0])+'. ':''}Meestal ${esc(E.maand)}. Richtwaarden.</p>`:''}
-      ${first?'':evNotice(cur)}</details>`;
+      ${first?'':evNotice(cur)}${first||cur.id!==(ev.id||(ev.name||ev.kind?'eigen':''))?'':profileCard()}</details>`;
   const niv=p.niveau||'',nivNow=NIVEAU[(ui.draft&&ui.draft['s-niv'])||niv||(first?'recreant':'')];
   return `<div class="stack">
     <div class="card stack"${hid(0)}>${sech('tacc',I.target,'Wat wil je bereiken?')}
@@ -277,7 +277,7 @@ function dayCard(d,tk){
       ${act}`;
   }
   const m=d.health&&d.health.during?`${healthWord(d.health.h).replace(/^./,c=>c.toUpperCase())} gemeld`:d.o.skip?'Overgeslagen':'';
-  return `<div class="wcard day"><h3>Rustdag</h3>${m?`<div class="m">${m}</div>`:''}</div><div class="dacts">${d.iso===tk&&!(d.health&&d.health.during)?logBtn(d,'Toch iets gedaan'):''}${canRide()?'<button class="btn" data-act="vrij">Vrij rijden</button>':''}<button class="btn" data-act="openDay" data-iso="${d.iso}">Toch trainen</button></div>`;
+  return `<div class="wcard day"><h3>Rustdag</h3>${m?`<div class="m">${m}</div>`:''}</div><div class="dacts">${canRide()?'<button class="btn" data-act="vrij">Vrij rijden</button>':''}</div><div class="row dlinks">${d.iso===tk&&!(d.health&&d.health.during)?`<button class="link small" data-act="openLog" data-iso="${d.iso}">Al gedaan</button>`:''}<button class="link small" data-act="openDay" data-iso="${d.iso}">Toch trainen</button></div>`;
 }
 /* na een geplande training die voorbij is en waarvan de app niets weet: buiten gereden, iets anders gedaan, of niet gedaan.
    Geen vraag als je die dag reed, als je dezelfde training die week op een andere dag deed, of als hij is doorgeschoven.
@@ -308,7 +308,7 @@ function weekAskCard(today){
   const mon=parseISO(k),sun=addDays(mon,6),nxt=k!==iso(mondayOf(today));
   const span=`${mon.getDate()}${mon.getMonth()!==sun.getMonth()?' '+MONTHS[mon.getMonth()].slice(0,3):''} – ${sun.getDate()} ${MONTHS[sun.getMonth()].slice(0,3)}`;
   return `<div class="card wkask"><div class="sthead"><div>${sech('tgreen',I.clock,`Tijd ${nxt?'volgende week':'deze week'}`)}
-      <p class="small muted" style="margin-top:3px">Week ${weekNo(mon)} · ${span}</p></div></div>
+      <p class="small muted" style="margin-top:3px">${span}</p></div></div>
     <div style="margin-top:14px">${availEditor(k)}</div>
     <div class="row" style="margin-top:12px"><button class="btn pri" data-act="wkAskDone" data-k="${k}">Klaar</button></div></div>`;
 }
@@ -321,13 +321,13 @@ function whyHTML(plan){
   const tijd=K==='event'||!sum.m?'':`${durTxt(sum.m)} gepland van ${durTxt(availM)}.${free>=60&&idealM-sum.m<45?' Meer helpt deze week niet.':free>=30?' De rest is rust.':''}`;
   const pf=plan.ctx.toGo!=null&&evProfile(state.event),PS=pf&&profileSummary(pf,state.profile.ftp,state.profile.weight||75);
   const chk=plan.ctx.toGo!=null&&evCheck(state,state.event,new Date());
-  const evt=PS?`${esc(pf.naam)}: ${Math.round(pf.afstand_km)} km${pf.hoogtemeters?`, ${Math.round(pf.hoogtemeters).toLocaleString('nl-NL')} hoogtemeters`:''}${PS.climbs.length?`, ${PS.climbs.length} hellingen van meestal ${durTxt(Math.max(1,Math.round(PS.median)))}`:''}.`:'';
+  const evt=PS?`${esc(pf.naam.replace(/ \(\d+ km\)$/,''))}: ${Math.round(pf.afstand_km)} km${pf.hoogtemeters?`, ${Math.round(pf.hoogtemeters).toLocaleString('nl-NL')} hoogtemeters`:''}${PS.climbs.length?`, ${PS.climbs.length} hellingen van meestal ${durTxt(Math.max(1,Math.round(PS.median)))}`:''}.`:'';
   const evc=chk&&chk.st!=='ok'?`${chk.st==='krap'?'Krap':'Waarschijnlijk te zwaar'}: je bent op de dag ongeveer ${durTxt(r5(chk.h*60))} onderweg. Bij Profiel kun je een kortere afstand kiezen.`:'';
   const tr=plan.trend,ftpT=tr?`Van ${tr.from} naar ${tr.to} W. ${plan.stalled?'Weinig groei, dus deze weken ligt het accent anders.':tr.stall?'Weinig groei.':'Dit werkt, dus we gaan door.'}`:'';
   const bk=plan.ctx.toGo==null&&state.block,bkTxt=bk?blockLine().replace(/<[^>]+>/g,''):'';
   const rows=[['Deze week',esc(plan.label)+'. '+phaseTxt],['Doel',bkTxt],[prof===goal?goal.name:prof.name,esc(prof.plan)],['Jouw tijd',tijd],['Evenement',[evt,evc].filter(Boolean).join(' ')],['Aangepast',rodeTxt(plan)],['FTP-test',ftpT],
     ['Zwaarte',state.levelAdj?`De zware trainingen staan een stap ${state.levelAdj>0?'zwaarder':'lichter'}. <button class="link" data-act="resetAdj">Terugzetten</button>`:'']].filter(r=>r[1]);
-  return `<details class="why"><summary>Waarom dit schema?</summary><dl class="whyl">${rows.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('')}</dl></details>`;
+  return `<details class="why"><summary>Waarom dit schema?</summary><dl class="whyl">${rows.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>${canRide()?'<p style="margin-top:10px"><button class="link small" data-act="zwoWeek">Week naar Zwift</button></p>':''}</details>`;
 }
 /* aangepast aan wat je echt deed: zwaarder of rustiger dan gepland */
 function rodeTxt(plan){
@@ -356,7 +356,7 @@ function weekCard(today){
   return `<div class="card wk"><div class="wkhead"><div>${sech('tblue',ICON.schema,`Week ${weekNo(mon)}`)}<p class="small muted">${sub.join(' · ')}</p></div></div>
     <div class="prog"><i style="width:${sum.m?Math.min(100,Math.round(doneM/sum.m*100)):0}%"></i></div>
     <div class="kvl"><span><b>${Math.min(wk.length,planned.length)}/${planned.length}</b> trainingen</span><span><b>${durTxt(doneM)}</b> van ${durTxt(sum.m)}</span></div>
-    <div class="row spread" style="margin-top:6px;align-items:flex-start;flex-wrap:nowrap">${whyHTML(plan)}${canRide()?'<button class="btn small" data-act="zwoWeek">Zwift</button>':''}</div></div>`;
+    <div style="margin-top:6px">${whyHTML(plan)}</div></div>`;
 }
 function vandaagView(){
   if(!state.setup)return setupView();
@@ -383,6 +383,7 @@ function phaseStrip(today){
 function modalWo(){
   const m=ui.detail;if(!m)return null;
   if(m.kind==='wo')return {wo:libWo(m.type,m.min)};
+  if(m.kind==='eigen'){const e=(state.eigen||[]).find(x=>x.id===m.id);return e?{wo:eigenWo(e)}:null}
   const d=parseISO(m.iso),plan=planWeek(state,mondayOf(d),new Date());
   const day=plan.days.find(x=>x.iso===m.iso);
   return {wo:day.wo,day};
@@ -401,13 +402,19 @@ function trainingView(){
   if(day){
     const types=[['','Automatisch']].concat(Object.entries(TYPES).filter(([k])=>!isFtpTest(k)).map(([k,t])=>[k,t.name]));
     const ty=`<div class="form"><div><label class="f" for="m-type">Soort training</label>${sel('id="m-type" data-chg="ovType"',w?types:[['','Rust']].concat(types.slice(1)),day.o.type||'')}</div></div>`;
-    adjust=w?(day.o.type?'<button class="link small" data-act="pickAlt" data-t="">Terug naar de training van het schema</button>':''):`<div class="card stack"><h3>Toch trainen</h3>${ty}</div>`;
+    adjust=w?(day.o.type?'<button class="link small" data-act="pickAlt" data-t="">Terug naar de training van het schema</button>':''):`<div class="stack"><h3>Toch trainen</h3><div class="row">${['herstel','duur'].map(k=>`<button class="btn" data-act="pickAlt" data-t="${k}">${TYPES[k].name}</button>`).join('')}</div><details class="why"><summary>Andere training</summary><div style="margin-top:10px">${ty}</div></details></div>`;
   }
   if(w&&w.own)return `${back}<div class="head"><div><h1>Eigen rit</h1><p>${title}</p></div></div>
     <div class="stack"><div class="nrow"><div class="tacc"><b>${durTxt(w.minutes)}</b><span>duur</span></div><div class="tblue"><b>${w.tss}</b><span>TSS · ${OWN_E[w.e]}</span></div></div>
       ${day.iso<iso(new Date())&&!rideOn(day.iso)?`<div class="card">${sech('tacc',I.done,'Hoe ging je rit?')}${checkBtns(day.iso)}</div>`:`<div class="row"><button class="btn lab" data-act="ownOpen" data-iso="${day.iso}">${I.pencil}Aanpassen</button></div>`}</div>`;
   if(!w)return `${back}<div class="head"><div><h1>Rustdag</h1><p>${title}</p></div></div>
     <div class="detail">${adjust}</div>`;
+  if(w.type==='eigen'){const more=`<button class="btn lab" data-act="eigenEdit">${I.pencil}Aanpassen</button><button class="btn" data-act="zwoModal">Zwift</button>`;
+    return `${back}<div class="head"><div><h1>${esc(w.name)}</h1><p>Eigen training</p></div></div>
+    <div class="stack">
+      <div class="nrow sm"><div class="tacc"><b>${durTxt(w.minutes)}</b><span>duur</span></div><div class="tblue"><b>${w.tss}</b><span>TSS</span></div></div>
+      ${woScroll(w)}
+      ${canRide()?`<div class="cta"><button class="btn pri big lab" data-act="startModal">${I.play}Start training</button>${more}</div>`:`<div class="row">${more}</div>`}</div>`}
   const why=whyOn(day?day.date:new Date(),w.type);
   return `${back}<div class="head"><div><h1>${esc(w.name)}</h1><p>${title}</p></div></div>
     <div class="stack">
@@ -415,7 +422,7 @@ function trainingView(){
       ${woScroll(w)}
       ${day&&day.iso<iso(new Date())&&!rideOn(day.iso)?`<div class="card">${sech('tacc',I.done,'Hoe ging deze training?')}${checkBtns(day.iso)}</div>`
       :canRide()?`<div class="cta"><button class="btn pri big lab" data-act="startModal">${I.play}Start training</button>${swapBtn(day)}<button class="btn" data-act="zwoModal">Zwift</button></div>`:`<div class="noride">${swapBtn(day)}</div>`}
-      <div class="card stack"><p>${esc(w.desc)}</p>${['duur','duurgolf','duuropbouw'].includes(w.type)&&state.profile.maxHr?`<p class="small muted">♥ onder ${Math.round(state.profile.maxHr*.7)} bpm</p>`:''}${why?`<details class="why"><summary>Waarom deze training?</summary><p class="small muted" style="margin-top:8px">${esc(why)}</p></details>`:''}</div>
+      <div class="card stack"><p>${esc(w.desc)}</p>${['duur','duurgolf','duuropbouw'].includes(w.type)&&state.profile.maxHr?`<p class="small muted">♥ onder ${Math.round(state.profile.maxHr*.7)} bpm</p>`:''}${why?`<details class="why"><summary>Waarom deze training?</summary><p class="small muted" style="margin-top:8px">${esc(why)}</p></details>`:''}${!day&&!isFtpTest(w.type)?'<p><button class="link small" data-act="eigenCopy">Zelf aanpassen</button></p>':''}</div>
       ${adjust}</div>`;
 }
 
@@ -438,13 +445,44 @@ function libView(){
   if(!l.min)list.sort((a,b)=>a.w.minutes-b.w.minutes||a.w.tss-b.w.tss);
   const cards=list.map(({k,m,w})=>
     `<button class="wcard" data-act="openWo" data-type="${k}" data-m="${m}"><h3>${esc(w.name)}</h3><div class="m">${metaOf(w)}</div>${profileSVG(w.segs)}</button>`).join('');
+  /* je eigen trainingen bovenaan, de nieuwste eerst; bij een filter alleen de bibliotheek */
+  const mine=n?[]:(state.eigen||[]).slice().sort((a,b)=>(b.upd||0)-(a.upd||0)).map(e=>{const w=eigenWo(e);
+    return `<button class="wcard" data-act="eigenOpen" data-id="${esc(e.id)}"><h3>${esc(w.name)}</h3><div class="m">${metaOf(w)}</div>${profileSVG(w.segs)}</button>`}).join('');
   return `<div class="head"><div><h1>Trainingen</h1></div>
-    ${canRide()?'<div class="row"><button class="btn pri" data-act="vrij">Vrij rijden</button></div>':''}</div>
+    <div class="row"><button class="btn lab" data-act="eigenNew">${I.plus}Nieuw</button>${canRide()?'<button class="btn pri" data-act="vrij">Vrij rijden</button>':''}</div></div>
+    ${mine?`<h2 class="libh">Eigen</h2><div class="grid">${mine}</div><h2 class="libh">Bibliotheek</h2>`:''}
     <div class="libbar"><button class="btn small lab" data-act="libFilter" aria-expanded="${!!l.open}">${I.filter}Filter${n?` · ${n}`:''}</button><span class="small muted">${keys.length}${l.min?' · '+durTxt(l.min):''}</span>${n?'<button class="link small" data-act="libClear">Wissen</button>':''}</div>
     ${l.open?`<div class="libfil">${grp('Soort',CATS.filter(([k])=>k).map(([k,t])=>`<button class="btn small" data-act="libCat" data-c="${k}" aria-pressed="${on.includes(k)}">${t}</button>`).join(''))}
       ${grp('Zwaarte',ZWAAR.map(([k,t])=>`<button class="btn small" data-act="libZw" data-z="${k}" aria-pressed="${zw.includes(k)}">${t}</button>`).join(''))}
       ${grp('Tijd',LIB_MIN.map(m=>`<button class="btn small" data-act="libMin" data-m="${m}" aria-pressed="${l.min===m}">${durTxt(m)}</button>`).join(''))}</div>`:''}
     <div class="grid">${cards}</div>${canRide()?'<p style="margin-top:18px"><button class="link small" data-act="demo">Bekijk de demo</button></p>':''}`;
+}
+
+/* ---------- eigen training maken ----------
+   Blokken en herhalingen onder elkaar; per regel duur, vermogen in % van je FTP (met de watt eronder) en eventueel cadans.
+   Bovenaan wat het geheel wordt: duur, TSS en het verloop. Opslaan is de enige hoofdknop. */
+function maakView(){
+  const E=ui.edit;if(!E){ui.view='lib';return libView()}
+  const w=eigenWo(E),ftp=state.profile.ftp,W=p=>Math.round(p/100*ftp);
+  const f=(i,k,val,lab,cls,mode)=>`<label class="ef${cls?' '+cls:''}"><input type="text" inputmode="${mode||'text'}" autocomplete="off" id="ei-${i}-${k}" data-chg="eiSet" data-i="${i}" data-f="${k}" value="${esc(String(val))}"><span>${lab}</span></label>`;
+  const dot=p=>`<i class="edot" style="background:var(--z${zoneOf(p/100)})"></i>`;
+  const ctl=i=>`<span class="ectl"><button class="ibtn" data-act="eiMove" data-i="${i}" aria-label="Omhoog"${i?'':' disabled'}>${I.up}</button><button class="ibtn" data-act="eiDel" data-i="${i}" aria-label="Verwijderen">${I.x}</button></span>`;
+  const rows=E.items.map((it,i)=>{
+    if(it.k==='herh')return `<div class="eitem herh"><div class="erow">${f(i,'n',it.n,'keer','n','numeric')}<b class="ex">×</b>${ctl(i)}</div>
+      <div class="erow sub">${dot(it.p)}${f(i,'s',durFmt(it.s),'aan')}${f(i,'p',it.p+'%',`${W(it.p)} W`,'p')}${f(i,'c',it.c||'','rpm','c','numeric')}</div>
+      <div class="erow sub">${dot(it.p2)}${f(i,'s2',durFmt(it.s2),'ertussen')}${f(i,'p2',it.p2+'%',`${W(it.p2)} W`,'p')}${f(i,'c2',it.c2||'','rpm','c','numeric')}</div></div>`;
+    const q=it.q&&it.q!==it.p;
+    return `<div class="eitem"><div class="erow">${dot(q?(it.p+it.q)/2:it.p)}${f(i,'s',durFmt(it.s),'duur')}${f(i,'p',q?`${it.p}-${it.q}%`:it.p+'%',`${q?`${W(it.p)}–${W(it.q)}`:W(it.p)} W`,'p')}${f(i,'c',it.c||'','rpm','c','numeric')}${ctl(i)}</div></div>`}).join('');
+  return `<button class="back" data-act="eigenBack">${I.l}${E.id?'Terug':'Trainingen'}</button>
+    <div class="head"><div><h1>${E.id?'Aanpassen':'Nieuwe training'}</h1></div></div>
+    <div class="stack maak">
+      <label class="ename"><input type="text" id="ei-name" data-chg="eiName" maxlength="60" placeholder="Naam" value="${esc(E.name||'')}" aria-label="Naam"></label>
+      <div class="nrow sm"><div class="tacc"><b>${durTxt(w.minutes)}</b><span>duur</span></div><div class="tblue"><b>${w.tss}</b><span>TSS</span></div></div>
+      ${w.segs.length?profileSVG(w.segs):''}
+      <div class="elist">${rows||'<p class="muted">Nog leeg.</p>'}</div>
+      <div class="row"><button class="btn small lab" data-act="eiAdd" data-k="blok">${I.plus}Blok</button><button class="btn small lab" data-act="eiAdd" data-k="herh">${I.plus}Herhaling</button></div>
+      <div class="mfoot"><button class="btn pri" data-act="eigenSave">Opslaan</button>${E.id?'<button class="btn" data-act="eigenDel">Verwijderen</button>':''}</div>
+    </div>`;
 }
 
 /* ---------- ritten ---------- */
@@ -497,7 +535,7 @@ function progressCard(){
     const i=Math.round(f*(N-1)),p=pts[i],v=p.fut||p.v;
     return {x:i/(N-1),html:`<span>Week ${weekNo(p.m)} · ${dt(p.m)}${i===N0-1?' · nu':''}</span><span><b>${v||'–'} W</b> ${p.fut?(bl?'volgens schema':'verwacht'):p.prob&&v===p.prob?'waarschijnlijk':p.est?'geschat':'ingesteld'}</span>${p.prob&&p.est&&p.est!==v?`<span>Uit je ritten ${p.est} W</span>`:goal&&v&&goal>v?`<span>Nog ${goal-v} W tot je doel</span>`:''}`};
   };
-  const ftpCard=`<div class="card"><div class="bignum tacc"><span>${pr||est?'Geschatte FTP':'FTP'}</span><b>${head}<i>W ±${ftpMargin(head)}</i></b><small>${nl(hk.toFixed(1))} W/kg${up?` · <em class="up">+${up} W</em> door je trainingen sinds ${dt(parseISO(pr.a0))}`:''}</small></div>
+  const ftpCard=`<div class="card"><div class="bignum tacc"><span>${pr||est?'Geschatte FTP':'FTP'}</span><b>${head}<i>W ±${ftpMargin(head)}</i></b><small>${nl(hk.toFixed(1))} W/kg${up?` · <em class="up">+${up} W</em> door je trainingen sinds ${dt(parseISO(pr.a0))}`:''}${head!==state.profile.ftp?` · ingesteld ${state.profile.ftp} W`:''}</small></div>
     ${goalHTML}
     <div class="chart" data-scrub="ftp" style="height:170px;margin-top:14px"><svg viewBox="0 0 1000 200" preserveAspectRatio="none" role="img" aria-label="Je FTP: was, nu en verwacht">
       <line x1="${X(N0-1)}" x2="${X(N0-1)}" y1="0" y2="200" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"/>
@@ -584,12 +622,11 @@ function profileCard(){
   const S=profileSummary(p,state.profile.ftp,state.profile.weight||75),k=evKind(state),K=EVENTS[k];
   const rows=S.climbs.slice(0,15).map(c=>`<tr><td>${esc(c.naam)}</td><td>${nl((+c.lengte_km).toFixed(1))} km</td><td>${nl((+c.gemiddeld_pct).toFixed(1))}%${c.max_pct?` <span class="muted">max ${Math.round(c.max_pct)}%</span>`:''}</td><td>${clock(c.min*60)}</td><td>${c.watt} W</td></tr>`).join('');
   const how=S.climbs.length?`De hellingen duren voor jou meestal ${durTxt(Math.max(1,Math.round(S.median)))}${S.longest>S.median*1.5?`, de langste ${durTxt(Math.round(S.longest))}`:''}.`:'';
-  return `<div class="card stack"><div><h2>${esc(p.naam)}</h2>
-      <p class="muted small" style="margin-top:4px">${Math.round(p.afstand_km)} km${p.hoogtemeters?` · ${Math.round(p.hoogtemeters).toLocaleString('nl-NL')} hoogtemeters`:''}${S.climbs.length?` · ${S.climbs.length} ${S.climbs.length===1?'helling':'hellingen'}`:''}</p></div>
-    <p style="max-width:70ch">${esc(p.kenmerken)}</p>
+  return `<details class="why evdet"><summary>${S.climbs.length?`${S.climbs.length} ${S.climbs.length===1?'helling':'hellingen'} en je schema`:'Over je evenement'}</summary><div class="stack" style="margin-top:10px">
+    ${p.kenmerken?`<p style="max-width:70ch">${esc(p.kenmerken)}</p>`:''}
     ${K?`<p class="small" style="max-width:70ch"><b style="font-weight:600">Je schema: ${esc(K.name.toLowerCase())}.</b> <span class="muted">${how}</span></p>`:''}
     ${rows?`<div class="scroll"><table><thead><tr><th>Helling</th><th>Lengte</th><th>Stijging</th><th>Jouw tijd</th><th>Richtvermogen</th></tr></thead><tbody>${rows}</tbody></table></div>${S.climbs.length>15?`<p class="small muted">En nog ${S.climbs.length-15} hellingen.</p>`:''}`:''}
-    ${p.lijst?'<p class="small muted">Richtwaarden; de route verschilt per jaar iets.</p>':''}</div>`;
+    </div></details>`;
 }
 /* Koppelingen staan altijd in beeld, ook wat nog komt: Strava (zodra de koppeling aan staat) en Apple Gezondheid in de iPhone-app,
    waar ritten van Garmin, Wahoo en Strava vanzelf binnenkomen */
@@ -607,7 +644,7 @@ function profielView(){
   return `<div class="head"><div><h1>Profiel</h1></div></div>
     <div class="stack">${settingsForm(false)}
     <div class="card stack">${sech('tyellow',I.sun,'Weergave')}<div class="form"><div><label class="f" for="s-theme">Licht of donker</label>${sel('id="s-theme" data-chg="theme"',[['auto','Zoals je apparaat'],['light','Licht'],['dark','Donker']],getTheme())}</div></div></div>
-    ${profileCard()}${acctCard()}${linkCard()}
+    ${acctCard()}${linkCard()}
     <div class="card"><div style="margin-bottom:6px">${sech('tgreen',I.data,'Je gegevens')}</div><div class="list">
       <div class="li"><span class="w"><b>Back-up</b></span><span class="row"><button class="btn small" data-act="backup">Downloaden</button><label class="btn small" style="cursor:pointer">Terugzetten<input type="file" accept=".json,application/json" data-chg="restore" style="position:absolute;opacity:0;width:1px;height:1px"></label></span></div>
       <div class="li"><span class="w"><b>Opnieuw beginnen</b></span><button class="btn small warn" data-act="wipe">Alles wissen</button></div></div></div></div>`;
@@ -721,7 +758,7 @@ function render(){
   if(W)worldClose();
   /* zonder account geen app: inloggen eerst (js/account.js) */
   {const g=acctGate();if(g){app.innerHTML=g;document.getElementById('modal').innerHTML='';lastScreen='';return}}
-  const views={vandaag:vandaagView,kalender:kalenderView,schema:kalenderView,ritten:kalenderView,prestaties:prestatiesView,voortgang:voortgangView,analyse:voortgangView,ride:rideView,lib:libView,profiel:profielView,settings:profielView,training:trainingView};
+  const views={vandaag:vandaagView,kalender:kalenderView,schema:kalenderView,ritten:kalenderView,prestaties:prestatiesView,voortgang:voortgangView,analyse:voortgangView,ride:rideView,lib:libView,profiel:profielView,settings:profielView,training:trainingView,maak:maakView};
   const v=views[ui.view]||vandaagView,fe=document.activeElement,fid=fe&&fe.id&&/^(INPUT|SELECT|TEXTAREA)$/.test(fe.tagName)?fe.id:'';
   const body=v(),scr=typeof routeOf==='function'?routeOf():ui.view;
   enterMain=!!lastScreen&&scr!==lastScreen;lastScreen=scr;
