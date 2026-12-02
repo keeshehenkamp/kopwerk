@@ -1,6 +1,6 @@
 # Kopwerk naar de App Store
 
-Stand: 17 november 2026. Dit is het werkplan om Kopwerk van een persoonlijke webapp naar een betaalde app in de App Store te brengen, en het bedrijfje eromheen op te zetten. Elke taak staat bij één van vier sporen en is gemarkeerd:
+Stand: 2 december 2026. Dit is het werkplan om Kopwerk van een persoonlijke webapp naar een betaalde app in de App Store te brengen, en het bedrijfje eromheen op te zetten. Elke taak staat bij één van vier sporen en is gemarkeerd:
 
 - **[Claude]**: kan Claude in een thread doen (code, teksten, ontwerp, onderzoek).
 - **[Kees]**: moet Kees zelf doen (accounts, betalen, ondertekenen, inschrijven, beslissen).
@@ -31,6 +31,7 @@ Wat een App Store-lancering nu tegenhoudt:
 
 **Fase A: iOS-app die rijdt** (eerst, want dit is het grootste risico)
 
+- [Claude] ✓ iOS-app (PR #6) samengevoegd op 02-12-2026; de webversie blijft zonder build-stap.
 - [Claude] ✓ Capacitor toevoegen: de bestaande webapp gaat ongewijzigd in een native iOS-schil. Webversie blijft gewoon werken. (17-11-2026, Capacitor 8, bundle-ID voorlopig `nl.kopwerk.app`)
 - [Claude] ✓ Bluetooth-laag die op het web Web Bluetooth gebruikt en in de app de native plugin (`@capacitor-community/bluetooth-le`, via `js/native.js`): FTMS-trainer, ERG, hartslagmeter. Getest met een nagebootste trainer; nog te testen met de echte trainer.
 - [Claude] Alles meeleveren in de app: three.js, lettertypes, modellen. Daarna ook een service worker voor de webversie.
@@ -46,13 +47,14 @@ Wat een App Store-lancering nu tegenhoudt:
 - [Claude] Inloggen met Apple, Google of een eigen account met e-mail en wachtwoord (besloten 17-11-2026); account en alle gegevens verwijderen vanuit Profiel.
 - [Claude] Toestemmingsvraag voor hartslag en gezondheidsgegevens bij de eerste keer.
 - [Claude] Eerste keer openen voor een onbekende gebruiker: kort en zonder uitleg, binnen de ontwerpregels (niveau, tijd, doel, trainer koppelen).
-- [Claude] Kwaliteitsronde tekst en ruwe randjes (30-11-2026). Deel 1 (Home, Profiel, Voortgang, training bekijken) in een PR. Deel 2 (rijscherm: dubbele demo- en blokregels, punten in 3D, sterren in cijfers, bovenbalk klein en zwart) zodra PR #9 is samengevoegd.
+- [Claude] Kwaliteitsronde tekst en ruwe randjes. Deel 1 (Home, Profiel, Voortgang, training bekijken) ✓ samengevoegd 02-12-2026 (PR #11). Deel 2 (rijscherm: dubbele demo- en blokregels, punten in 3D, sterren in cijfers, bovenbalk klein en zwart) kan nu starten.
+- [Claude] ✓ Rijscherm rustiger: vaste cadansblok, minder tekst, helling van nu, klim als geheel (PR #9, samengevoegd 02-12-2026).
 - [Claude] Scherm met licenties en bronnen (OpenStreetMap, OpenFreeMap, Terrain Tiles, Kenney, three.js, lettertypes).
 - [Claude] Foutmeldingen opvangen met een privacyvriendelijke dienst (zonder tracking), zodat crashes van gebruikers zichtbaar worden.
 - [Claude] `tools/planner-test/` automatisch laten draaien bij elke push (headless browser), zodat ALLES GOED niet alleen met de hand gecontroleerd wordt.
 - [samen] `docs/onderbouwing.md` in de repo zetten.
 
-- [Claude] Eigen trainingen maken, bewaren, aanpassen en rijden in Trainingen (PR, 30-11-2026). Later te overwegen: een eigen training op een dag in het schema zetten.
+- [Claude] ✓ Eigen trainingen maken, bewaren, aanpassen en rijden in Trainingen (PR #10, samengevoegd 02-12-2026). Later te overwegen: een eigen training op een dag in het schema zetten.
 
 **Fase C: abonnement**
 
@@ -64,6 +66,7 @@ Wat een App Store-lancering nu tegenhoudt:
 - [Claude] Engelse versie (de Nederlandse markt is klein; Engels vergroot het bereik flink).
 - [Claude] Android in de Play Store (op Android werkt Web Bluetooth al; met Capacitor is het vooral inpakken).
 - [Claude] Ritten naar Apple Gezondheid schrijven; Apple Watch als hartslagmeter.
+- [Claude] ✓ Strava-koppeling twee kanten op, voor website en iPhone-app (PR #12, samengevoegd 02-12-2026). Staat pas aan na de stap hieronder.
 - [Kees] Strava aanzetten: Cloudflare-account, Worker en Strava-app maken (stappen in `docs/strava.md`).
 - [Kees] Strava-API-capaciteit aanvragen zodra er gebruikers zijn (eerst zelf naar 10, daarna beoordeling).
 - [samen] Strava bewaart-regel (7 dagen, API Policy 6.2): kiezen tussen navragen bij Strava, Strava-ritten na 7 dagen weghalen, of Apple Gezondheid voor andere gebruikers.
