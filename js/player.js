@@ -369,6 +369,8 @@ async function storeRide(a){
   /* van demo's bewaren we alleen de laatste */
   if(a.sim){const old=state.rides.filter(r=>r.sim);for(const r of old)await idb.del('s:'+r.id);state.rides=state.rides.filter(r=>!r.sim);state.deleted=(state.deleted||[]).concat(old.map(r=>r.id))}
   markRecords(ride);
+  /* een eigen training: geen training uit het schema, wel wat je reed (zoals een rit van buiten) */
+  if(ride.type==='eigen'&&!a.sim)ride.as=rideKind(ride);
   /* na een FTP-test: bij een verschil van 5 W of meer gaat je FTP naar de uitkomst; op de ritpagina kun je hem terugzetten.
      Een 20-minutentest telt alleen als hij je verhouding geeft: anders was hij niet voluit */
   if(isFtpTest(ride.type)&&!a.sim){
