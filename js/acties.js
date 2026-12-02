@@ -290,7 +290,7 @@ const actions={
   },
   stravaConnect(){stravaConnect()},
   stravaFetch(){stravaFetch(true)},
-  stravaOff(){delete state.strava;save();render();toast('Strava is ontkoppeld.')},
+  stravaOff(){stravaOff()},
   calEdit(d){ui.calEdit=ui.calEdit===d.k?null:d.k;ui.avSel=null;render()},
   perf(d){ui.perf=+d.p;render()},
   theme(d,el){setTheme(el.value);render()},
@@ -382,7 +382,7 @@ const actions={
   kaartZoom(d){kaartZoom(+d.d)}
 };
 /* acties die je met één tik kunt terugdraaien: de melding erna krijgt 'Ongedaan maken' */
-const UNDO=new Set(['eigenDel','stravaOff','healthDrop','healthUndo','healthBetter','saveHealth','missedWhy','setFtp']);
+const UNDO=new Set(['eigenDel','healthDrop','healthUndo','healthBetter','saveHealth','missedWhy','setFtp']);
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]');if(!el)return;
   const k=el.dataset.act,a=actions[k];if(!a)return;
@@ -452,7 +452,7 @@ window.addEventListener('beforeunload',e=>{if(P&&(P.mode==='run'||P.mode==='paus
   if(new URLSearchParams(location.search).has('u'))history.replaceState(history.state,'',location.pathname+location.hash);
   /* uitnodiging voor een groepsrit: ?samen=CODE */
   {const sc=new URLSearchParams(location.search).get('samen');if(sc){history.replaceState(history.state,'',location.pathname+location.hash);if(state.setup)startVrij(sc)}}
-  if(stravaReady()&&!(await stravaCallback())&&state.strava&&Date.now()-(state.strava.checked||0)>36e5)stravaFetch(false);
+  if(stravaReady()&&!(await stravaCallback())&&state.strava){if(Date.now()-(state.strava.checked||0)>36e5)stravaFetch(false);stravaRetry()}
 })();
 /* ---------- nieuwe versie ----------
    Een app op je beginscherm of in een eigen venster houdt de pagina vast. Bij openen en bij terugkomen kijkt Kopwerk

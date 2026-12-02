@@ -853,6 +853,9 @@ h2.sech{font-size:26px}h3.sech{font-size:21px;line-height:1.15}
 @media (min-width:700px){.mrow{grid-template-columns:minmax(0,1fr) 80px 90px 100px 70px}}
 .mtabw{margin-top:14px}@media (min-width:960px){.mtab{max-width:620px}}
 .player:not(.w3):has(.plist) .pbh #p-next{display:none}
+
+/* Strava-merkregels: een link naar de rit op Strava heet altijd 'View on Strava', vet of in Strava-oranje (#FC5200) */
+.onstrava{color:#FC5200;font-weight:600;text-decoration:none}
 /* eigen trainingen: in Trainingen bovenaan, en het scherm om er een te maken */
 .libh{font-size:24px;margin:26px 0 10px}.head+.libh{margin-top:4px}
 .maak .ename input{width:100%;font-family:var(--cond);font-size:26px;font-weight:600;padding:8px 12px}

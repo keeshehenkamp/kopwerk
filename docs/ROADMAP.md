@@ -63,7 +63,9 @@ Wat een App Store-lancering nu tegenhoudt:
 - [Claude] Engelse versie (de Nederlandse markt is klein; Engels vergroot het bereik flink).
 - [Claude] Android in de Play Store (op Android werkt Web Bluetooth al; met Capacitor is het vooral inpakken).
 - [Claude] Ritten naar Apple Gezondheid schrijven; Apple Watch als hartslagmeter.
-- [Kees] Strava-API-capaciteit aanvragen zodra er gebruikers zijn.
+- [Kees] Strava aanzetten: Cloudflare-account, Worker en Strava-app maken (stappen in `docs/strava.md`).
+- [Kees] Strava-API-capaciteit aanvragen zodra er gebruikers zijn (eerst zelf naar 10, daarna beoordeling).
+- [samen] Strava bewaart-regel (7 dagen, API Policy 6.2): kiezen tussen navragen bij Strava, Strava-ritten na 7 dagen weghalen, of Apple Gezondheid voor andere gebruikers.
 
 ## Spoor 2: App Store en regels
 
@@ -74,7 +76,7 @@ Wat een App Store-lancering nu tegenhoudt:
 - [Claude] Het privacylabel van Apple invullen (welke gegevens, waarvoor, gekoppeld aan de gebruiker): e-mail, gezondheid (hartslag), fitness (ritten), geen tracking.
 - [samen] Verwerkersovereenkomsten nalopen voor Firebase (Google), Cloudflare en eventueel RevenueCat; Firebase-gegevens bij voorkeur in de EU.
 - [Claude] Exportverklaring (alleen https, dus vrijgesteld), leeftijdsclassificatie, categorie Gezondheid en fitness.
-- [Claude] Strava-merkregels volgen (knop "Connect with Strava", "Powered by Strava").
+- [Claude] Strava-merkregels volgen (officiële knop "Connect with Strava", "Powered by Strava"); de officiële afbeeldingen komen van developers.strava.com/guidelines.
 - [Claude] Merknaam "Kopwerk" nakijken in de registers van BOIP en EUIPO en welke domeinnamen vrij zijn.
 - [Kees] Eventueel merk registreren bij het BOIP (Benelux, vanaf ongeveer € 270) als de naam vrij is.
 
