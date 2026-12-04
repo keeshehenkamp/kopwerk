@@ -144,7 +144,7 @@ async function acctLogout(){
 /* alles van deze gebruiker in Firestore: users/{uid}, en de ritten en meetgegevens eronder */
 async function acctWipeOnline(uid){
   const F=fb.F;
-  for(const c of ['rides','streams']){
+  for(const c of ['rides','streams','fouten']){
     const snap=await F.getDocs(F.collection(fb.db,'users',uid,c));
     let b=F.writeBatch(fb.db),n=0;
     for(const d of snap.docs){b.delete(d.ref);if(++n>=400){await b.commit();b=F.writeBatch(fb.db);n=0}}
