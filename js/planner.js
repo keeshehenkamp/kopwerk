@@ -233,7 +233,8 @@ function ensureBlock(st,today){
     /* een FTP-test in dit blok boven het schema: het verschil komt bij het doel */
     if(blockKind(goal)!=='sprint'){
       const t=(st.rides||[]).filter(r=>isTestRide(r)&&r.date>=b.start&&r.date<=tk&&r.date!==b.tested&&ftpEstimate(r)).sort((x,y)=>x.date<y.date?1:-1)[0];
-      if(t){b.tested=t.date;const lead=ftpEstimate(t)-blockPath(b,parseISO(t.date));if(lead>=3&&t.date<iso(addDays(parseISO(b.end),-6))){b.raised={date:t.date,old:b.target};b.target=r5(b.target+lead)}return true}
+      /* pas bij 10 W voorsprong: kleinere verschillen zijn meetruis (kleinste echte verandering 9 W, Lillo-Beviá 2022; docs/onderbouwing.md voorstel 2) */
+      if(t){b.tested=t.date;const lead=ftpEstimate(t)-blockPath(b,parseISO(t.date));if(lead>=10&&t.date<iso(addDays(parseISO(b.end),-6))){b.raised={date:t.date,old:b.target};b.target=r5(b.target+lead)}return true}
     }
     return false;
   }
@@ -732,8 +733,8 @@ function planWeek(st,monday,today){
          één rit per week met cadanswerk: souplesse, een cadansladder of (voor klimmers) lage cadans */
       const wi=Math.floor(dayDiff(parseISO('2024-01-01'),monday)/7),soupT=(climb?['souplesse','duurkracht','cadansladder']:['souplesse','cadansladder'])[wi%(climb?3:2)];
       const t=after&&T<=60&&!scarce?'herstel':!soup&&!rec?(soup=true,soupT==='duurkracht'&&T<60?'souplesse':soupT):'duur';
-      /* een duurrit van minder dan vijf kwartier levert weinig op: dan liever rust */
-      if(t==='duur'&&T<75&&!lightWk&&!scarce&&!d.easyOnly&&nivIdx(st)>0)return;
+      /* een korte duurrit blijft staan: korte sessies leveren ook op, en een rit die vervalt maakt het gat tot de volgende groter
+         (Nuuttila 2026, Feely 2022; docs/onderbouwing.md voorstel 5) */
       d.T=T;d.wo=buildWorkout(t,T,L,lv(t));left-=d.wo.minutes;
     });
   }
@@ -771,12 +772,13 @@ function planWeek(st,monday,today){
       else{dNow.wo=buildWorkout(w.type,w.minutes,Math.max(0,w.L-1),w.lvl?Math.max(1,w.lvl-1):undefined,{b:w.b});dNow.adj='Je voelt je moe: vandaag een stap lichter.'}
     }
   }
-  /* één rit zwaarder dan verwacht of met een hoge hartslag: alleen de eerstvolgende zware training een stap lichter */
+  /* één rit zwaarder dan verwacht: alleen de eerstvolgende zware training een stap lichter. Een hoge hartslag alleen doet dat niet:
+     die zegt bij één rit weinig (warmte, Buchheit 2014, Lafrenz 2008; docs/onderbouwing.md voorstel 6); de melding bij de rit blijft */
   if(tk&&thisWeek===0&&!fat.level&&!rec){
     let sig=null;
-    for(const r of rides.filter(r=>!r.sim&&r.date<=tk&&r.date>=iso(addDays(today,-4))).sort((a,b)=>b.ts-a.ts)){const s=rideSignal(r);if(s.f>0||s.h>0){sig=s;break}if(TYPES[r.type]&&TYPES[r.type].hard)break}
+    for(const r of rides.filter(r=>!r.sim&&r.date<=tk&&r.date>=iso(addDays(today,-4))).sort((a,b)=>b.ts-a.ts)){const s=rideSignal(r);if(s.f>0){sig=s;break}if(TYPES[r.type]&&TYPES[r.type].hard)break}
     const nx=sig&&days.find(d=>d.iso>=tk&&d.key&&d.wo&&!d.own&&!d.logged&&!d.adj&&!d.test&&!d.event&&!rides.some(r=>!r.sim&&r.date===d.iso));
-    if(nx){const w=nx.wo;nx.wo=buildWorkout(w.type,w.minutes,Math.max(0,w.L-1),w.lvl?Math.max(1,w.lvl-1):undefined,{b:w.b});nx.adj=sig.f>0?'Je vorige training voelde zwaar: deze een stap lichter.':'Je hartslag was hoger dan normaal: deze een stap lichter.'}
+    if(nx){const w=nx.wo;nx.wo=buildWorkout(w.type,w.minutes,Math.max(0,w.L-1),w.lvl?Math.max(1,w.lvl-1):undefined,{b:w.b});nx.adj='Je vorige training voelde zwaar: deze een stap lichter.'}
   }
   return {monday,ctx,label:ctx.label,L,days,custom:!!wk,fat,read,coach:C,prof,trend,stalled};
 }

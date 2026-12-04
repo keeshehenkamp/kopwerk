@@ -22,6 +22,8 @@ Wat een App Store-lancering bij de start (17-11-2026) tegenhield; de stand per p
 
 ## Besloten
 
+- 04-12-2026: de voorstellen 2, 5 en 6 uit de onderbouwing worden doorgevoerd (FTP-doel bij 10 W, korte duurrit blijft, hartslag alleen verlicht niet).
+
 - 17-11-2026: Kees heeft een Mac; de iOS-app wordt daar gebouwd.
 - 17-11-2026: inloggen kan met Apple, Google of een eigen account.
 - 17-11-2026: op de telefoon rijd je alleen in cijfers, zonder 3D-wereld.
@@ -56,7 +58,7 @@ Wat een App Store-lancering bij de start (17-11-2026) tegenhield; de stand per p
 - [Claude] ✓ Foutmeldingen opvangen zonder extra dienst en zonder tracking (`js/fouten.js`, 04-12-2026): de laatste 20 op het apparaat en, met een account, in `users/{uid}/fouten` in Firestore. Kees leest ze in de Firebase-console. Account verwijderen wist ze mee. Moet in het privacybeleid.
 - [Claude] ✓ `tools/planner-test/` en de nieuwe `tools/app-test/` (alle functies in Chrome, telefoon en laptop, licht en donker, zonder inloggen via `?test`) draaien bij elke pull request en push naar `main` (`.github/workflows/controle.yml`, 04-12-2026).
 - [samen] ✓ `docs/onderbouwing.md` in de repo zetten.
-- [samen] Voorstellen 2, 5 en 6 uit `docs/onderbouwing.md` (FTP-doel stijgt al bij 3 W voorsprong, duurrit onder 75 minuten vervalt, hoge hartslag alleen maakt de volgende training lichter) zijn op 9-11-2026 niet doorgevoerd. Kees beslist of dat zo blijft.
+- [samen] ✓ Voorstellen 2, 5 en 6 uit `docs/onderbouwing.md` doorgevoerd op 04-12-2026 (besluit Kees): het FTP-doel stijgt pas bij 10 W voorsprong, een korte duurrit blijft staan, en een hoge hartslag alleen maakt niets lichter (de melding bij de rit blijft). Elk met een controle in `tools/planner-test/checks.js`.
 
 - [Claude] ✓ Eigen trainingen maken, bewaren, aanpassen en rijden in Trainingen (PR #10, samengevoegd 02-12-2026). Later te overwegen: een eigen training op een dag in het schema zetten.
 
