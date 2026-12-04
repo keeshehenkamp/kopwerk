@@ -55,7 +55,12 @@ const klik=async(p,sel,wacht=500)=>{const ok=await p.evaluate(s=>{const e=docume
 const heeft=(p,s)=>p.evaluate(s=>!!document.querySelector(s),s);
 const tekst=p=>p.evaluate(()=>document.body.innerText);
 const wachtOp=async(p,fn,ms=20000)=>{const t=Date.now();while(Date.now()-t<ms){if(await p.evaluate(fn))return true;await p.waitForTimeout(250)}return false};
-async function beeld(S,naam){fs.mkdirSync(OUT,{recursive:true});await S.p.screenshot({path:path.join(OUT,`${naam} (${S.tag}).png`),fullPage:false})}
+/* Beelden zijn om na te kijken, geen controle: met de 3D-wereld aan kan een trage machine (zoals GitHub Actions, zonder GPU)
+   er lang over doen. Lukt een beeld niet, dan staat dat als opmerking onderaan, niet als fout. */
+const opmerkingen=[];
+async function beeld(S,naam){fs.mkdirSync(OUT,{recursive:true});
+  try{await S.p.screenshot({path:path.join(OUT,`${naam} (${S.tag}).png`),fullPage:false,timeout:90000})}
+  catch(e){opmerkingen.push(`${S.tag} · beeld ${naam} niet gemaakt: ${e.message.split('\n')[0]}`)}}
 
 /* stappen; elk krijgt een verse of de doorlopende sessie S */
 async function instellen(S){
@@ -202,6 +207,7 @@ const STAPPEN=[['instellen',instellen],['schermen',schermen],['training bekijken
   }
   await browser.close();
   console.log(fouten.length?`FOUT (${fouten.length})\n`+[...new Set(fouten)].join('\n'):'ALLES GOED');
+  if(opmerkingen.length)console.log('\nOpmerkingen (geen fout):\n'+opmerkingen.join('\n'));
   console.log(`\n${gedaan.length} stappen nagelopen. Beelden: ${path.relative(process.cwd(),OUT)}`);
   process.exit(fouten.length?1:0);
 })();
