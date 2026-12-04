@@ -17,6 +17,7 @@ Geen build-stap. `index.html` laadt de bestanden hieronder als gewone scripts, i
 | `js/analyse.js` | Analyse van een rit, records, conditie en vermoeidheid |
 | `js/bestanden.js` | Import (.fit, .tcx), export (.zwo, zip), downloads |
 | `js/opslag.js` | Opslag in de browser |
+| `js/fouten.js` | Fouten opvangen zonder extra dienst: de laatste 20 op het apparaat (`kopwerk.fouten`), met een account ook in `users/{uid}/fouten`. Alleen melding, bestand en regel, versie, scherm en browser |
 | `js/native.js` | Alleen in de iOS-app (Capacitor): bouwt `navigator.bluetooth` na op de native Bluetooth-plugin en `navigator.wakeLock` op KeepAwake, zodat de rest van de code voor web en app gelijk blijft. In de browser doet het niets. `NATIVE` zegt of je in de app zit |
 | `js/bluetooth.js` | Trainer en hartslagmeter via Web Bluetooth (in de app via `js/native.js`) |
 | `js/player.js` | De workout player en de demo-modus |
@@ -33,6 +34,8 @@ Geen build-stap. `index.html` laadt de bestanden hieronder als gewone scripts, i
 | `tools/3d-test/` | Testopzet voor de 3D-wereld: `sync.sh` (testkopie buiten Bureaublad), `serve.py` (server die beelden bewaart) en `test-hulp.js` (camera zetten, bladen met beelden, driehoeken tellen, alle kilometers bouwen, een stuk rijden) |
 | `tools/gpx_naar_spoor.py` | Maakt van een GPX-bestand het wegverloop van een route: `python3 tools/gpx_naar_spoor.py <gpx> <id> --km 55 --tegels <map>` |
 | `tools/hoogte_naar_bin.py`, `tools/hoogtetegels.py` | Maakt de hoogtekaart rond een route uit kaarttegels. `python3 tools/hoogte_naar_bin.py <id> --welke` toont welke tegels je moet downloaden. Hoogtedata: [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (open data; bevat onder meer SRTM en EU-DEM, geproduceerd met Copernicus-gegevens) |
+| `lib/` | Meegeleverde bibliotheken: three.js 0.170, Firebase 12.19, MapLibre 4.7.1 en de lettertypes (Inter, Barlow Condensed; `css/fonts.css`). Niets van een CDN, zodat de app offline opent. Bijwerken: zie `lib/LEES.md` |
+| `tools/app-test/` | Controle van de hele app in headless Chrome: `node tools/app-test/run.js`. Doorloopt instellen, alle schermen, een demo-rit in cijfers en in 3D, vrij rijden, afronden, importeren (.tcx, .gpx), eigen trainingen, plannen en de back-up, op telefoon- en laptopformaat, licht en donker. Bovenaan staat ALLES GOED of wat er mis is; beelden in `tools/app-test/beelden/` |
 | `js/grafieken.js` | Grafieken |
 | `models/kenney.bin`, `models/kenney.json` | 46 gratis 3D-modellen van [Kenney](https://kenney.nl) (CC0): bomen, struiken, rotsen, hout, bloemen en auto's, met ingebakken natuurlijke kleuren. Opnieuw maken met `python3 tools/kenney.py <map met uitgepakte Kenney-pakketten>` (Nature Kit en Car Kit) |
 | `js/evenementen.js` | Dertig grote toertochten en cyclo's in Europa (afstanden, hoogtemeters, hellingen); hoe lang de hellingen voor jou duren, welk soort schema daarbij past (korte hellingen, middellange klimmen, lange cols, vlak, kasseien) en of het haalbaar is |
@@ -50,7 +53,7 @@ Geen build-stap. `index.html` laadt de bestanden hieronder als gewone scripts, i
 - `profile.niveau`: beginner, recreant, gevorderd of ervaren. Bepaalt het startvolume en de eerste trede; zodra je FTP bekend is, weegt je watt per kilo mee. De planlog bewaart per dag ook `b`, de blokduur van een lange rit met klimmen.
 
 - Ritten krijgen `prog0`: de trede-stand vóór die rit, zodat een tijdelijke verlaging of verhoging niet als blijvend telt. `coachNo`: weken waarin je een voorstel van de coach afsloeg.
-- `block`: het doelblok van twaalf weken zonder evenement (`goal`, `start`, `end`, `from`, `target`), door de coach gekozen in `ensureBlock`; afgeronde blokken staan in `blockLog` met `result`. De laatste week heet Testweek (`kind: 'test'`). Rond week 6 komt een tussentest; ligt die boven het schema, dan gaat `target` omhoog (`raised`, `tested`). `v: 2` = doel volgens de huidige regels.
+- `block`: het doelblok van twaalf weken zonder evenement (`goal`, `start`, `end`, `from`, `target`), door de coach gekozen in `ensureBlock`; afgeronde blokken staan in `blockLog` met `result`. De laatste week heet Testweek (`kind: 'test'`). Rond week 6 komt een tussentest; ligt die minstens 10 W boven het schema, dan gaat `target` omhoog (`raised`, `tested`). `v: 2` = doel volgens de huidige regels.
 - Een rit van buiten (bestand of Strava) wordt naast de training van die dag gelegd (`matchPlan`, `compareRide` in `js/analyse.js`): `cmp` met het cijfer, `as` met wat de rit was. Cijfer 7,5 of meer: de rit telt als die training.
 - Strava (`js/strava.js`, `docs/strava.md`): ritten van Strava krijgen `strava` (activiteit-id). Een rit uit Kopwerk gaat vanzelf naar Strava als `state.strava.write`; tot Strava hem verwerkt heeft staat `up` ({id, ext}) op de rit, daarna `strava`. `upRetry`: lukte niet, gaat alsnog mee bij het openen.
 - Hardlopen is een rit met `type: 'hardlopen'`, `manual: true` en `dist` in meters.
@@ -132,13 +135,15 @@ Bij openen en bij terugkomen in de app kijkt Kopwerk of `index.html` een nieuwer
 
 ## Lokaal testen
 
-Start een eenvoudige webserver in deze map en open `http://localhost:8000`:
+Start een eenvoudige webserver in deze map en open `http://localhost:8000` (met `?test` erachter: testmodus zonder inloggen en zonder synchronisatie, alleen op je eigen computer):
 
 ```bash
 python3 -m http.server 8000
 ```
 
 Web Bluetooth werkt alleen via https of op localhost, in Chrome of Edge. Zonder trainer kun je de demo-modus gebruiken (knop "Start demo" in de player).
+
+Automatisch: `node tools/planner-test/run.js` en `node tools/app-test/run.js` (Playwright met Chromium). Beide draaien ook bij elke pull request (`.github/workflows/controle.yml`).
 
 ## Publiceren
 

@@ -1,6 +1,6 @@
 # Kopwerk naar de App Store
 
-Stand: 2 december 2026. Dit is het werkplan om Kopwerk van een persoonlijke webapp naar een betaalde app in de App Store te brengen, en het bedrijfje eromheen op te zetten. Elke taak staat bij één van vier sporen en is gemarkeerd:
+Stand: 4 december 2026. Dit is het werkplan om Kopwerk van een persoonlijke webapp naar een betaalde app in de App Store te brengen, en het bedrijfje eromheen op te zetten. Elke taak staat bij één van vier sporen en is gemarkeerd:
 
 - **[Claude]**: kan Claude in een thread doen (code, teksten, ontwerp, onderzoek).
 - **[Kees]**: moet Kees zelf doen (accounts, betalen, ondertekenen, inschrijven, beslissen).
@@ -10,17 +10,19 @@ Stand: 2 december 2026. Dit is het werkplan om Kopwerk van een persoonlijke weba
 
 Kopwerk is een webapp zonder build-stap (gewone html, css en js, ongeveer 780 kB code), live via GitHub Pages. Er is een sterke kern: een coach die het schema maakt (`planner.js`, met eigen controles in `tools/planner-test/`), een player die een smart trainer via Web Bluetooth (FTMS/ERG) aanstuurt, analyse na de rit, import en export, sync via Firebase met Google-login, Strava-koppeling via een Cloudflare Worker, groepsritten, en een 3D-wereld (three.js) met de Mont Ventoux en de Ronde Hoep.
 
-Wat een App Store-lancering nu tegenhoudt:
+Wat een App Store-lancering bij de start (17-11-2026) tegenhield; de stand per punt staat erachter:
 
-1. **Rijden werkt niet op iPhone of iPad.** Safari en elke app-webview op iOS hebben geen Web Bluetooth. Op iOS toont Kopwerk nu geen startknoppen. Juist het rijden is de kern, dus de iOS-app heeft een native Bluetooth-laag nodig.
-2. **Er is geen iOS-project.** Geen Xcode-project, geen Capacitor, geen ondertekening. Een app die alleen een website toont, wijst Apple af (richtlijn 4.2); met native Bluetooth, trainerbesturing en offline gebruik is dat geen probleem.
-3. **De app is nu van één persoon.** `firestore.rules` laat alleen twee e-mailadressen van Kees toe. Een andere gebruiker kan niet synchroniseren.
-4. **Inloggen en privacy voldoen nog niet aan Apple.** Wie Google-login aanbiedt, moet ook Inloggen met Apple (of gelijkwaardig) aanbieden (4.8). Een account moet in de app te verwijderen zijn (5.1.1). Hartslag is een gezondheidsgegeven: daar is uitdrukkelijke toestemming en een privacybeleid voor nodig.
-5. **Niet offline.** three.js komt van een CDN, de lettertypes van Google Fonts, en er is geen service worker. In een app moet alles meegeleverd worden (ook netter voor de AVG).
+1. **Rijden werkt niet op iPhone of iPad.** Safari en elke app-webview op iOS hebben geen Web Bluetooth. Op iOS toont Kopwerk nu geen startknoppen. Juist het rijden is de kern, dus de iOS-app heeft een native Bluetooth-laag nodig. *Opgelost in de iOS-app (PR #6); nog te testen met de echte trainer.*
+2. **Er is geen iOS-project.** Geen Xcode-project, geen Capacitor, geen ondertekening. Een app die alleen een website toont, wijst Apple af (richtlijn 4.2); met native Bluetooth, trainerbesturing en offline gebruik is dat geen probleem. *Opgelost: Capacitor 8, Xcode-project in `ios/`.*
+3. **De app is nu van één persoon.** `firestore.rules` laat alleen twee e-mailadressen van Kees toe. Een andere gebruiker kan niet synchroniseren. *Opgelost: ieder account leest en schrijft alleen zijn eigen gegevens.*
+4. **Inloggen en privacy voldoen nog niet aan Apple.** Wie Google-login aanbiedt, moet ook Inloggen met Apple (of gelijkwaardig) aanbieden (4.8). Een account moet in de app te verwijderen zijn (5.1.1). Hartslag is een gezondheidsgegeven: daar is uitdrukkelijke toestemming en een privacybeleid voor nodig. *Deels: account verwijderen en inloggen met Apple op het web zijn er; in de iOS-app nog alleen e-mail; privacybeleid en toestemming volgen.*
+5. **Niet offline.** three.js komt van een CDN, de lettertypes van Google Fonts, en er is geen service worker. In een app moet alles meegeleverd worden (ook netter voor de AVG). *Grotendeels opgelost (04-12-2026): three.js, Firebase, MapLibre en de lettertypes staan in `lib/`. Alleen de kaarttegels van OpenFreeMap komen nog van internet. Een service worker voor de webversie volgt.*
 6. **Geen verdienmodel in de code.** Geen abonnement, geen proefperiode, geen betaalscherm.
-7. **Kleine losse eindjes.** Strava staat uit (`CONFIG.strava: null`), en dan geldt Strava's API-limiet (nieuwe apps eerst één atleet, daarna aanvragen). `docs/onderbouwing.md` staat wel in de map op de laptop maar niet in de repo. De app is alleen in het Nederlands.
+7. **Kleine losse eindjes.** Strava staat uit (`CONFIG.strava: null`), en dan geldt Strava's API-limiet (nieuwe apps eerst één atleet, daarna aanvragen). `docs/onderbouwing.md` staat nu in de repo. De app is alleen in het Nederlands.
 
 ## Besloten
+
+- 04-12-2026: de voorstellen 2, 5 en 6 uit de onderbouwing worden doorgevoerd (FTP-doel bij 10 W, korte duurrit blijft, hartslag alleen verlicht niet).
 
 - 17-11-2026: Kees heeft een Mac; de iOS-app wordt daar gebouwd.
 - 17-11-2026: inloggen kan met Apple, Google of een eigen account.
@@ -35,25 +37,28 @@ Wat een App Store-lancering nu tegenhoudt:
 - [Claude] ✓ iOS-app (PR #6) samengevoegd op 02-12-2026; de webversie blijft zonder build-stap.
 - [Claude] ✓ Capacitor toevoegen: de bestaande webapp gaat ongewijzigd in een native iOS-schil. Webversie blijft gewoon werken. (17-11-2026, Capacitor 8, bundle-ID voorlopig `nl.kopwerk.app`)
 - [Claude] ✓ Bluetooth-laag die op het web Web Bluetooth gebruikt en in de app de native plugin (`@capacitor-community/bluetooth-le`, via `js/native.js`): FTMS-trainer, ERG, hartslagmeter. Getest met een nagebootste trainer; nog te testen met de echte trainer.
-- [Claude] Alles meeleveren in de app: three.js, lettertypes, modellen. Daarna ook een service worker voor de webversie.
+- [Claude] ✓ Alles meeleveren in de app: three.js, Firebase, MapLibre en lettertypes in `lib/` (04-12-2026, grondige update deel 2). Nog te doen: een service worker voor de webversie, en de grote versiesprongen (three.js 0.187, Firebase 13, MapLibre 6) elk apart.
 - [Claude] Scherm aan houden en geluid tijdens een rit met native plugins; app op de achtergrond mag de rit niet breken. Scherm aan ✓ (KeepAwake), Bluetooth blijft verbonden op de achtergrond ✓; geluid nog na te lopen op de iPhone.
 - [Claude] ✓ Op de telefoon rijd je alleen in cijfers (besloten 17-11-2026): het rijscherm zonder 3D-wereld. De 3D-wereld wordt op de telefoon niet geladen. Op iPad en laptop blijft hij; prestaties op iPad meten en zo nodig een lichtere stand maken (het fietsermodel is 1,7 MB, de Ventoux-hoogtekaart 0,5 MB).
 - [Kees] Xcode installeren op je Mac en daar bouwen en ondertekenen (Kees heeft een Mac, dus geen bouwdienst nodig).
 - [Kees] Testen met de eigen trainer en hartslagmeter via TestFlight.
 - [Claude] Inloggen met Apple en Google in de iOS-app via iOS zelf (nu alleen e-mail in de app).
 
+**Grondige update (04-12-2026)**: eerst de webversie in Chrome helemaal laten werken, daarna pas iets aan de iOS-app. Deel 1 (alles nalopen in Chrome, controles bij elke PR) en deel 2 (meeleveren, fouten opvangen) in één PR. Deel 3 (Capacitor 9, privacy manifest, inloggen met Apple in de app, toegankelijkheid) volgt na akkoord van Kees.
+
 **Fase B: klaar voor vreemden**
 
-- [Claude] Firestore-regels voor iedere gebruiker (alleen je eigen gegevens) in plaats van de twee vaste adressen. Groepsritten blijven zoals ze zijn.
-- [Claude] Inloggen met Apple, Google of een eigen account met e-mail en wachtwoord (besloten 17-11-2026); account en alle gegevens verwijderen vanuit Profiel.
+- [Claude] ✓ Firestore-regels voor iedere gebruiker (alleen je eigen gegevens) in plaats van de twee vaste adressen. Groepsritten blijven zoals ze zijn.
+- [Claude] ✓ Inloggen met Apple, Google of een eigen account met e-mail en wachtwoord (besloten 17-11-2026); account en alle gegevens verwijderen vanuit Profiel. In de iOS-app nog alleen e-mail (zie Fase A).
 - [Claude] Toestemmingsvraag voor hartslag en gezondheidsgegevens bij de eerste keer.
 - [Claude] Eerste keer openen voor een onbekende gebruiker: kort en zonder uitleg, binnen de ontwerpregels (niveau, tijd, doel, trainer koppelen).
-- [Claude] Kwaliteitsronde tekst en ruwe randjes. Deel 1 (Home, Profiel, Voortgang, training bekijken) ✓ samengevoegd 02-12-2026 (PR #11). Deel 2 (rijscherm: dubbele demo- en blokregels, punten in 3D, sterren in cijfers, bovenbalk klein en zwart) in een PR (02-12-2026).
+- [Claude] Kwaliteitsronde tekst en ruwe randjes. Deel 1 (Home, Profiel, Voortgang, training bekijken) ✓ samengevoegd 02-12-2026 (PR #11). Deel 2 (rijscherm: dubbele demo- en blokregels, punten in 3D, sterren in cijfers, bovenbalk klein en zwart) ✓ samengevoegd (PR #15).
 - [Claude] ✓ Rijscherm rustiger: vaste cadansblok, minder tekst, helling van nu, klim als geheel (PR #9, samengevoegd 02-12-2026).
 - [Claude] Scherm met licenties en bronnen (OpenStreetMap, OpenFreeMap, Terrain Tiles, Kenney, three.js, lettertypes).
-- [Claude] Foutmeldingen opvangen met een privacyvriendelijke dienst (zonder tracking), zodat crashes van gebruikers zichtbaar worden.
-- [Claude] `tools/planner-test/` automatisch laten draaien bij elke push (headless browser), zodat ALLES GOED niet alleen met de hand gecontroleerd wordt.
-- [samen] `docs/onderbouwing.md` in de repo zetten.
+- [Claude] ✓ Foutmeldingen opvangen zonder extra dienst en zonder tracking (`js/fouten.js`, 04-12-2026): de laatste 20 op het apparaat en, met een account, in `users/{uid}/fouten` in Firestore. Kees leest ze in de Firebase-console. Account verwijderen wist ze mee. Moet in het privacybeleid.
+- [Claude] ✓ `tools/planner-test/` en de nieuwe `tools/app-test/` (alle functies in Chrome, telefoon en laptop, licht en donker, zonder inloggen via `?test`) draaien bij elke pull request en push naar `main` (`.github/workflows/controle.yml`, 04-12-2026).
+- [samen] ✓ `docs/onderbouwing.md` in de repo zetten.
+- [samen] ✓ Voorstellen 2, 5 en 6 uit `docs/onderbouwing.md` doorgevoerd op 04-12-2026 (besluit Kees): het FTP-doel stijgt pas bij 10 W voorsprong, een korte duurrit blijft staan, en een hoge hartslag alleen maakt niets lichter (de melding bij de rit blijft). Elk met een controle in `tools/planner-test/checks.js`.
 
 - [Claude] ✓ Eigen trainingen maken, bewaren, aanpassen en rijden in Trainingen (PR #10, samengevoegd 02-12-2026). Later te overwegen: een eigen training op een dag in het schema zetten.
 

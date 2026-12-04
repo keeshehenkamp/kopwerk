@@ -379,7 +379,7 @@ function verdict(r,ftp){
     else if((r.type==='herstel'||r.type==='duur')&&r.rpe>rpeExp(r.type))out.push('Volgende keer rustiger, het doel is hier juist rustig blijven.');
   }
   if(rpeHeavy(r))out.push('Zwaarder dan verwacht: je volgende zware training wordt iets lichter.');
-  else if(r.hrOff>=6&&!r.sim)out.push('Hartslag hoger dan normaal: je volgende zware training wordt iets lichter.');
+  else if(r.hrOff>=6&&!r.sim)out.push('Hartslag hoger dan normaal. Voelt het ook zwaar, dan wordt je volgende zware training iets lichter.');
   if(r.hrOff<=-6&&!r.sim)out.push('Hartslag lager dan normaal: hetzelfde werk kost je minder.');
   const e=ftpEstimate(r);
   if(e>=ftp+5)out.push(`Deze rit wijst op een FTP van ongeveer ${e} W.`);

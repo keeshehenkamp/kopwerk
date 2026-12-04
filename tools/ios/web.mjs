@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 const root=join(dirname(fileURLToPath(import.meta.url)),'..','..'),out=join(root,'www');
 rmSync(out,{recursive:true,force:true});mkdirSync(out);
 const skip=new Set(['col.js','polder.js','heuvel.js','.DS_Store']);
-for(const p of ['index.html','manifest.webmanifest','css','js','icons','models']){
+for(const p of ['index.html','manifest.webmanifest','css','js','icons','models','lib']){
   if(!existsSync(join(root,p)))throw new Error('ontbreekt: '+p);
   cpSync(join(root,p),join(out,p),{recursive:true,filter:s=>!skip.has(s.split(/[\\/]/).pop())});
 }
