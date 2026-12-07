@@ -96,6 +96,14 @@ function runCoachChecks(add){
   /* ---------- 13. opbouw ---------- */
   T('opbouw','percentage daalt naarmate je meer rijdt',()=>buildPct(3)<.25&&buildPct(3)>buildPct(7)&&buildPct(7)>buildPct(12));
   T('opbouw','voor 7 uur nauwelijks anders',()=>Math.abs(7*(1+buildPct(7))-8.2)<.2);
+  /* ---------- hartslag bij vermogen: alleen trainerritten ----------
+     Klacht 7-12-2026: hartslag 'klopt niet'. Buitenritten (Strava, bestand, Apple Gezondheid) hebben andere koeling en vaak een andere
+     meter; ze mogen je lijn niet verschuiven en krijgen zelf geen 'hoger/lager dan normaal'. */
+  const hrRec=(dh)=>{const r={p:[],hr:[],cad:[],tgt:[]};for(const w of[100,120,140,160,180])for(let i=0;i<600;i++){r.p.push(w);r.hr.push(Math.round(60+.4*w+(dh||0)));r.cad.push(90);r.tgt.push(0)}return r};
+  const hrBase=()=>{state=base();for(let i=0;i<3;i++)learnHr(hrRec(),197,'duur');return JSON.stringify(state.hrm)};
+  T('hartslag','een buitenrit verandert je hartslaglijn niet',()=>{const a=hrBase();learnHr(hrRec(-15),197,'buiten');return JSON.stringify(state.hrm)===a});
+  T('hartslag','een buitenrit krijgt geen afwijking van normaal',()=>{hrBase();return hrOffset(hrRec(-15),197,'buiten')===null});
+  T('hartslag','een trainerrit wel',()=>{hrBase();return hrOffset(hrRec(10),197,'duur')===10});
 }
 /* ---------- een trainer die je week niet omgooit (16-11-2026) ----------
    Een renner die precies doet wat er staat, rijdt door het schema. Elke dag ligt naast wat er die maandag stond:

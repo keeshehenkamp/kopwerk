@@ -110,8 +110,10 @@ async function onTrainerLost(){
   }
   renderPlayer();
 }
-/* hartslagmeting (0x2a37): bit 0 van de vlaggen zegt of de waarde 1 of 2 bytes is; 0 betekent geen contact */
-function onHr(e){try{const v=e.target.value,f=v.getUint8(0),h=f&1?v.getUint16(1,true):v.getUint8(1);if(h>0){live.hr=h;live.tH=now()}}catch(_){}}
+/* hartslagmeting (0x2a37): bit 0 van de vlaggen zegt of de waarde 1 of 2 bytes is; 0 betekent geen contact.
+   Bit 2 zegt dat de meter huidcontact meldt, bit 1 of er contact is: zonder contact (een droge of losse borstband)
+   sturen sommige meters nog willekeurige waarden door, die laten we weg. */
+function onHr(e){try{const v=e.target.value,f=v.getUint8(0),h=f&1?v.getUint16(1,true):v.getUint8(1);if((f&6)===4)return;if(h>0&&h<250){live.hr=h;live.tH=now()}}catch(_){}}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 /* een Bluetooth-stap die blijft hangen (meter bezet of buiten bereik) na een tijd opgeven, anders zit koppelen voorgoed vast */
 const inTime=(p,ms)=>Promise.race([p,wait(ms).then(()=>{throw new Error('timeout')})]);
