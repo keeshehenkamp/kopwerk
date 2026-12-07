@@ -310,11 +310,15 @@ function hrPairs(rec,ftp){
     if([1,2,3].every(k=>mp[m-k]&&Math.abs(mp[m-k]-w)<w*.08))out.push([w,mh[m]])}
   return out;
 }
-/* hartslag = a + b × vermogen, uit je eigen ritten; oudere ritten tellen steeds minder mee */
-function learnHr(rec,ftp){
-  if(!rec||!rec.hr||!rec.hr.some(x=>x>0))return;
+/* Hartslag bij vermogen vergelijken we alleen op de trainer: buiten koel je beter en rijd je vaak met een andere meter of
+   vermogensbron, dus ligt je hartslag daar bij hetzelfde vermogen anders (warmte: Lafrenz 2008; vuistregel, zie onderbouwing).
+   Een buitenrit verschuift je lijn niet en krijgt zelf geen 'hoger of lager dan normaal'. */
+const hrIndoor=type=>type!=='buiten';
+/* hartslag = a + b × vermogen, uit je eigen trainerritten; oudere ritten tellen steeds minder mee */
+function learnHr(rec,ftp,type){
+  if(!hrIndoor(type)||!rec||!rec.hr||!rec.hr.some(x=>x>0))return;
   const pr=hrPairs(rec,ftp);if(pr.length<5)return;
-  const m=state.hrm||(state.hrm={sx:0,sy:0,sxx:0,sxy:0,n:0,rides:0,lo:1e9,hi:0});
+  const m=state.hrm||(state.hrm={sx:0,sy:0,sxx:0,sxy:0,n:0,rides:0,lo:1e9,hi:0,v:2});
   for(const k of['sx','sy','sxx','sxy','n'])m[k]*=.85;
   for(const [x,y] of pr){m.sx+=x;m.sy+=y;m.sxx+=x*x;m.sxy+=x*y;m.n++;m.lo=Math.min(m.lo,x);m.hi=Math.max(m.hi,x)}
   m.rides++;
@@ -327,8 +331,8 @@ function hrExpect(w){
   return b>0&&b<1?a+b*w:null;
 }
 /* hoeveel slagen je hartslag in deze rit gemiddeld afweek van normaal bij hetzelfde vermogen */
-function hrOffset(rec,ftp){
-  if(!rec||!rec.hr)return null;const pr=hrPairs(rec,ftp);if(pr.length<10)return null;
+function hrOffset(rec,ftp,type){
+  if(!hrIndoor(type)||!rec||!rec.hr)return null;const pr=hrPairs(rec,ftp);if(pr.length<10)return null;
   let s=0,c=0;for(const [w,h] of pr){const e=hrExpect(w);if(e){s+=h-e;c++}}
   return c>=10?Math.round(s/c):null;
 }
