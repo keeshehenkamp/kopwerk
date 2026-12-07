@@ -25,6 +25,10 @@ De koppeling zit in de app (Profiel, Koppelingen, knop "Koppel Strava"). Hij sta
    - `STRAVA_CLIENT_SECRET` als Secret: het Client Secret.
 5. **Client ID en Worker-adres aan Claude geven.** Die komen in `js/config.js` (dat zijn openbare gegevens, geen geheim).
 
+## Zonder koppeling
+
+Onder elke rit uit Kopwerk staat "Bestand voor Strava": een .tcx met vermogen, hartslag en cadans (`rideFile`). Op de telefoon gaat het via delen, op de laptop als download. Daarna zet je hem zelf op Strava via strava.com/upload. Dat werkt voor iedereen, zonder Strava-app of goedkeuring.
+
 ## Voor andere gebruikers
 
 Een nieuwe Strava-app werkt eerst alleen voor jezelf (1 sporter). Daarna:
