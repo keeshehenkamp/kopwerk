@@ -6,3 +6,8 @@ const CONFIG={
     storageBucket:'kopwerk-c5fb8.firebasestorage.app',messagingSenderId:'958425598544',appId:'1:958425598544:web:1a18e9c7bec35c67489f55'},
   strava:null     // {clientId:'12345',worker:'https://kopwerk-strava.<naam>.workers.dev'}
 };
+/* Testmodus, alleen op je eigen computer (localhost of een los bestand) met ?test in het adres:
+   geen inloggen en geen synchronisatie, zodat een controle (tools/app-test) alle schermen kan doorlopen.
+   Gegevens blijven in deze browser. Online (GitHub Pages) en in de iOS-app doet ?test niets. */
+const TESTMODE=/[?&]test(=|&|$)/.test(location.search)&&/^(localhost|127\.0\.0\.1|)$/.test(location.hostname)&&location.protocol!=='capacitor:';
+if(TESTMODE)CONFIG.firebase=null;

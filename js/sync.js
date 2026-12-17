@@ -1,7 +1,8 @@
 'use strict';
 /* ================= synchronisatie (Firebase) ================= */
 /* users/{uid}: instellingen en schema (zonder ritten); users/{uid}/rides/{id}: één rit; users/{uid}/streams/{id}: meetgegevens. */
-const FB='https://www.gstatic.com/firebasejs/12.19.0/';
+/* Firebase 12.19.0 wordt meegeleverd (lib/firebase), zodat de app niets van een CDN hoeft te laden */
+const FB=new URL('lib/firebase/',document.baseURI).href;
 const SYNC_KEY='kopwerk.sync';
 let fb=null,syncT=0;
 const syncInfo={user:null,at:0,busy:false,err:'',ready:false,pulled:false};

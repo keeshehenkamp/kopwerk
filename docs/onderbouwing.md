@@ -370,3 +370,14 @@ Later in november doorgevoerde regels die nog niet in dit rapport stonden:
 |---|---|---|
 | Eigen ritten vooruit plannen; een eigen rit telt als lange rit of zware dag, geen zware training de dag ervoor, de dag erna kort (`ownWo`) | **Deels** (de indeling: vuistregel) | De 48 uur tussen zware dagen ([Stanley 2013](https://doi.org/10.1007/s40279-013-0083-4) A); hoe een eigen rit in de week past is trainerspraktijk |
 | Te weinig gereden: de laatste twee gewone weken elk onder 60% van de geplande minuten (`shortfall`) | **Vuistregel** | Geen bron voor 60% of twee weken. Hierboven staat 'twee slechte weken: tijdelijk lichter' al als vuistregel, en de eigen afleiding in de conclusie gebruikt ongeveer 75% |
+
+## Doorgevoerd op 4 december 2026: voorstellen 2, 5 en 6
+
+Op 9 november bleven deze drie liggen; Kees koos er op 4 december alsnog voor. Er zijn geen nieuwe artikelen gelezen: de bronnen zijn die van de voorstellen hierboven. Elke regel heeft een controle in `tools/planner-test/checks.js` die de oude regel als fout aanwijst.
+
+| Regel | Oordeel | Basis |
+|---|---|---|
+| Het FTP-doel van een blok gaat pas omhoog bij een tussentest minstens 10 W boven het schema (`ensureBlock`) | **Deels** (de grens van 10 W: vuistregel) | Kleinste detecteerbare verandering 9 W ([Lillo-Beviá 2022](https://pubmed.ncbi.nlm.nih.gov/31714462/) A), typische fout 9,4 W thuis ([Matta 2022](https://pubmed.ncbi.nlm.nih.gov/35537457/) A). Eerst stond hier 3 W, wat in 16-38% van de tussentests door ruis een hoger doel gaf (eigen rekenwerk, voorstel 2) |
+| Een duurrit onder 75 minuten blijft in de week staan | **Deels** | Korte sessies leveren op ([Nuuttila 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC12810095/) D, [Montero en Lundby 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5451738/) A); een gat tussen ritten kost meer ([Feely 2022](https://doi.org/10.3389/fspor.2022.1096124) V). In de scenario's van de planner-test viel de regel zelden; een recreant met 70 minuten op dinsdag verloor er een rit door |
+| Een hoge hartslag bij gewoon gevoel maakt de volgende zware training niet lichter; zwaar gevoel wel. De melding bij de rit blijft | **Deels** (de grens van 6 slagen: vuistregel) | Hoger is geen duidelijk teken van vermoeidheid en één meting zegt weinig ([Buchheit 2014](https://pmc.ncbi.nlm.nih.gov/articles/PMC3936188/) V); warmte geeft +11% in 30 minuten ([Lafrenz 2008](https://pubmed.ncbi.nlm.nih.gov/18461000/) A). Het gemiddelde over drie ritten uit voorstel 6 is niet gebouwd: de bestaande regel voor zwaar gevoel met lage hartslag (`easeWalk`) blijft |
+
