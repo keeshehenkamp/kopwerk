@@ -44,7 +44,7 @@ Wat een App Store-lancering bij de start (17-11-2026) tegenhield; de stand per p
 - [Kees] Testen met de eigen trainer en hartslagmeter via TestFlight.
 - [Claude] Inloggen met Apple en Google in de iOS-app via iOS zelf (nu alleen e-mail in de app).
 
-**Grondige update (04-12-2026)**: eerst de webversie in Chrome helemaal laten werken, daarna pas iets aan de iOS-app. Deel 1 (alles nalopen in Chrome, controles bij elke PR) en deel 2 (meeleveren, fouten opvangen) in één PR. Deel 3 (Capacitor 9, privacy manifest, inloggen met Apple in de app, toegankelijkheid) volgt na akkoord van Kees.
+**Grondige update (04-12-2026)**: eerst de webversie in Chrome helemaal laten werken, daarna pas iets aan de iOS-app. Deel 1 (alles nalopen in Chrome, controles bij elke PR) en deel 2 (meeleveren, fouten opvangen) in één PR, ✓ samengevoegd 17-12-2026 (PR #16). Deel 3 (Capacitor 9, privacy manifest, inloggen met Apple in de app, toegankelijkheid) volgt na akkoord van Kees.
 
 **Fase B: klaar voor vreemden**
 
@@ -59,6 +59,8 @@ Wat een App Store-lancering bij de start (17-11-2026) tegenhield; de stand per p
 - [Claude] ✓ `tools/planner-test/` en de nieuwe `tools/app-test/` (alle functies in Chrome, telefoon en laptop, licht en donker, zonder inloggen via `?test`) draaien bij elke pull request en push naar `main` (`.github/workflows/controle.yml`, 04-12-2026).
 - [samen] ✓ `docs/onderbouwing.md` in de repo zetten.
 - [samen] ✓ Voorstellen 2, 5 en 6 uit `docs/onderbouwing.md` doorgevoerd op 04-12-2026 (besluit Kees): het FTP-doel stijgt pas bij 10 W voorsprong, een korte duurrit blijft staan, en een hoge hartslag alleen maakt niets lichter (de melding bij de rit blijft). Elk met een controle in `tools/planner-test/checks.js`.
+- [Claude] ✓ Hartslag: de lijn komt alleen uit trainerritten, contactloze waarden en geschat Strava-vermogen tellen niet mee (PR #18, samengevoegd 17-12-2026).
+- [Claude] ✓ De app-test zocht Vrij rijden op Vandaag, waar die knop alleen op een rustdag staat; hij zoekt nu in Trainingen (PR #19).
 
 - [Claude] ✓ Eigen trainingen maken, bewaren, aanpassen en rijden in Trainingen (PR #10, samengevoegd 02-12-2026). Later te overwegen: een eigen training op een dag in het schema zetten.
 
@@ -73,6 +75,7 @@ Wat een App Store-lancering bij de start (17-11-2026) tegenhield; de stand per p
 - [Claude] Android in de Play Store (op Android werkt Web Bluetooth al; met Capacitor is het vooral inpakken).
 - [Claude] Ritten naar Apple Gezondheid schrijven (lezen kan al); Apple Watch als hartslagmeter.
 - [Claude] ✓ Strava-koppeling twee kanten op, voor website en iPhone-app (PR #12, samengevoegd 02-12-2026). Staat pas aan na de stap hieronder.
+- [Claude] ✓ Bestand voor Strava onder elke rit uit Kopwerk, om zelf te uploaden (PR #17, samengevoegd 17-12-2026).
 - [Kees] Strava aanzetten: Cloudflare-account, Worker en Strava-app maken (stappen in `docs/strava.md`).
 - [Kees] Strava-API-capaciteit aanvragen zodra er gebruikers zijn (eerst zelf naar 10, daarna beoordeling).
 - [samen] Strava bewaart-regel (7 dagen, API Policy 6.2): kiezen tussen navragen bij Strava, Strava-ritten na 7 dagen weghalen, of Apple Gezondheid voor andere gebruikers.

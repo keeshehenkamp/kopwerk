@@ -110,7 +110,8 @@ async function demoRit(S,drieD){
 }
 async function vrijRijden(S){
   const {p}=S;
-  await klik(p,'[data-act=nav][data-v=vandaag]');await klik(p,'[data-act=vrij]',1500);
+  /* Vrij rijden staat op Vandaag alleen op een rustdag; in Trainingen staat de knop altijd */
+  await klik(p,'[data-act=nav][data-v=lib]');await klik(p,'[data-act=vrij]',1500);
   if(!S.tel&&await wachtOp(p,()=>!!document.querySelector('[data-act=startTab][data-v=rit]'),8000))await klik(p,'[data-act=startTab][data-v=rit]',500);
   if(!S.tel&&await wachtOp(p,()=>!!document.querySelector('[data-act=view]'),20000))await klik(p,'[data-act=view][data-v=cijfers]',600);
   await klik(p,'[data-act=goSim]',1000);
