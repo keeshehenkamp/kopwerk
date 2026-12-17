@@ -296,6 +296,14 @@ const actions={
   theme(d,el){setTheme(el.value);render()},
   themeToggle(){setTheme(isDark()?'light':'dark');render()},
   setFtp(d){state.profile.ftp=+d.w;logFtp(+d.w);save();render();toast(`FTP is nu ${d.w} W. Alle trainingen zijn daarop aangepast.`)},
+  /* een rit uit Kopwerk als .tcx, voor wie Strava niet gekoppeld heeft: delen (telefoon) of downloaden, daarna op strava.com/upload */
+  async rideFile(){
+    const r=state.rides.find(x=>x.id===ui.rideId),rec=r&&await idb.get('s:'+r.id);
+    if(!rec||!rec.p||!rec.p.length)return toast('Geen meetgegevens van deze rit op dit apparaat.');
+    const name=`kopwerk-${r.date}-${(r.name||'rit').toLowerCase().replace(/[^a-z0-9]+/g,'-')}.tcx`,f=new File([rideTcx(r,rec)],name,{type:'application/vnd.garmin.tcx+xml'});
+    try{if(navigator.canShare&&navigator.canShare({files:[f]}))return await navigator.share({files:[f],title:r.name})}catch(e){if(e&&e.name==='AbortError')return}
+    saveFile(name,f);toast('Bestand opgeslagen. Zet het op Strava via strava.com/upload.');
+  },
   async delRide(){
     if(ui.confirm!=='ride'){ui.confirm='ride';return render()}
     const id=ui.rideId;state.rides=state.rides.filter(r=>r.id!==id);state.deleted=(state.deleted||[]).concat(id);save();await idb.del('s:'+id);
