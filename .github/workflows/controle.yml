@@ -1,5 +1,5 @@
 # Controle bij elke pull request en elke push naar main: de planner-test en de app-test in headless Chrome.
-# Groen betekent: bovenaan de planner-test staat ALLES GOED en de app-test vond geen fouten.
+# Groen betekent: alle teksten zijn vertaald, bovenaan de planner-test staat ALLES GOED en de app-test vond geen fouten.
 name: Controle
 on:
   pull_request:
@@ -22,6 +22,8 @@ jobs:
           npm install -g playwright@1.57.0
           playwright install --with-deps chromium
           echo "NODE_PATH=$(npm root -g)" >> "$GITHUB_ENV"
+      - name: Vertalingen
+        run: node tools/taal/check.js
       - name: Planner-test
         run: node tools/planner-test/run.js
       - name: App-test

@@ -68,15 +68,15 @@ const actions={
   openDay(d){const r=rideOn(d.iso);if(r)return actions.openRide({id:r.id});ui.detail={kind:'day',iso:d.iso,from:tabOf(ui.view)};ui.view='training';render();window.scrollTo(0,0)},
   /* je tijd per dag: dag kiezen, wiel bewaart zodra het stilstaat */
   /* de wekelijkse vraag: zonder wijziging telt de week zoals hij er staat (de vorige week) */
-  wkAskDone(d){const k=d.k;if(!state.weeks[k]){state.weeks[k]=weekAvail(state,parseISO(k)).slice();save()}ui.wkAsk=null;ui.avSel=null;render();toast('Je schema voor week '+weekNo(parseISO(k))+' staat klaar.')},
+  wkAskDone(d){const k=d.k;if(!state.weeks[k]){state.weeks[k]=weekAvail(state,parseISO(k)).slice();save()}ui.wkAsk=null;ui.avSel=null;render();toast($t('Je schema voor week {n} staat klaar.',{n:weekNo(parseISO(k))}))},
   /* voorstel van de coach: een rit langer, of deze week niet */
-  coachMore(d){setOverride(d.iso,{minutes:+d.m});toast('Je rit is langer gemaakt.')},
+  coachMore(d){setOverride(d.iso,{minutes:+d.m});toast($t('Je rit is langer gemaakt.'))},
   coachNo(d){(state.coachNo=state.coachNo||{})[d.k]=1;save();render()},
   avDay(d){const i=+d.i;ui.avSel=ui.avSel&&ui.avSel.k===d.k&&ui.avSel.i===i?null:{k:d.k,i};avRefresh(d.k)},
   wheelTo(d,el){const w=el.closest('.wheel');if(w)w.scrollTo({top:+d.i*WROW,behavior:'smooth'})},
   avPick(d){
     const k=d.k,sel=ui.avSel;if(!sel||sel.k!==k)return;const m=+d.m,i=sel.i;
-    if(k==='setup'){ui.setupAvail[i]=m;const t=document.querySelector('.aved[data-k="setup"] .avtot'),tot=ui.setupAvail.reduce((x,y)=>x+y,0);if(t)t.textContent=tot?durTxt(tot)+' beschikbaar':'Nog geen tijd gekozen';return}
+    if(k==='setup'){ui.setupAvail[i]=m;const t=document.querySelector('.aved[data-k="setup"] .avtot'),tot=ui.setupAvail.reduce((x,y)=>x+y,0);if(t)t.textContent=tot?$t('{t} beschikbaar',{t:durTxt(tot)}):$t('Nog geen tijd gekozen');return}
     const w=avWeek(k);if(w.lock[i])return;w.mins[i]=m;state.weeks[k]=w.mins.slice();
     /* bezig met de wekelijkse vraag: die blijft staan tot je op Klaar tikt */
     if(document.querySelector('.wkask .aved[data-k="'+k+'"]'))ui.wkAsk=k;
@@ -88,22 +88,22 @@ const actions={
   openMissed(d){ui.modal={kind:'missed',iso:d.iso};render()},
   missedWhy(d){const k=ui.modal&&ui.modal.iso;if(!k)return;state.missed=state.missed||{};state.missed[k]={why:d.why,ts:Date.now()};
     if(d.why==='ziek'){ui.modal={kind:'health',from:k};save();return render()}
-    ui.modal=null;save();render();toast(d.why==='tijd'?'Genoteerd. Als het past, schuift de training naar een andere dag.':'Genoteerd. De rest van de week is een stap lichter.')},
+    ui.modal=null;save();render();toast(d.why==='tijd'?$t('Genoteerd. Als het past, schuift de training naar een andere dag.'):$t('Genoteerd. De rest van de week is een stap lichter.'))},
   undoMissed(d){if(state.missed)delete state.missed[d.iso];save();render()},
   /* ziek of geblesseerd */
   openHealth(){ui.modal={kind:'health'};render()},
   saveHealth(){const k=document.querySelector('input[name="hk"]:checked'),f=document.getElementById('h-from').value,tk=iso(new Date());
     if(!k||!HEALTH[k.value])return;state.health={kind:k.value,from:/^\d{4}-\d{2}-\d{2}$/.test(f)&&f<=tk?f:tk};ui.modal=null;save();render();window.scrollTo(0,0);
-    toast(HEALTH[k.value].cap?'Doorgegeven. Je schema heeft nu alleen korte, rustige ritjes.':'Doorgegeven. Er staan geen trainingen meer gepland tot je weer beter bent.')},
-  healthDrop(){state.health=null;ui.modal=null;save();render();toast('Melding ingetrokken')},
+    toast(HEALTH[k.value].cap?$t('Doorgegeven. Je schema heeft nu alleen korte, rustige ritjes.'):$t('Doorgegeven. Er staan geen trainingen meer gepland tot je weer beter bent.'))},
+  healthDrop(){state.health=null;ui.modal=null;save();render();toast($t('Melding ingetrokken'))},
   /* een melding die je al had afgesloten toch intrekken: dan vervalt ook de opbouw daarna */
   healthUndo(d){state.healthLog=(state.healthLog||[]).filter(h=>h.from!==d.from);
     for(const [k,v] of Object.entries(state.missed||{}))if(v.why==='ziek'&&k>=d.from)delete state.missed[k];
-    save();render();toast('Melding ingetrokken. Je schema is weer gewoon.')},
+    save();render();toast($t('Melding ingetrokken. Je schema is weer gewoon.'))},
   healthBetter(){const h=state.health;if(!h)return;const y=iso(addDays(new Date(),-1));state.health=null;
     if(y>=h.from){h.to=y;(state.healthLog=state.healthLog||[]).push(h)}
     const n=y>=h.from?dayDiff(parseISO(h.from),parseISO(y))+1:0;save();render();window.scrollTo(0,0);
-    toast(n<=3?'Fijn. Eerst rustig, daarna weer volgens schema.':n<=14?'Fijn. De komende week bouw je rustig op.':'Fijn. De komende weken bouw je rustig op, met daarna een FTP-test.')},
+    toast(n<=3?$t('Fijn. Eerst rustig, daarna weer volgens schema.'):n<=14?$t('Fijn. De komende week bouw je rustig op.'):$t('Fijn. De komende weken bouw je rustig op, met daarna een FTP-test.'))},
   openWo(d){ui.detail={kind:'wo',type:d.type,min:+d.m||ui.lib.min||60,from:'lib'};ui.view='training';render();window.scrollTo(0,0)},
   closeModal(){ui.modal=null;render()},
   /* eigen trainingen: maken, aanpassen, bewaren (js/trainingen.js, eigenWo) */
@@ -128,7 +128,7 @@ const actions={
       else{const n=pct(v);if(n&&(n!==it.p||it.q)){it.p=n;it.q=0;delete it.kd}}}
     render();
   },
-  eiAdd(d){const E=ui.edit;if(!E)return;if(E.items.length>=EIGEN_LIM.items)return toast('Meer blokken passen er niet in.');
+  eiAdd(d){const E=ui.edit;if(!E)return;if(E.items.length>=EIGEN_LIM.items)return toast($t('Meer blokken passen er niet in.'));
     const it=d.k==='herh'?{k:'herh',n:5,s:60,p:110,c:0,s2:60,p2:55}:{k:'blok',s:600,p:85,q:0,c:0},l=E.items,last=l[l.length-1];
     /* vóór de cooling-down, als die er is */
     const cd=l.length>1&&last.k!=='herh'&&(last.p+(last.q||last.p))/2<76;l.splice(cd?l.length-1:l.length,0,it);render()},
@@ -137,26 +137,26 @@ const actions={
   eigenSave(){
     const E=ui.edit;if(!E)return;const n=document.getElementById('ei-name');if(n)E.name=n.value.trim().slice(0,60);
     const sec=eigenWo(E).sec;
-    if(!E.items.length)return toast('Voeg eerst een blok toe.');
-    if(sec<EIGEN_LIM.tot[0])return toast('Een training duurt minstens 5 minuten.');
-    if(sec>EIGEN_LIM.tot[1])return toast('Een training duurt hooguit 6 uur.');
+    if(!E.items.length)return toast($t('Voeg eerst een blok toe.'));
+    if(sec<EIGEN_LIM.tot[0])return toast($t('Een training duurt minstens 5 minuten.'));
+    if(sec>EIGEN_LIM.tot[1])return toast($t('Een training duurt hooguit 6 uur.'));
     const l=state.eigen=state.eigen||[],id=E.id||'e'+Date.now().toString(36);
-    const e={id,name:E.name||'Eigen training',items:E.items,upd:Date.now()},i=l.findIndex(x=>x.id===id);
+    const e={id,name:E.name||$t('Eigen training'),items:E.items,upd:Date.now()},i=l.findIndex(x=>x.id===id);
     if(i>=0)l[i]=e;else l.push(e);
-    save();ui.edit=null;ui.detail={kind:'eigen',id,from:'lib'};ui.view='training';render();window.scrollTo(0,0);toast('Opgeslagen');
+    save();ui.edit=null;ui.detail={kind:'eigen',id,from:'lib'};ui.view='training';render();window.scrollTo(0,0);toast($t('Opgeslagen'));
   },
-  eigenDel(){const E=ui.edit;if(!E||!E.id)return;state.eigen=(state.eigen||[]).filter(x=>x.id!==E.id);ui.edit=null;ui.detail=null;ui.view='lib';save();render();window.scrollTo(0,0);toast('Training verwijderd')},
+  eigenDel(){const E=ui.edit;if(!E||!E.id)return;state.eigen=(state.eigen||[]).filter(x=>x.id!==E.id);ui.edit=null;ui.detail=null;ui.view='lib';save();render();window.scrollTo(0,0);toast($t('Training verwijderd'))},
   /* eigen rit: plannen, aanpassen of verwijderen. Hij vervangt wat er die dag stond */
   ownOpen(d){ui.modal={kind:'own',iso:d.iso||''};render()},
   ownSave(){
     const k=document.getElementById('o-date').value,m=+document.getElementById('o-min').value,e=+((document.querySelector('input[name="oe"]:checked')||{}).value||1),err=document.getElementById('o-err');
-    if(!k||k<iso(new Date())){err.textContent='Kies een dag vanaf vandaag.';return}
-    if(rideOn(k)){err.textContent='Op die dag heb je al gereden.';return}
+    if(!k||k<iso(new Date())){err.textContent=$t('Kies een dag vanaf vandaag.');return}
+    if(rideOn(k)){err.textContent=$t('Op die dag heb je al gereden.');return}
     const old=ui.modal.iso;ui.modal=null;
     if(old&&old!==k&&state.overrides[old]){const o=Object.assign({},state.overrides[old]);delete o.own;if(Object.keys(o).length)state.overrides[old]=o;else delete state.overrides[old]}
     setOverride(k,{own:{m,e},type:null,swap:null,skip:null,minutes:null});
-    toast(`Eigen rit op ${dateLong(parseISO(k))}: de week staat eromheen.`)},
-  ownDel(){const k=ui.modal.iso;ui.modal=null;setOverride(k,{own:null});toast('Eigen rit verwijderd.')},
+    toast($t('Eigen rit op {datum}: de week staat eromheen.',{datum:dateLong(parseISO(k))}))},
+  ownDel(){const k=ui.modal.iso;ui.modal=null;setOverride(k,{own:null});toast($t('Eigen rit verwijderd.'))},
   veil(d,el,e){if(e.target===el){ui.modal=null;render()}},
   startDay(d){ui.detail={kind:'day',iso:d.iso,from:tabOf(ui.view)};const x=modalWo();if(x&&x.wo)openPlayer(x.wo)},
   startModal(){const x=modalWo();if(x&&x.wo)openPlayer(x.wo)},
@@ -164,10 +164,10 @@ const actions={
   zwoWeek(){
     const mon=mondayOf(new Date()),p=planWeek(state,mon,new Date());
     const list=p.days.filter(d=>d.wo).map(d=>({name:`${d.i+1}-${DAYS[d.i]}-${slug(d.wo.name)}`,wo:d.wo}));
-    if(!list.length)return toast('Deze week staat er niets gepland.');
+    if(!list.length)return toast($t('Deze week staat er niets gepland.'));
     saveZwo(list,`kopwerk-week-${weekNo(mon)}`);
   },
-  pickAlt(d){setOverride(ui.detail.iso,{type:d.t||null});window.scrollTo(0,0);toast(d.t?`${TYPES[d.t].name} staat nu op het schema.`:'Weer de training van het schema.')},
+  pickAlt(d){setOverride(ui.detail.iso,{type:d.t||null});window.scrollTo(0,0);toast(d.t?$t('{naam} staat nu op het schema.',{naam:TYPES[d.t].name}):$t('Weer de training van het schema.'))},
   ovType(d,el){setOverride(ui.detail.iso,{type:el.value||null})},
   libMin(d){ui.lib.min=ui.lib.min===+d.m?null:+d.m;render()},
   resetAdj(){state.levelAdj=0;save();render()},
@@ -191,8 +191,8 @@ const actions={
     if(!state.setup){state.setup=true;state.started=iso(new Date());if(g('s-ftp').value.trim())state.ftpGiven=state.started;state.planStart=iso(mondayOf(new Date()));state.weeks[state.planStart]=state.avail.slice();ui.view='vandaag'}
     ui.draft=null;save();
     /* in Profiel wordt elke wijziging meteen bewaard, zonder het scherm opnieuw op te bouwen (dan blijft je toetsenbord open) */
-    if(quiet){const f=document.querySelector('.side .ftp b');if(f)f.textContent=state.profile.ftp;return toast('Opgeslagen')}
-    render();toast(!state.avail.some(x=>x)?'Opgeslagen. Je hebt nog geen trainingsdagen gekozen.':state.event&&!state.event.date?'Opgeslagen. Vul nog de datum van je evenement in; tot dan volgt het schema je doel.':'Opgeslagen');
+    if(quiet){const f=document.querySelector('.side .ftp b');if(f)f.textContent=state.profile.ftp;return toast($t('Opgeslagen'))}
+    render();toast(!state.avail.some(x=>x)?$t('Opgeslagen. Je hebt nog geen trainingsdagen gekozen.'):state.event&&!state.event.date?$t('Opgeslagen. Vul nog de datum van je evenement in; tot dan volgt het schema je doel.'):$t('Opgeslagen'));
   },
   openRide(d){ui.modal=null;openRide(d.id)},
   /* training afronden: wat je deed, de gegevens, hoe zwaar het was. Daarna de analyse op het ritscherm */
@@ -204,10 +204,10 @@ const actions={
   logBack(){const M=ui.modal;M.step--;M.ride=null;M.rec=null;render()},
   logNext(){
     const M=ui.modal,g=id=>document.getElementById(id),dEl=g('c-date');
-    if(dEl){if(!/^\d{4}-\d{2}-\d{2}$/.test(dEl.value)||dEl.value>iso(new Date()))return toast('Kies een datum van vandaag of eerder.');M.iso=dEl.value}
+    if(dEl){if(!/^\d{4}-\d{2}-\d{2}$/.test(dEl.value)||dEl.value>iso(new Date()))return toast($t('Kies een datum van vandaag of eerder.'));M.iso=dEl.value}
     const min=clamp(Math.round(+g('c-min').value)||0,0,900),km=g('c-km')?+g('c-km').value||0:0;
-    if(min<5)return toast('Vul in hoe lang je bezig was.');
-    if(M.how==='hardlopen'&&km<.2)return toast('Vul in hoeveel kilometer je liep.');
+    if(min<5)return toast($t('Vul in hoe lang je bezig was.'));
+    if(M.how==='hardlopen'&&km<.2)return toast($t('Vul in hoeveel kilometer je liep.'));
     M.min=min;M.km=km;M.hm=g('c-hm')?clamp(Math.round(+g('c-hm').value)||0,0,9000):0;M.name=g('c-name')?g('c-name').value.trim():'';M.step=2;render();
   },
   logRpe(d,el){ui.modal.rpe=+d.n;el.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===el)))},
@@ -219,15 +219,15 @@ const actions={
         const txt=rd.result,r=resample(isFit?parseFit(txt):/\.gpx$/i.test(f.name)?parseGpx(txt):parseTcx(txt));
         if(r.rec.p.length<120)throw 0;
         const ride=importedRide(r);
-        if(state.rides.some(x=>x.id===ride.id)){ui.modal=null;render();return toast('Deze rit staat er al in.')}
+        if(state.rides.some(x=>x.id===ride.id)){ui.modal=null;render();return toast($t('Deze rit staat er al in.'))}
         Object.assign(ui.modal,{ride,rec:r.rec,step:2,iso:ride.date});render();
-      }catch(e){toast('Dit bestand kon niet worden gelezen. Gebruik een .fit-, .gpx- of .tcx-bestand van een rit.')}
+      }catch(e){toast($t('Dit bestand kon niet worden gelezen. Gebruik een .fit-, .gpx- of .tcx-bestand van een rit.'))}
     };
     if(isFit)rd.readAsArrayBuffer(f);else rd.readAsText(f);
   },
   async logSave(){
     const M=ui.modal;if(!M||M.kind!=='log')return;
-    if(!M.rpe)return toast('Kies hoe zwaar het was.');
+    if(!M.rpe)return toast($t('Kies hoe zwaar het was.'));
     const before=planSnap(),day=planWeek(state,mondayOf(parseISO(M.iso)),new Date()).days.find(x=>x.iso===M.iso),w=day&&day.wo&&!rideOn(M.iso)?day.wo:null;
     let ride=M.ride;
     if(!ride){
@@ -253,9 +253,9 @@ const actions={
     if(s.kind==='work')sg.splice(i+1,0,...(nx&&nx.kind==='rest'?[Object.assign({},nx),cp(s)]:[S(180,.55,null,'Herstel','rest'),cp(s)]));
     else if(s.kind==='rest'&&pv&&pv.kind==='work')sg.splice(i+1,0,cp(pv),Object.assign({},s));
     else return;
-    rebuild();renderPlayer();toast('Extra blok toegevoegd.');
+    rebuild();renderPlayer();toast($t('Extra blok toegevoegd.'));
   },
-  extend(){if(!P||P.mode==='ready'||P.free)return;P.wo.segs.push(S(300,.45,null,'Extra uitrijden','cooldown'));rebuild();renderPlayer();toast('5 minuten uitrijden toegevoegd.')},
+  extend(){if(!P||P.mode==='ready'||P.free)return;P.wo.segs.push(S(300,.45,null,$t('Extra uitrijden'),'cooldown'));rebuild();renderPlayer();toast($t('5 minuten uitrijden toegevoegd.'))},
   toggleCad(){ui.showCad=!ui.showCad;render()},
   deep(){ui.deep=!ui.deep;render()},
   rpeEdit(){ui.rpeEdit=!ui.rpeEdit;render()},
@@ -275,7 +275,7 @@ const actions={
   /* een kortere afstand van hetzelfde evenement kiezen (vanuit de melding 'te zwaar') */
   evAlt(d){
     const el=document.getElementById('s-evv');if(el)el.value=d.v;(ui.draft=ui.draft||{})['s-evv']=String(d.v);
-    if(state.setup&&ui.view==='profiel'){if(state.event)state.event.v=+d.v;save();toast('Afstand aangepast. Je schema is erop afgestemd.')}
+    if(state.setup&&ui.view==='profiel'){if(state.event)state.event.v=+d.v;save();toast($t('Afstand aangepast. Je schema is erop afgestemd.'))}
     render();
   },
   libFilter(){ui.lib.open=!ui.lib.open;render()},
@@ -294,15 +294,17 @@ const actions={
   calEdit(d){ui.calEdit=ui.calEdit===d.k?null:d.k;ui.avSel=null;render()},
   perf(d){ui.perf=+d.p;render()},
   theme(d,el){setTheme(el.value);render()},
+  /* taal: de app laadt opnieuw, zodat ook vaste lijsten (dagen, soorten training) meegaan */
+  lang(d,el){setLang(el.value)},
   themeToggle(){setTheme(isDark()?'light':'dark');render()},
-  setFtp(d){state.profile.ftp=+d.w;logFtp(+d.w);save();render();toast(`FTP is nu ${d.w} W. Alle trainingen zijn daarop aangepast.`)},
+  setFtp(d){state.profile.ftp=+d.w;logFtp(+d.w);save();render();toast($t('FTP is nu {w} W. Alle trainingen zijn daarop aangepast.',{w:d.w}))},
   /* een rit uit Kopwerk als .tcx, voor wie Strava niet gekoppeld heeft: delen (telefoon) of downloaden, daarna op strava.com/upload */
   async rideFile(){
     const r=state.rides.find(x=>x.id===ui.rideId),rec=r&&await idb.get('s:'+r.id);
-    if(!rec||!rec.p||!rec.p.length)return toast('Geen meetgegevens van deze rit op dit apparaat.');
+    if(!rec||!rec.p||!rec.p.length)return toast($t('Geen meetgegevens van deze rit op dit apparaat.'));
     const name=`kopwerk-${r.date}-${(r.name||'rit').toLowerCase().replace(/[^a-z0-9]+/g,'-')}.tcx`,f=new File([rideTcx(r,rec)],name,{type:'application/vnd.garmin.tcx+xml'});
     try{if(navigator.canShare&&navigator.canShare({files:[f]}))return await navigator.share({files:[f],title:r.name})}catch(e){if(e&&e.name==='AbortError')return}
-    saveFile(name,f);toast('Bestand opgeslagen. Zet het op Strava via strava.com/upload.');
+    saveFile(name,f);toast($t('Bestand opgeslagen. Zet het op Strava via strava.com/upload.'));
   },
   async delRide(){
     if(ui.confirm!=='ride'){ui.confirm='ride';return render()}
@@ -329,7 +331,7 @@ const actions={
         const o=JSON.parse(rd.result);
         if(!o||o.app!=='kopwerk'||!o.state||!Array.isArray(o.state.rides)||!o.state.profile)throw 0;
         ui.modal={kind:'restore',o,name:f.name};render();
-      }catch(e){el.value='';toast('Dit bestand is geen back-up van Kopwerk.')}
+      }catch(e){el.value='';toast($t('Dit bestand is geen back-up van Kopwerk.'))}
     };
     rd.readAsText(f);
   },
@@ -337,7 +339,7 @@ const actions={
     const o=ui.modal&&ui.modal.kind==='restore'&&ui.modal.o;if(!o)return;
     state=Object.assign(defaults(),o.state,{strava:state.strava});save();
     for(const[id,s]of Object.entries(o.streams||{}))if(s&&Array.isArray(s.p))await idb.put('s:'+id,s);
-    ui.modal=null;ui.streams=null;render();toast('Back-up teruggezet.');
+    ui.modal=null;ui.streams=null;render();toast($t('Back-up teruggezet.'));
   },
   wipe(){ui.modal={kind:'wipe'};render()},
   /* welkom: drie stappen; wat je invulde blijft staan (ui.draft en ui.setupAvail) */
@@ -373,7 +375,7 @@ const actions={
     if(f[k]===d.v)delete f[k];else f[k]=d.v;save();render();const w=planWeek(state,mondayOf(new Date()),new Date()).days.find(x=>x.iso===k);if(w&&w.adj)toast(w.adj)},
   zin(d){const k=iso(new Date()),z=state.zin=state.zin||{};for(const x of Object.keys(z))if(x<iso(addDays(new Date(),-14)))delete z[x];
     if(z[k]===d.v)delete z[k];else z[k]=d.v;save();render();const w=planWeek(state,mondayOf(new Date()),new Date()).days.find(x=>x.iso===k);if(w&&w.adj)toast(w.adj)},
-  blockMore(d){if(!P||P.free||P.mode==='ready')return;P.wo.segs[segAt(Math.min(P.pos,P.total-1))].d+=+d.s;rebuild();renderPlayer();toast(`Dit blok duurt ${+d.s===60?'een minuut':'30 seconden'} langer.`)},
+  blockMore(d){if(!P||P.free||P.mode==='ready')return;P.wo.segs[segAt(Math.min(P.pos,P.total-1))].d+=+d.s;rebuild();renderPlayer();toast(+d.s===60?$t('Dit blok duurt een minuut langer.'):$t('Dit blok duurt 30 seconden langer.'))},
   skip(){if(!P||P.mode==='ready')return;const i=segAt(P.pos);if(i>=P.wo.segs.length-1)return finishRide();P.pos=P.starts[i+1];P.sent=-1;paintPlayer()},
   stop(){if(!P)return;endRide('stop')},
   /* eindscherm: cijfer voor het gevoel, opslaan (met dat cijfer) of toch doorrijden */
@@ -403,7 +405,7 @@ document.addEventListener('click',e=>{
 /* getypte waarden in je gegevens bewaren tot je opslaat */
 /* een week onder Geweest open of dicht: onthouden, zodat hij zo blijft als je terugkomt van een rit */
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.wk){const o=ui.calOpen=ui.calOpen||{};if(d.open)o[d.dataset.wk]=1;else delete o[d.dataset.wk]}},true);
-document.addEventListener('input',e=>{const el=e.target;if(el&&el.id&&/^s-(?!theme)/.test(el.id))(ui.draft=ui.draft||{})[el.id]=el.value;if(el&&(el.id==='c-km'||el.id==='c-min'))runPreview()});
+document.addEventListener('input',e=>{const el=e.target;if(el&&el.id&&/^s-(?!theme|lang)/.test(el.id))(ui.draft=ui.draft||{})[el.id]=el.value;if(el&&(el.id==='c-km'||el.id==='c-min'))runPreview()});
 document.addEventListener('change',e=>{
   const id=e.target.id||'';
   /* evenement, afstand, datum en niveau veranderen wat er in het formulier staat (afstanden, haalbaarheid): opnieuw opbouwen */

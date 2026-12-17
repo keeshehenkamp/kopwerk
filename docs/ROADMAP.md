@@ -18,7 +18,7 @@ Wat een App Store-lancering bij de start (17-11-2026) tegenhield; de stand per p
 4. **Inloggen en privacy voldoen nog niet aan Apple.** Wie Google-login aanbiedt, moet ook Inloggen met Apple (of gelijkwaardig) aanbieden (4.8). Een account moet in de app te verwijderen zijn (5.1.1). Hartslag is een gezondheidsgegeven: daar is uitdrukkelijke toestemming en een privacybeleid voor nodig. *Deels: account verwijderen en inloggen met Apple op het web zijn er; in de iOS-app nog alleen e-mail; privacybeleid en toestemming volgen.*
 5. **Niet offline.** three.js komt van een CDN, de lettertypes van Google Fonts, en er is geen service worker. In een app moet alles meegeleverd worden (ook netter voor de AVG). *Grotendeels opgelost (04-12-2026): three.js, Firebase, MapLibre en de lettertypes staan in `lib/`. Alleen de kaarttegels van OpenFreeMap komen nog van internet. Een service worker voor de webversie volgt.*
 6. **Geen verdienmodel in de code.** Geen abonnement, geen proefperiode, geen betaalscherm.
-7. **Kleine losse eindjes.** Strava staat uit (`CONFIG.strava: null`), en dan geldt Strava's API-limiet (nieuwe apps eerst één atleet, daarna aanvragen). `docs/onderbouwing.md` staat nu in de repo. De app is alleen in het Nederlands.
+7. **Kleine losse eindjes.** Strava staat uit (`CONFIG.strava: null`), en dan geldt Strava's API-limiet (nieuwe apps eerst één atleet, daarna aanvragen). `docs/onderbouwing.md` staat nu in de repo. De app is in het Nederlands, Engels en Spaans (zie spoor 1).
 
 ## Besloten
 
@@ -61,6 +61,9 @@ Wat een App Store-lancering bij de start (17-11-2026) tegenhield; de stand per p
 - [samen] ✓ Voorstellen 2, 5 en 6 uit `docs/onderbouwing.md` doorgevoerd op 04-12-2026 (besluit Kees): het FTP-doel stijgt pas bij 10 W voorsprong, een korte duurrit blijft staan, en een hoge hartslag alleen maakt niets lichter (de melding bij de rit blijft). Elk met een controle in `tools/planner-test/checks.js`.
 - [Claude] ✓ Hartslag: de lijn komt alleen uit trainerritten, contactloze waarden en geschat Strava-vermogen tellen niet mee (PR #18, samengevoegd 17-12-2026).
 - [Claude] ✓ De app-test zocht Vrij rijden op Vandaag, waar die knop alleen op een rustdag staat; hij zoekt nu in Trainingen (PR #19).
+- [Claude] Meerdere talen: Nederlands, Engels en Spaans (besluit Kees, 17-12-2026). De app volgt de taal van het apparaat (onbekende taal: Engels), en in Profiel kies je zelf. iOS kent de drie talen, ook de toestemmingsvragen, zodat de App Store ze toont. Pull request open. Een volgende taal is een woordenboek erbij.
+- [Kees] De Engelse en Spaanse teksten (door Claude vertaald) laten nalezen door iemand die de taal als moedertaal spreekt, vóór de lancering.
+- [Claude] App Store-listing, screenshots, privacybeleid en voorwaarden ook in het Engels en Spaans.
 
 - [Claude] ✓ Eigen trainingen maken, bewaren, aanpassen en rijden in Trainingen (PR #10, samengevoegd 02-12-2026). Later te overwegen: een eigen training op een dag in het schema zetten.
 
@@ -71,7 +74,6 @@ Wat een App Store-lancering bij de start (17-11-2026) tegenhield; de stand per p
 
 **Later (na de lancering)**
 
-- [Claude] Engelse versie (de Nederlandse markt is klein; Engels vergroot het bereik flink).
 - [Claude] Android in de Play Store (op Android werkt Web Bluetooth al; met Capacitor is het vooral inpakken).
 - [Claude] Ritten naar Apple Gezondheid schrijven (lezen kan al); Apple Watch als hartslagmeter.
 - [Claude] ✓ Strava-koppeling twee kanten op, voor website en iPhone-app (PR #12, samengevoegd 02-12-2026). Staat pas aan na de stap hieronder.

@@ -1,0 +1,4 @@
+/* iOS permission prompts in English. */
+"NSBluetoothAlwaysUsageDescription" = "Kopwerk connects to your smart trainer and heart rate monitor over Bluetooth to control and measure your workout.";
+"NSHealthShareUsageDescription" = "Kopwerk reads your bike rides from Health (duration, distance, heart rate, power and cadence), so you can import them and your plan adjusts to them.";
+"NSHealthUpdateUsageDescription" = "Kopwerk does not write anything to Health unless you turn that on yourself.";

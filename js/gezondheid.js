@@ -35,7 +35,7 @@ async function hkRides(force){
 async function hkAsk(){
   if(!hkReady())return;
   try{await HK.authorize();try{localStorage.setItem(HK_KEY,'1')}catch(e){}}
-  catch(e){return toast('Apple Gezondheid gaf geen toegang. Probeer het opnieuw.')}
+  catch(e){return toast($t('Apple Gezondheid gaf geen toegang. Probeer het opnieuw.'))}
   hkCache=null;await hkLoad(true);
 }
 /* lijst voor het importvenster ophalen en het venster opnieuw tekenen */
@@ -91,7 +91,7 @@ async function hkPick(id){
     const ride=importedRide(r,hkId(w));ride.hk=w.id;
     if(ui.modal!==M)return;
     Object.assign(M,{ride,rec:r.rec,step:2,iso:ride.date,hkLoading:null});render();
-  }catch(e){if(ui.modal===M){M.hkLoading=null;render()}toast('Deze rit kon niet uit Apple Gezondheid worden gelezen.')}
+  }catch(e){if(ui.modal===M){M.hkLoading=null;render()}toast($t('Deze rit kon niet uit Apple Gezondheid worden gelezen.'))}
 }
 /* één regel per rit: tijd, duur, afstand en waar hij vandaan komt */
 function hkRow(w){

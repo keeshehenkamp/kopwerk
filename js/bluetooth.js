@@ -3,7 +3,7 @@
 const live={power:null,cad:null,hr:null,tP:0,tH:0,hist:[]};
 const ble={dev:null,cp:null,queue:Promise.resolve(),name:'',on:false,hrDev:null,hrName:'',hrOn:false,hrBusy:false,hrTry:0,crank:null,busy:false};
 const now=()=>performance.now();
-const NO_BLE='Deze browser ondersteunt geen Bluetooth. Open Kopwerk in Chrome of Edge op je laptop.';
+const NO_BLE=$t('Deze browser ondersteunt geen Bluetooth. Open Kopwerk in Chrome of Edge op je laptop.');
 /* rijden kan alleen met Web Bluetooth; op een telefoon of tablet zonder Bluetooth tonen we geen startknoppen */
 const canRide=()=>!!navigator.bluetooth||!matchMedia('(pointer:coarse)').matches;
 function onPower(w,cad){
@@ -78,10 +78,10 @@ async function setupTrainer(server){
 function bleError(e){
   if(!e)return '';
   if(e.name==='NotFoundError')return '';
-  if(e.name==='NotReadableError')return 'Bluetooth staat uit. Zet het aan en probeer het opnieuw.';
-  if(NATIVE&&e.name==='NotAllowedError')return 'Kopwerk mag Bluetooth niet gebruiken. Zet het aan in Instellingen, Kopwerk.';
-  if(e.name==='SecurityError'||e.name==='NotAllowedError')return 'Bluetooth is geblokkeerd. Open Kopwerk in Chrome of Edge via het vaste adres en sta Bluetooth toe als de browser daarom vraagt.';
-  return 'Koppelen is niet gelukt. Controleer of de trainer aan staat en niet met Zwift of een andere app verbonden is, en probeer het opnieuw.';
+  if(e.name==='NotReadableError')return $t('Bluetooth staat uit. Zet het aan en probeer het opnieuw.');
+  if(NATIVE&&e.name==='NotAllowedError')return $t('Kopwerk mag Bluetooth niet gebruiken. Zet het aan in Instellingen, Kopwerk.');
+  if(e.name==='SecurityError'||e.name==='NotAllowedError')return $t('Bluetooth is geblokkeerd. Open Kopwerk in Chrome of Edge via het vaste adres en sta Bluetooth toe als de browser daarom vraagt.');
+  return $t('Koppelen is niet gelukt. Controleer of de trainer aan staat en niet met Zwift of een andere app verbonden is, en probeer het opnieuw.');
 }
 async function connectTrainer(){
   if(!navigator.bluetooth){ui.bleMsg=NO_BLE;return renderPlayer()}
@@ -95,18 +95,18 @@ async function connectTrainer(){
     const server=await dev.gatt.connect();
     await setupTrainer(server);
     ble.on=true;
-    if(!ble.cp)ui.bleMsg='Verbonden, maar deze trainer laat zich niet aansturen. Je ziet wel je vermogen; de weerstand regel je zelf.';
+    if(!ble.cp)ui.bleMsg=$t('Verbonden, maar deze trainer laat zich niet aansturen. Je ziet wel je vermogen; de weerstand regel je zelf.');
   }catch(e){ui.bleMsg=bleError(e);if(ble.dev&&!ble.on){try{ble.dev.gatt.disconnect()}catch(_){}}}
   ble.busy=false;renderPlayer();
 }
 async function onTrainerLost(){
   if(!ble.on)return;
   ble.on=false;ble.cp=null;
-  if(P&&P.mode==='run'){P.mode='pause';toast('Verbinding met de trainer verbroken. De training is gepauzeerd.')}
+  if(P&&P.mode==='run'){P.mode='pause';toast($t('Verbinding met de trainer verbroken. De training is gepauzeerd.'))}
   renderPlayer();
   for(let i=0;i<6&&ble.dev&&!ble.on;i++){
     await new Promise(r=>setTimeout(r,2000));
-    try{const s=await ble.dev.gatt.connect();await setupTrainer(s);ble.on=true;if(P)P.sent=-1;toast('Trainer opnieuw verbonden.')}catch(e){}
+    try{const s=await ble.dev.gatt.connect();await setupTrainer(s);ble.on=true;if(P)P.sent=-1;toast($t('Trainer opnieuw verbonden.'))}catch(e){}
   }
   renderPlayer();
 }
@@ -148,7 +148,7 @@ async function connectHr(){
   try{await setupHrRetry(dev,n)}
   catch(e){
     if(n===ble.hrTry){try{dev.gatt.disconnect()}catch(_){}
-      ui.bleMsg='Koppelen van de hartslagmeter is niet gelukt. Controleer of hij aan staat (een borstband even vochtig maken en omdoen) en niet met een andere app, horloge of fietscomputer verbonden is, en probeer het opnieuw.'}
+      ui.bleMsg=$t('Koppelen van de hartslagmeter is niet gelukt. Controleer of hij aan staat (een borstband even vochtig maken en omdoen) en niet met een andere app, horloge of fietscomputer verbonden is, en probeer het opnieuw.')}
   }
   if(n===ble.hrTry){ble.hrBusy=false;renderPlayer()}
 }
@@ -160,7 +160,7 @@ async function onHrLost(){
   for(let i=0;i<30&&n===ble.hrTry&&!ble.hrOn;i++){
     await wait(i<5?2000:5000);
     if(n!==ble.hrTry||ble.hrOn)break;
-    try{if(await setupHr(dev,n))toast('Hartslagmeter opnieuw verbonden.')}catch(e){}
+    try{if(await setupHr(dev,n))toast($t('Hartslagmeter opnieuw verbonden.'))}catch(e){}
   }
   renderPlayer();
 }

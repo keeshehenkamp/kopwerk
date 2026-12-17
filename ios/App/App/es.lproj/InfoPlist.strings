@@ -1,0 +1,4 @@
+/* Textos de los permisos de iOS en español. */
+"NSBluetoothAlwaysUsageDescription" = "Kopwerk se conecta por Bluetooth a tu rodillo inteligente y a tu pulsómetro para controlar y medir tu entrenamiento.";
+"NSHealthShareUsageDescription" = "Kopwerk lee tus salidas en bici de Salud (duración, distancia, pulso, potencia y cadencia), para que puedas importarlas y tu plan se ajuste a ellas.";
+"NSHealthUpdateUsageDescription" = "Kopwerk no escribe nada en Salud a menos que tú lo actives.";

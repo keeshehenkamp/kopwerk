@@ -11,6 +11,9 @@ Geen build-stap. `index.html` laadt de bestanden hieronder als gewone scripts, i
 | Bestand | Inhoud |
 | --- | --- |
 | `css/kopwerk.css` | Opmaak, kleuren, licht en donker |
+| `js/taal.js` | Talen (Nederlands, Engels, Spaans). Elke tekst staat in de code in het Nederlands als `$t('Nederlandse tekst',{naam:waarde})`; die tekst is meteen de sleutel. `§` na de tekst geeft context bij twee betekenissen (`'Duur§zone'`). Taal: `?taal=xx`, anders de keuze in Profiel (`kopwerk.taal`, per apparaat), anders de taal van het apparaat, anders Engels. Wisselen laadt de app opnieuw. Opgeslagen namen (oude ritten) gaan via `$td` |
+| `js/taal/en.js`, `js/taal/es.js` | De vertalingen, per bronbestand. Een taal erbij: kopieer `es.js`, vertaal, en zet de taal in `TALEN` (js/taal.js), `index.html` en `CFBundleLocalizations` in `ios/App/App/Info.plist` (met een eigen `<taal>.lproj/InfoPlist.strings` voor de toestemmingsvragen) |
+| `tools/taal/check.js` | `node tools/taal/check.js`: elke `$t` heeft een vertaling in elke taal en dezelfde `{namen}`. `--lijst en` toont wat ontbreekt. Draait bij elke pull request |
 | `js/hulp.js` | Datums, opmaak van getallen, vermogenszones |
 | `js/trainingen.js` | Trainingstypes en het opbouwen van een training |
 | `js/planner.js` | De coach: doelen en evenementen, fases, weekvolume, rustdagen en weekindeling |
@@ -35,7 +38,7 @@ Geen build-stap. `index.html` laadt de bestanden hieronder als gewone scripts, i
 | `tools/gpx_naar_spoor.py` | Maakt van een GPX-bestand het wegverloop van een route: `python3 tools/gpx_naar_spoor.py <gpx> <id> --km 55 --tegels <map>` |
 | `tools/hoogte_naar_bin.py`, `tools/hoogtetegels.py` | Maakt de hoogtekaart rond een route uit kaarttegels. `python3 tools/hoogte_naar_bin.py <id> --welke` toont welke tegels je moet downloaden. Hoogtedata: [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (open data; bevat onder meer SRTM en EU-DEM, geproduceerd met Copernicus-gegevens) |
 | `lib/` | Meegeleverde bibliotheken: three.js 0.170, Firebase 12.19, MapLibre 4.7.1 en de lettertypes (Inter, Barlow Condensed; `css/fonts.css`). Niets van een CDN, zodat de app offline opent. Bijwerken: zie `lib/LEES.md` |
-| `tools/app-test/` | Controle van de hele app in headless Chrome: `node tools/app-test/run.js`. Doorloopt instellen, alle schermen, een demo-rit in cijfers en in 3D, vrij rijden, afronden, importeren (.tcx, .gpx), eigen trainingen, plannen en de back-up, op telefoon- en laptopformaat, licht en donker. Bovenaan staat ALLES GOED of wat er mis is; beelden in `tools/app-test/beelden/` |
+| `tools/app-test/` | Controle van de hele app in headless Chrome: `node tools/app-test/run.js`. Doorloopt instellen, alle schermen, een demo-rit in cijfers en in 3D, vrij rijden, afronden, importeren (.tcx, .gpx), eigen trainingen, plannen en de back-up, op telefoon- en laptopformaat, licht en donker, en de belangrijkste schermen in het Engels en Spaans (zonder onvertaalde tekst). Bovenaan staat ALLES GOED of wat er mis is; beelden in `tools/app-test/beelden/` |
 | `js/grafieken.js` | Grafieken |
 | `models/kenney.bin`, `models/kenney.json` | 46 gratis 3D-modellen van [Kenney](https://kenney.nl) (CC0): bomen, struiken, rotsen, hout, bloemen en auto's, met ingebakken natuurlijke kleuren. Opnieuw maken met `python3 tools/kenney.py <map met uitgepakte Kenney-pakketten>` (Nature Kit en Car Kit) |
 | `js/evenementen.js` | Dertig grote toertochten en cyclo's in Europa (afstanden, hoogtemeters, hellingen); hoe lang de hellingen voor jou duren, welk soort schema daarbij past (korte hellingen, middellange klimmen, lange cols, vlak, kasseien) en of het haalbaar is |
@@ -46,6 +49,7 @@ Geen build-stap. `index.html` laadt de bestanden hieronder als gewone scripts, i
 ## Opslag
 
 - localStorage-sleutel `kopwerk.v1`: instellingen, schema en ritten (`v: 1`).
+- localStorage-sleutel `kopwerk.taal`: gekozen taal op dit apparaat (`nl`, `en` of `es`; leeg is de taal van het apparaat).
 - IndexedDB `kopwerk`, store `streams`: meetgegevens per rit (`s:<rit-id>`) en een lopende training (`active`).
 - Sinds de coach bevat de state ook `event.kind` en `event.km` (soort en afstand van het evenement), `started` (eerste dag met een schema) en `plog` (wat er per voorbije dag gepland stond, zodat het verleden niet verschuift), en `prog` (trede per soort training op de opbouwladder, bijgewerkt na elke rit met je gevoel en de uitvoering). Ritten krijgen `lvl`, de trede waarop ze gereden zijn. Dit zijn toevoegingen; oude gegevens werken zonder migratie.
 

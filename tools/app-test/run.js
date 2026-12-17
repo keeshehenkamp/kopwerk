@@ -1,5 +1,6 @@
 /* Controle van de hele app in Chrome (headless), zonder inloggen: node tools/app-test/run.js
    Loopt elke functie door op telefoon- en laptopformaat, licht en donker, en meldt elke fout in de console.
+   Daarna de belangrijkste schermen in het Engels en Spaans: geen fouten en geen tekst die nog niet vertaald is.
    Bovenaan de uitvoer staat ALLES GOED of wat er mis is. Beelden komen in tools/app-test/beelden/ (niet in git).
    Nodig: Node en Playwright met Chromium (npm i -g playwright && npx playwright install chromium).
    De app draait in de testmodus (?test, js/config.js): geen account, geen synchronisatie, alles in een lege browser.
@@ -32,11 +33,16 @@ function ritBestanden(){
     gpx:`<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="test" xmlns="http://www.topografix.com/GPX/1/1" xmlns:gpxtpx="http://www.garmin.com/xmlschemas/TrackPointExtension/v1"><trk><name>Testrit</name><type>cycling</type><trkseg>${gpx}</trkseg></trk></gpx>`};
 }
 
-async function nieuw(browser,soort,thema){
-  const tel=soort==='telefoon';
-  const ctx=await browser.newContext(tel?{viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,colorScheme:thema,locale:'nl-NL',timezoneId:'Europe/Amsterdam'}
+/* teksten waar de test op let, per taal (de app kiest de taal met ?taal=) */
+const TXT={nl:{welkom:/Welkom bij Kopwerk/,vandaag:/Vandaag/,kalender:/Deze week/,lib:/Trainingen/,voortgang:/Voortgang/,profiel:/Profiel/,gestopt:/Rit gestopt/},
+  en:{welkom:/Welcome to Kopwerk/,vandaag:/Today/,kalender:/This week/,lib:/Workouts/,voortgang:/Progress/,profiel:/Profile/,gestopt:/Ride stopped/},
+  es:{welkom:/bienvenida a Kopwerk/,vandaag:/Hoy/,kalender:/Esta semana/,lib:/Entrenamientos/,voortgang:/Progreso/,profiel:/Perfil/,gestopt:/Salida detenida/}};
+const LOC={nl:'nl-NL',en:'en-GB',es:'es-ES'};
+async function nieuw(browser,soort,thema,taal='nl'){
+  const tel=soort==='telefoon',locale=LOC[taal];
+  const ctx=await browser.newContext(tel?{viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,colorScheme:thema,locale,timezoneId:'Europe/Amsterdam'}
     :{viewport:{width:1366,height:850},colorScheme:thema,acceptDownloads:true,locale:'nl-NL',timezoneId:'Europe/Amsterdam'});
-  const tag=`${soort}, ${thema}`,log=[];
+  const tag=`${soort}, ${thema}${taal==='nl'?'':', '+taal}`,log=[];
   /* Chrome op Android en op de laptop heeft Web Bluetooth; headless Chromium niet. Zonder trainer koppelen we niets, dus een lege stand-in is genoeg. */
   await ctx.addInitScript(()=>{if(!navigator.bluetooth)Object.defineProperty(navigator,'bluetooth',{value:{requestDevice:()=>Promise.reject(new DOMException('test','NotFoundError')),getAvailability:()=>Promise.resolve(true)}})});
   await ctx.route('**/*',async r=>{const u=new URL(r.request().url());
@@ -48,8 +54,8 @@ async function nieuw(browser,soort,thema){
   p.on('pageerror',e=>log.push('fout: '+e.message+' '+((e.stack||'').split('\n')[1]||'').trim()));
   p.on('console',m=>{if(m.type()==='error'&&!/net::ERR_FAILED|GL Driver/.test(m.text()))log.push('console: '+m.text().slice(0,200))});
   p.on('dialog',d=>{log.push('venster: '+d.message());d.dismiss()});
-  await p.goto(BASE+'index.html?test');await p.waitForTimeout(800);
-  return {ctx,p,log,tag,tel};
+  await p.goto(BASE+'index.html?test'+(taal==='nl'?'':'&taal='+taal));await p.waitForTimeout(800);
+  return {ctx,p,log,tag,tel,taal};
 }
 const klik=async(p,sel,wacht=500)=>{const ok=await p.evaluate(s=>{const e=document.querySelector(s);if(!e)return false;e.click();return true},sel);if(!ok)throw new Error('niet gevonden: '+sel);await p.waitForTimeout(wacht)};
 const heeft=(p,s)=>p.evaluate(s=>!!document.querySelector(s),s);
@@ -65,7 +71,7 @@ async function beeld(S,naam){fs.mkdirSync(OUT,{recursive:true});
 /* stappen; elk krijgt een verse of de doorlopende sessie S */
 async function instellen(S){
   const {p}=S;
-  if(!/Welkom bij Kopwerk/.test(await tekst(p)))throw new Error('geen welkomstscherm');
+  if(!TXT[S.taal].welkom.test(await tekst(p)))throw new Error('geen welkomstscherm');
   await beeld(S,'01 welkom');
   await klik(p,'[data-act=setupStep]:last-of-type');
   await p.fill('input[type=number] >> nth=0','200');await p.fill('input[type=number] >> nth=1','80');
@@ -75,7 +81,7 @@ async function instellen(S){
 }
 async function schermen(S){
   const {p}=S;
-  for(const [v,n,moet] of [['vandaag','02 home',/Vandaag/],['kalender','03 kalender',/Deze week/],['lib','04 trainingen',/Trainingen/],['voortgang','05 voortgang',/Voortgang/],['profiel','06 profiel',/Profiel/]]){
+  for(const [v,n] of [['vandaag','02 home'],['kalender','03 kalender'],['lib','04 trainingen'],['voortgang','05 voortgang'],['profiel','06 profiel']]){const moet=TXT[S.taal][v];
     await klik(p,`[data-act=nav][data-v=${v}]`,600);
     if(!moet.test(await tekst(p)))throw new Error(v+': inhoud ontbreekt');
     await beeld(S,n);
@@ -102,7 +108,7 @@ async function demoRit(S,drieD){
   if(!await wachtOp(p,()=>P&&P.mode==='run'&&P.clock>120,40000))throw new Error('demo rijdt niet');
   await beeld(S,drieD?'10 rijden 3D':'10 rijden');
   await klik(p,'[data-act=stop]',800);
-  if(!/Rit gestopt/.test(await tekst(p)))throw new Error('geen stopscherm');
+  if(!TXT[S.taal].gestopt.test(await tekst(p)))throw new Error('geen stopscherm');
   await beeld(S,'11 gestopt');
   await klik(p,'[data-act=endSave]',300);
   if(!await wachtOp(p,()=>!P&&ui.view==='ride',30000))throw new Error('opslaan na de demo lukt niet');
@@ -187,14 +193,21 @@ async function profiel(S){
 const STAPPEN=[['instellen',instellen],['schermen',schermen],['training bekijken',trainingBekijken],['demo in cijfers',S=>demoRit(S,false)],
   ['demo in 3D',S=>demoRit(S,true),{laptop:1}],['vrij rijden',vrijRijden],['afronden',afronden],['importeren',importeren],
   ['voortgang',voortgang],['eigen training',eigenTraining],['plannen',plannen],['profiel',profiel]];
+/* in een andere taal: dezelfde schermen, en geen enkele tekst die nog niet vertaald is */
+const TAALSTAPPEN=['instellen','schermen','training bekijken','demo in cijfers','profiel'];
+async function vertaald(S){
+  const mis=await S.p.evaluate(()=>[...TAAL_MIS]);
+  if(mis.length)throw new Error('niet vertaald: '+mis.slice(0,5).join(' | '));
+}
 
 (async()=>{
   fs.rmSync(OUT,{recursive:true,force:true});
   const browser=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-  const runs=[['telefoon','light'],['laptop','light'],['telefoon','dark'],['laptop','dark']];
-  for(const [soort,thema] of runs){
-    const S=await nieuw(browser,soort,thema);
-    for(const [naam,fn,o] of STAPPEN){
+  const runs=[['telefoon','light'],['laptop','light'],['telefoon','dark'],['laptop','dark'],['telefoon','light','en'],['laptop','dark','es']];
+  for(const [soort,thema,taal='nl'] of runs){
+    const S=await nieuw(browser,soort,thema,taal);
+    const stappen=taal==='nl'?STAPPEN:STAPPEN.filter(([n])=>TAALSTAPPEN.includes(n)).concat([['vertaald',vertaald]]);
+    for(const [naam,fn,o] of stappen){
       if(only.length&&!only.includes(naam)&&naam!=='instellen')continue;
       if(o&&o.laptop&&S.tel)continue;
       const voor=S.log.length;
