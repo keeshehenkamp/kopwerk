@@ -60,7 +60,7 @@ Wat een App Store-lancering bij de start (17-11-2026) tegenhield; de stand per p
 - [samen] ✓ `docs/onderbouwing.md` in de repo zetten.
 - [samen] ✓ Voorstellen 2, 5 en 6 uit `docs/onderbouwing.md` doorgevoerd op 04-12-2026 (besluit Kees): het FTP-doel stijgt pas bij 10 W voorsprong, een korte duurrit blijft staan, en een hoge hartslag alleen maakt niets lichter (de melding bij de rit blijft). Elk met een controle in `tools/planner-test/checks.js`.
 - [Claude] ✓ Hartslag: de lijn komt alleen uit trainerritten, contactloze waarden en geschat Strava-vermogen tellen niet mee (PR #18, samengevoegd 17-12-2026).
-- [Claude] De app-test zoekt Vrij rijden op Vandaag, maar die knop staat er alleen op een rustdag: op andere dagen faalt die stap. Test laten zoeken op Trainingen.
+- [Claude] ✓ De app-test zocht Vrij rijden op Vandaag, waar die knop alleen op een rustdag staat; hij zoekt nu in Trainingen (PR #19).
 
 - [Claude] ✓ Eigen trainingen maken, bewaren, aanpassen en rijden in Trainingen (PR #10, samengevoegd 02-12-2026). Later te overwegen: een eigen training op een dag in het schema zetten.
 
