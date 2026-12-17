@@ -2,7 +2,6 @@
 /* ================= 3D-rit en punten ================= */
 /* De weg volgt de training: zware blokken gaan bergop, rustige blokken vlak of bergaf.
    three.js wordt pas geladen als je de 3D-weergave opent. */
-const THREE_URL='https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 const VIEW_KEY='kopwerk.view';
 let W=null,T3=null,ANISO=4;
 /* op een telefoon rijd je alleen in cijfers (besloten 17-11-2026): daar laadt de 3D-wereld niet. iPad en laptop houden hem. */
@@ -1686,7 +1685,7 @@ function worldHud(d){
    MapLibre wordt pas geladen als je een route met echte ligging rijdt. Een route zonder echte ligging (geen spoor uit een GPX)
    krijgt het kaartje van de hele ronde (drawRonde), net als wanneer de kaart niet te laden is. */
 const KAART_ZOOM='kopwerk.kaartzoom',KZ0=11,KZ1=17,KAART_STIJL='https://tiles.openfreemap.org/styles/liberty',
-  MAPLIBRE='https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min';
+  MAPLIBRE='lib/maplibre/maplibre-gl';  /* 4.7.1, meegeleverd */
 let kaartZ=(()=>{let z=14;try{z=+localStorage.getItem(KAART_ZOOM)||14}catch(e){}return clamp(Math.round(z),KZ0,KZ1)})();
 function kaartZoom(s){kaartZ=clamp(kaartZ+s,KZ0,KZ1);try{localStorage.setItem(KAART_ZOOM,kaartZ)}catch(e){}if(W&&W.kmap)W.kmap.easeTo({zoom:kaartZ,duration:250})}
 document.addEventListener('wheel',e=>{if(!e.target.closest||!e.target.closest('.pkaart.geo'))return;e.preventDefault();if(Math.abs(e.deltaY)>4)kaartZoom(e.deltaY<0?1:-1)},{passive:false});

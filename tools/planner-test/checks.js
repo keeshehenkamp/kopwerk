@@ -51,6 +51,18 @@ function runCoachChecks(add){
     for(const k of['2026-11-09','2026-11-10','2026-11-12','2026-11-14','2026-11-15']){const x=at(k),p=plan(x).days.find(y=>y.iso===k);if(p.adj&&/vorm/.test(p.adj))return false}return true});
   T('lange rit','veel langer dan de langste van 30 dagen',()=>{state=base({rides:steady('2026-10-20','2026-11-08',{dur:5400})});return longJump(150,'2026-11-09',state)===90&&longJump(100,'2026-11-09',state)===0});
   T('lange rit','te weinig eerdere ritten: geen melding',()=>{state=base({rides:[rideOf('2026-11-03','duur',{dur:3600})]});return longJump(200,'2026-11-09',state)===0});
+  /* ---------- 2. FTP-doel pas omhoog bij 10 W voorsprong (Kees, 04-12-2026; docs/onderbouwing.md voorstel 2) ---------- */
+  const blok=best=>base({block:{goal:'ftp',start:'2026-10-05',end:'2026-12-27',from:197,target:217,v:2},rides:[...steady('2026-10-05','2026-11-08',{rpe:5}),rideOf('2026-11-09','test20',{std:true,best:{1200:best}})]});
+  T('ftp-doel','5 W boven het schema: het doel blijft',()=>{state=blok(224);ensureBlock(state,at('2026-11-10'));return state.block.target===217&&!state.block.raised});
+  T('ftp-doel','12 W boven het schema: het doel gaat omhoog',()=>{state=blok(232);ensureBlock(state,at('2026-11-10'));return state.block.target>217&&!!state.block.raised});
+  /* ---------- 5. een korte duurrit blijft staan (voorstel 5) ---------- */
+  T('duurrit','70 minuten vrij in een gewone week: er staat een rit, geen rust',()=>{state=base({avail:[240,70,45,180,0,45,0],profile:{ftp:197,weight:85,goal:'ftp',niveau:'recreant',sound:false},rides:steady('2026-09-01','2026-11-08',{rpe:4,dur:5400})});
+    const d=plan(at('2026-11-09')).days.find(x=>x.iso==='2026-11-10');return !!(d&&d.wo)});
+  /* ---------- 6. hartslag alleen maakt niets lichter (voorstel 6) ---------- */
+  T('hartslag','hoge hartslag bij gewoon gevoel: de volgende zware training blijft',()=>{state=base({rides:[...steady('2026-10-01','2026-11-08',{rpe:4}),rideOf('2026-11-09','duur',{rpe:rpeExp('duur'),hrOff:9})]});
+    return !plan(at('2026-11-10')).days.some(x=>x.adj&&/hartslag/i.test(x.adj))});
+  T('hartslag','zwaar gevoel maakt de volgende zware training wel lichter',()=>{state=base({rides:[...steady('2026-10-01','2026-11-08',{rpe:4}),rideOf('2026-11-09','sweetspot',{rpe:Math.min(10,rpeExp('sweetspot')+3)})]});
+    return plan(at('2026-11-10')).days.some(x=>x.adj&&/zwaar/.test(x.adj))});
   /* ---------- 8. niet testen als het zwaar voelt ---------- */
   const zwaar=(k,o)=>rideOf(k,'sweetspot',Object.assign({rpe:8},o||{}));
   T('zwaar','drie ritten zwaar: eerst lichtere dagen, geen test',()=>{state=base({rides:[...steady('2026-10-01','2026-10-31',{rpe:4}),zwaar('2026-11-03'),zwaar('2026-11-05'),zwaar('2026-11-08')]});const p=plan(at('2026-11-09'));return p.days.filter(x=>x.iso<='2026-11-12').every(x=>!x.key&&!x.long&&!x.test)});
@@ -96,6 +108,14 @@ function runCoachChecks(add){
   /* ---------- 13. opbouw ---------- */
   T('opbouw','percentage daalt naarmate je meer rijdt',()=>buildPct(3)<.25&&buildPct(3)>buildPct(7)&&buildPct(7)>buildPct(12));
   T('opbouw','voor 7 uur nauwelijks anders',()=>Math.abs(7*(1+buildPct(7))-8.2)<.2);
+  /* ---------- hartslag bij vermogen: alleen trainerritten ----------
+     Klacht 7-12-2026: hartslag 'klopt niet'. Buitenritten (Strava, bestand, Apple Gezondheid) hebben andere koeling en vaak een andere
+     meter; ze mogen je lijn niet verschuiven en krijgen zelf geen 'hoger/lager dan normaal'. */
+  const hrRec=(dh)=>{const r={p:[],hr:[],cad:[],tgt:[]};for(const w of[100,120,140,160,180])for(let i=0;i<600;i++){r.p.push(w);r.hr.push(Math.round(60+.4*w+(dh||0)));r.cad.push(90);r.tgt.push(0)}return r};
+  const hrBase=()=>{state=base();for(let i=0;i<3;i++)learnHr(hrRec(),197,'duur');return JSON.stringify(state.hrm)};
+  T('hartslag','een buitenrit verandert je hartslaglijn niet',()=>{const a=hrBase();learnHr(hrRec(-15),197,'buiten');return JSON.stringify(state.hrm)===a});
+  T('hartslag','een buitenrit krijgt geen afwijking van normaal',()=>{hrBase();return hrOffset(hrRec(-15),197,'buiten')===null});
+  T('hartslag','een trainerrit wel',()=>{hrBase();return hrOffset(hrRec(10),197,'duur')===10});
 }
 /* ---------- een trainer die je week niet omgooit (16-11-2026) ----------
    Een renner die precies doet wat er staat, rijdt door het schema. Elke dag ligt naast wat er die maandag stond:

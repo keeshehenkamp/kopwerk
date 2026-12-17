@@ -238,7 +238,7 @@ const actions={
     ride.rpe=M.rpe;
     if(ride.manual&&ride.type!=='buiten'&&w)ride.instead=w.name;
     matchFeel(ride);feelLoad(ride);
-    if(M.rec&&!ride.noPower)learnHr(M.rec,ride.ftp);
+    if(M.rec&&!ride.noPower)learnHr(M.rec,ride.ftp,ride.type);
     if(LADDER[ride.type]&&ride.lvl&&!ride.adj){applyProg(ride);ride.adj=true;ride.rpeAdj=true}
     if(!ride.manual)markRecords(ride);
     if(state.missed)delete state.missed[ride.date];
@@ -378,7 +378,10 @@ const actions={
   stop(){if(!P)return;endRide('stop')},
   /* eindscherm: cijfer voor het gevoel, opslaan (met dat cijfer) of toch doorrijden */
   endRpe(d){if(!P||!P.end)return;P.end.rpe=P.end.rpe===+d.n?null:+d.n;renderPlayer()},
-  async endSave(){if(!P||!P.end)return;const n=P.end.rpe,sim=P.sim;await finishRide();if(n&&!sim&&ui.view==='ride')actions.rpe({n})},
+  async endSave(d,el){if(!P||!P.end||P.mode==='done')return;const n=P.end.rpe,sim=P.sim;
+    /* opslaan rekent het schema door en kan op een trage telefoon even duren: laten zien dat er iets gebeurt */
+    if(el){el.disabled=true;el.textContent='Opslaan…'}
+    await finishRide();if(n&&!sim&&ui.view==='ride')actions.rpe({n})},
   endResume(){if(!P||!P.end)return;const e=P.end;P.end=null;P.endDone=P.endDone||e.why==='finish';
     if(e.why==='finish'&&!P.free)enterFree();P.mode='run';P.last=now();P.sent=-1;if(P.free&&ble.cp&&!P.sim)simResend();renderPlayer()},
   hintLower(){if(!P||!P.hint)return;(P.hintOff=P.hintOff||{})[P.hint.i]=true;P.hint=null;actions.bias({d:-.05})},
@@ -451,6 +454,15 @@ window.addEventListener('beforeunload',e=>{if(P&&(P.mode==='run'||P.mode==='paus
       if(s&&Array.isArray(s.p)){for(const[w]of BESTS)r.best[w]=bestEffort(s.p,w);ch=true}
     }
     if(ch){save(false);if(!P)render()}
+  }catch(e){}
+  /* je hartslaglijn opnieuw opbouwen uit alleen je trainerritten (tot december 2026 telden buitenritten mee, zie learnHr);
+     staat een rit nog niet op dit apparaat, dan een volgende keer */
+  try{
+    if(state.hrm&&state.hrm.v!==2){
+      const l=state.rides.filter(r=>!r.sim&&!r.manual&&!r.noPower&&hrIndoor(r.type)).sort((a,b)=>(a.ts||0)-(b.ts||0)),recs=[];
+      for(const r of l){const s=await idb.get('s:'+r.id);if(!s)break;recs.push([s,r.ftp,r.type])}
+      if(recs.length===l.length){state.hrm=null;for(const[s,f,t]of recs)learnHr(s,f,t);save(false)}
+    }
   }catch(e){}
   try{const a=await idb.get('active');if(a&&a.rec&&a.rec.p&&a.rec.p.length>=60&&a.wo){ui.pending=a;if(!P)render()}}catch(e){}
   checkVersion();
