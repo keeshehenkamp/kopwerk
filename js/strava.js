@@ -76,13 +76,14 @@ async function stravaFetch(manual){
       const mine=state.rides.find(r=>r.up&&r.up.ext==a.external_id);if(mine){if(!mine.strava){mine.strava=a.id;delete mine.up}continue}
       if(state.rides.some(r=>r.id===id||(!r.sim&&Math.abs((r.ts||0)-ts)<30*60000))||(state.deleted||[]).includes(id))continue;
       const st=await stravaGet(`activities/${a.id}/streams?keys=time,watts,heartrate,cadence,distance&key_by_type=true`);
-      const T=(st.time&&st.time.data)||[],v=(k,i)=>st[k]&&st[k].data?st[k].data[i]:null;
+      /* door Strava geschat vermogen (geen vermogensmeter, device_watts false) telt niet als gemeten vermogen */
+      const T=(st.time&&st.time.data)||[],v=(k,i)=>k==='watts'&&a.device_watts===false?null:st[k]&&st[k].data?st[k].data[i]:null;
       const res=resample(T.map((t,i)=>({t:ts/1000+t,p:v('watts',i),hr:v('heartrate',i),cad:v('cadence',i),dm:v('distance',i)})));
       if(res.rec.p.length<120)continue;
       const ride=makeRide({wo:{name:a.name||'Buitenrit',type:'buiten',sec:res.rec.p.length},ftp:state.profile.ftp,rec:res.rec,laps:[{l:'Rit',k:'steady',c:0,s:0}],sim:false,startTs:ts});
       ride.id=id;ride.adj=true;ride.strava=a.id;ride.dist=Math.round(a.distance||0);ride.elev=Math.round(a.total_elevation_gain||0);
       if(!res.hasP){const IF=EFFORT[1][0];ride.IF=IF;ride.tss=Math.round(ride.dur/3600*IF*IF*100);ride.noPower=true;ride.best={};ride.zones=[0,0,0,0,0,0,0]}
-      if(res.rec&&res.rec.p&&res.rec.p.some(x=>x>0)){learnHr(res.rec,ride.ftp);matchPlan(ride,res.rec)}markRecords(ride);state.rides.push(ride);await idb.put('s:'+id,res.rec);n++;
+      if(res.rec&&res.rec.p&&res.rec.p.some(x=>x>0))matchPlan(ride,res.rec);markRecords(ride);state.rides.push(ride);await idb.put('s:'+id,res.rec);n++;
     }
     if(n)toast(`${n} ${n===1?'rit':'ritten'} van Strava opgehaald.`);else if(manual)toast('Geen nieuwe ritten op Strava.');
   }catch(e){if(manual)toast('Ophalen van Strava lukte niet. Probeer het later opnieuw.')}
