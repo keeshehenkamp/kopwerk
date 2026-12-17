@@ -51,6 +51,18 @@ function runCoachChecks(add){
     for(const k of['2026-11-09','2026-11-10','2026-11-12','2026-11-14','2026-11-15']){const x=at(k),p=plan(x).days.find(y=>y.iso===k);if(p.adj&&/vorm/.test(p.adj))return false}return true});
   T('lange rit','veel langer dan de langste van 30 dagen',()=>{state=base({rides:steady('2026-10-20','2026-11-08',{dur:5400})});return longJump(150,'2026-11-09',state)===90&&longJump(100,'2026-11-09',state)===0});
   T('lange rit','te weinig eerdere ritten: geen melding',()=>{state=base({rides:[rideOf('2026-11-03','duur',{dur:3600})]});return longJump(200,'2026-11-09',state)===0});
+  /* ---------- 2. FTP-doel pas omhoog bij 10 W voorsprong (Kees, 04-12-2026; docs/onderbouwing.md voorstel 2) ---------- */
+  const blok=best=>base({block:{goal:'ftp',start:'2026-10-05',end:'2026-12-27',from:197,target:217,v:2},rides:[...steady('2026-10-05','2026-11-08',{rpe:5}),rideOf('2026-11-09','test20',{std:true,best:{1200:best}})]});
+  T('ftp-doel','5 W boven het schema: het doel blijft',()=>{state=blok(224);ensureBlock(state,at('2026-11-10'));return state.block.target===217&&!state.block.raised});
+  T('ftp-doel','12 W boven het schema: het doel gaat omhoog',()=>{state=blok(232);ensureBlock(state,at('2026-11-10'));return state.block.target>217&&!!state.block.raised});
+  /* ---------- 5. een korte duurrit blijft staan (voorstel 5) ---------- */
+  T('duurrit','70 minuten vrij in een gewone week: er staat een rit, geen rust',()=>{state=base({avail:[240,70,45,180,0,45,0],profile:{ftp:197,weight:85,goal:'ftp',niveau:'recreant',sound:false},rides:steady('2026-09-01','2026-11-08',{rpe:4,dur:5400})});
+    const d=plan(at('2026-11-09')).days.find(x=>x.iso==='2026-11-10');return !!(d&&d.wo)});
+  /* ---------- 6. hartslag alleen maakt niets lichter (voorstel 6) ---------- */
+  T('hartslag','hoge hartslag bij gewoon gevoel: de volgende zware training blijft',()=>{state=base({rides:[...steady('2026-10-01','2026-11-08',{rpe:4}),rideOf('2026-11-09','duur',{rpe:rpeExp('duur'),hrOff:9})]});
+    return !plan(at('2026-11-10')).days.some(x=>x.adj&&/hartslag/i.test(x.adj))});
+  T('hartslag','zwaar gevoel maakt de volgende zware training wel lichter',()=>{state=base({rides:[...steady('2026-10-01','2026-11-08',{rpe:4}),rideOf('2026-11-09','sweetspot',{rpe:Math.min(10,rpeExp('sweetspot')+3)})]});
+    return plan(at('2026-11-10')).days.some(x=>x.adj&&/zwaar/.test(x.adj))});
   /* ---------- 8. niet testen als het zwaar voelt ---------- */
   const zwaar=(k,o)=>rideOf(k,'sweetspot',Object.assign({rpe:8},o||{}));
   T('zwaar','drie ritten zwaar: eerst lichtere dagen, geen test',()=>{state=base({rides:[...steady('2026-10-01','2026-10-31',{rpe:4}),zwaar('2026-11-03'),zwaar('2026-11-05'),zwaar('2026-11-08')]});const p=plan(at('2026-11-09'));return p.days.filter(x=>x.iso<='2026-11-12').every(x=>!x.key&&!x.long&&!x.test)});

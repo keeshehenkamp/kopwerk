@@ -1,0 +1,35 @@
+# Controle bij elke pull request en elke push naar main: de planner-test en de app-test in headless Chrome.
+# Groen betekent: bovenaan de planner-test staat ALLES GOED en de app-test vond geen fouten.
+name: Controle
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  controle:
+    # Playwright 1.57 ondersteunt Chromium nog niet op Ubuntu 26.04 (ubuntu-latest sinds kort): vast op 24.04
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Playwright met Chromium
+        run: |
+          npm install -g playwright@1.57.0
+          playwright install --with-deps chromium
+          echo "NODE_PATH=$(npm root -g)" >> "$GITHUB_ENV"
+      - name: Planner-test
+        run: node tools/planner-test/run.js
+      - name: App-test
+        run: node tools/app-test/run.js
+      - name: Beelden bewaren
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-test-beelden
+          path: tools/app-test/beelden/
+          retention-days: 7
