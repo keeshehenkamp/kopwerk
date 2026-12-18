@@ -174,7 +174,7 @@ function avWeek(k){
 const wheelIdx=m=>{let b=0;WHEEL.forEach((v,i)=>{if(Math.abs(v-m)<Math.abs(WHEEL[b]-m))b=i});return b};
 function availEditor(k){
   const w=avWeek(k),sel=ui.avSel&&ui.avSel.k===k&&!w.lock[ui.avSel.i]?ui.avSel.i:null,tot=w.mins.reduce((x,y)=>x+y,0);
-  const tiles=w.mins.map((m,i)=>`<button class="avd${sel===i?' on':''}${w.today&&w.today[i]?' today':''}" data-act="avDay" data-k="${k}" data-i="${i}"${w.lock[i]?' disabled':''} aria-pressed="${sel===i}" aria-label="${DAYS_L[i]}: ${m?durTxt(m):'rust'}"><span>${DAYS[i]}${w.dates?' '+w.dates[i].getDate():''}</span><b>${minShort(m)}</b></button>`).join('');
+  const tiles=w.mins.map((m,i)=>`<button class="avd${sel===i?' on':''}${w.today&&w.today[i]?' today':''}" data-act="avDay" data-k="${k}" data-i="${i}"${w.lock[i]?' disabled':''} aria-pressed="${sel===i}"><span aria-hidden="true">${DAYS[i]}${w.dates?' '+w.dates[i].getDate():''}</span><b aria-hidden="true">${minShort(m)}</b><span class="sr">${DAYS_L[i]}${w.dates?' '+w.dates[i].getDate():''}: ${m?durTxt(m):'rust'}</span></button>`).join('');
   let pick='';
   if(sel!=null){const ix=wheelIdx(w.mins[sel]),d=w.dates&&w.dates[sel];
     pick=`<div class="avpick"><div class="avlbl"><b>${DAYS_L[sel].replace(/^./,c=>c.toUpperCase())}</b>${d?`<span>${d.getDate()} ${MONTHS[d.getMonth()]}</span>`:''}</div>

@@ -2,7 +2,7 @@
   box-sizing:border-box;color-scheme:light;
   /* neutrale tinten met één primaire kleur; de zonekleuren tonen alleen hoe zwaar iets is */
   --bg:#FAFAFA;--surface:#FFFFFF;--sunk:#EFEFF1;--ink:#111113;--muted:#56565F;--line:#D4D4D8;--edge:#D4D4D8;--hover:#A1A1AA;
-  --acc:#CF4419;--acc-soft:#FCEEE9;--ok:#15803D;--bad:#DC2626;--hr:#BE185D;
+  --acc:#CF4419;--acc-soft:#FCEEE9;--acc-fill:var(--acc);--ok:#15803D;--bad:#DC2626;--hr:#BE185D;
   /* de kleuren van Kopwerk: de tinten van het logo en de zones, alleen voor kleine accenten; cijfers en koppen blijven zwart */
   --t-blue:var(--z2);--t-green:var(--z3);--t-purple:var(--z7);--t-yellow:var(--z4);--t-orange:var(--z5);--t-red:var(--z6);
   --z1:#8C98A6;--z2:#3D8BD4;--z3:#2EAA6E;--z4:#DDAE00;--z5:#F08A24;--z6:#E04848;--z7:#9B5DE5;
@@ -12,13 +12,15 @@
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   color-scheme:dark;--bg:#09090B;--surface:#18181B;--sunk:#26262B;--ink:#FFFFFF;--muted:#B8B8C2;--line:#3A3A40;--edge:#3A3A40;--hover:#5A5A63;
-  --acc:#F0653A;--acc-soft:rgba(240,101,58,.2);--ok:#22C55E;--bad:#F87171;--hr:#F472B6;
+  --acc:#F0653A;--acc-soft:rgba(240,101,58,.2);--acc-fill:#CF4419;--ok:#22C55E;--bad:#F87171;--hr:#F472B6;
 }}
 :root[data-theme="dark"]{
   color-scheme:dark;--bg:#09090B;--surface:#18181B;--sunk:#26262B;--ink:#FFFFFF;--muted:#B8B8C2;--line:#3A3A40;--edge:#3A3A40;--hover:#5A5A63;
-  --acc:#F0653A;--acc-soft:rgba(240,101,58,.2);--ok:#22C55E;--bad:#F87171;--hr:#F472B6;
+  --acc:#F0653A;--acc-soft:rgba(240,101,58,.2);--acc-fill:#CF4419;--ok:#22C55E;--bad:#F87171;--hr:#F472B6;
 }
 *,*::before,*::after{box-sizing:inherit}
+/* alleen voor VoiceOver */
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 html{height:100%}
 body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--body);-webkit-font-smoothing:antialiased}
 /* als app op de iPhone: de pagina schuift onder de statusbalk door; een vlak in de achtergrondkleur houdt klok en tekst uit elkaar */
@@ -40,7 +42,8 @@ a{color:inherit}
 .sec{font-size:13.5px;font-weight:600;color:var(--muted);margin:26px 2px 8px}
 .btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 15px;font-weight:500;line-height:1.2;font-size:15px}
 .btn:hover{border-color:var(--hover)}
-.btn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+/* wit op --acc-fill: in donker de logokleur zelf, want wit op het lichtere oranje is te weinig contrast */
+.btn.pri{background:var(--acc-fill);color:#fff;border-color:var(--acc-fill)}
 .btn.pri:hover{filter:brightness(1.08)}
 .btn.big{padding:12px 22px;font-size:16px}
 .btn.warn{color:var(--bad)}
@@ -243,7 +246,7 @@ tr:last-child td{border:0}
 .rpe{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;max-width:474px}
 @media (max-width:480px){.rpe{gap:4px}}
 .rpe button{width:100%;height:42px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-weight:700;font-size:17px}
-.rpe button[aria-pressed="true"]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.rpe button[aria-pressed="true"]{background:var(--acc-fill);color:#fff;border-color:var(--acc-fill)}
 .rpel{display:flex;justify-content:space-between;max-width:474px;font-size:13px;color:var(--muted)}
 .verdict p+p{margin-top:8px}
 .month{font-size:15px;font-weight:600;margin:24px 2px 8px}
@@ -413,7 +416,7 @@ div.f{font-size:13.5px;color:var(--muted);margin-bottom:6px}
 @media (max-width:900px){.ptop{flex-wrap:wrap;gap:4px 12px;padding-top:10px;padding-bottom:10px}.ptop>div:first-child{flex:1 1 100%}.ptop h2{font-size:21px}.pclock{font-size:26px}.pclock span{font-size:17px}#p-elapsed{font-size:26px!important}
 .phud{right:16px;top:118px}.phud b{font-size:30px}.phud .pmult{font-size:15px}.w3 .pnums{grid-template-columns:1fr 1fr 1fr;gap:4px 12px;padding:8px 14px}.w3 .pnum.big{grid-column:1/-1}.w3 .pnum b{font-size:clamp(26px,8vw,44px)}.w3 .pnum.big b{font-size:clamp(48px,15vw,80px)}.w3 .pchart{display:none}}
 /* 3D-rit: indeling met vakken aan de randen, het midden blijft vrij */
-.w3 .zpow{position:absolute;left:16px;top:16px;background:var(--acc);color:#fff;border-radius:10px;padding:12px 16px 12px;width:220px;box-sizing:border-box;box-shadow:0 4px 18px rgba(0,0,0,.25);overflow:hidden}
+.w3 .zpow{position:absolute;left:16px;top:16px;background:var(--acc-fill);color:#fff;border-radius:10px;padding:12px 16px 12px;width:220px;box-sizing:border-box;box-shadow:0 4px 18px rgba(0,0,0,.25);overflow:hidden}
 .w3 .zband{position:absolute;left:0;top:0;bottom:0;width:7px;background:var(--z3)}
 .w3 .zp1 b{font-size:60px;font-weight:800;line-height:.95;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .w3 .zp1 i,.w3 .zp2 i,.w3 .zb1 i,.w3 .zct i{font-style:normal;font-size:14px;font-weight:700;margin-left:3px;opacity:.85}
@@ -481,7 +484,8 @@ div.f{font-size:13.5px;color:var(--muted);margin-bottom:6px}
 .phint{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 26px 10px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);font-size:15px}
 .phint[hidden]{display:none}
 .w3 .phint{position:absolute;left:50%;transform:translateX(-50%);bottom:132px;margin:0;width:min(620px,92vw);background:rgba(255,255,255,.96);color:#18181B;border-color:#E4E4E7}
-.w3 .phint .btn{background:#fff;color:#18181B;border-color:#E4E4E7}.w3 .phint .btn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+.w3 .phint .btn{background:#fff;color:#18181B;border-color:#E4E4E7}.w3 .phint /* wit op --acc-fill: in donker de logokleur zelf, want wit op het lichtere oranje is te weinig contrast */
+.btn.pri{background:var(--acc-fill);color:#fff;border-color:var(--acc-fill)}
 /* Home: gereedheid, tijd deze week */
 /* status als stip met label, daaronder de cijfers groot */
 .stat{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600}
@@ -494,7 +498,7 @@ div.f{font-size:13.5px;color:var(--muted);margin-bottom:6px}
 .mini4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
 .mini4 div{background:var(--sunk);border-radius:8px;padding:9px 11px}.mini4 b{display:block;font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}.mini4 span{font-size:12px;color:var(--muted)}
 /* instellen: evenement in- en uitklappen */
-.evbox>summary{cursor:pointer;font-weight:600;width:max-content;color:var(--acc)}.evbox summary:hover{filter:brightness(1.15)}
+.evbox>summary{cursor:pointer;font-weight:600;width:max-content;color:var(--ink)}.evbox>summary::marker{color:var(--acc)}.evbox summary:hover{filter:brightness(1.15)}
 /* periodekeuze */
 .seg{display:flex;gap:6px;flex-wrap:wrap}.seg .btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 /* kalender */
@@ -604,7 +608,7 @@ div.f{font-size:13.5px;color:var(--muted);margin-bottom:6px}
 .zend .rpe button{height:44px;font-size:16px}
 .zendbt{display:flex;align-items:center;gap:18px}.zendbt .btn{flex:1}
 .w3 .zend{position:absolute;left:auto;right:16px;transform:translateY(-50%);background:rgba(16,20,28,.94);color:#fff}
-.w3 .zend .rpe button{background:rgba(255,255,255,.06);color:#fff;border-color:rgba(255,255,255,.18)}.w3 .zend .rpe button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc)}
+.w3 .zend .rpe button{background:rgba(255,255,255,.06);color:#fff;border-color:rgba(255,255,255,.18)}.w3 .zend .rpe button[aria-pressed="true"]{background:var(--acc-fill);border-color:var(--acc-fill)}
 .w3 .zend .nrow span,.w3 .zend .rpel,.w3 .zend .muted{color:rgba(255,255,255,.65)}
 .w3.end .zpow,.w3.end .zlist,.w3.end .zside,.w3.end .pprof,.w3.end .zchart,.w3.end .phint,.w3.end .zctl{display:none}
 .player.end:not(.w3) .pctl{visibility:hidden}
@@ -714,7 +718,7 @@ h2.sech{font-size:26px}h3.sech{font-size:21px;line-height:1.15}
 .btn.pri{font-weight:700}
 .vtabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg);box-shadow:none;font-weight:600}
 .tabs button{color:var(--muted)}.tabs button[aria-current="page"] svg{stroke-width:2.6}
-@media (min-width:960px){.tabs button[aria-current="page"]{background:var(--acc-soft);color:var(--acc);font-weight:600}.side{border-right-width:2px}}
+@media (min-width:960px){.tabs button[aria-current="page"]{background:var(--acc-soft);color:var(--ink);font-weight:600}.tabs button[aria-current="page"] svg{color:var(--acc)}.side{border-right-width:2px}}
 .iv{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.iv .ic{width:15px;height:15px;opacity:.85}
 .wcard .m{display:flex;flex-wrap:wrap;gap:4px 14px;font-weight:500}.wcard{border-color:var(--hover)}.wcard:hover{border-color:var(--ink)}
 /* vandaag: het blok dat eruit springt; zonekleuren staan op donker het sterkst */

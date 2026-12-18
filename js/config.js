@@ -4,6 +4,8 @@
 const CONFIG={
   firebase:{apiKey:'AIzaSyCTvTYYmIJQaH0Lz7eHgaybxNPysnwMwWg',authDomain:'kopwerk-c5fb8.firebaseapp.com',projectId:'kopwerk-c5fb8',
     storageBucket:'kopwerk-c5fb8.firebasestorage.app',messagingSenderId:'958425598544',appId:'1:958425598544:web:1a18e9c7bec35c67489f55'},
+  /* Inloggen met Google in de iOS-app: het iOS-client-ID uit GoogleService-Info.plist (CLIENT_ID), zie docs/ios-inloggen.md */
+  googleIos:null, // '958425598544-xxxx.apps.googleusercontent.com'
   strava:null     // {clientId:'12345',worker:'https://kopwerk-strava.<naam>.workers.dev'}
 };
 /* Testmodus, alleen op je eigen computer (localhost of een los bestand) met ?test in het adres:
