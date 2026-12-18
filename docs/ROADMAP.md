@@ -1,6 +1,6 @@
 # Kopwerk naar de App Store
 
-Stand: 4 december 2026. Dit is het werkplan om Kopwerk van een persoonlijke webapp naar een betaalde app in de App Store te brengen, en het bedrijfje eromheen op te zetten. Elke taak staat bij één van vier sporen en is gemarkeerd:
+Stand: 18 december 2026. Dit is het werkplan om Kopwerk van een persoonlijke webapp naar een betaalde app in de App Store te brengen, en het bedrijfje eromheen op te zetten. Elke taak staat bij één van vier sporen en is gemarkeerd:
 
 - **[Claude]**: kan Claude in een thread doen (code, teksten, ontwerp, onderzoek).
 - **[Kees]**: moet Kees zelf doen (accounts, betalen, ondertekenen, inschrijven, beslissen).
@@ -13,9 +13,9 @@ Kopwerk is een webapp zonder build-stap (gewone html, css en js, ongeveer 780 kB
 Wat een App Store-lancering bij de start (17-11-2026) tegenhield; de stand per punt staat erachter:
 
 1. **Rijden werkt niet op iPhone of iPad.** Safari en elke app-webview op iOS hebben geen Web Bluetooth. Op iOS toont Kopwerk nu geen startknoppen. Juist het rijden is de kern, dus de iOS-app heeft een native Bluetooth-laag nodig. *Opgelost in de iOS-app (PR #6); nog te testen met de echte trainer.*
-2. **Er is geen iOS-project.** Geen Xcode-project, geen Capacitor, geen ondertekening. Een app die alleen een website toont, wijst Apple af (richtlijn 4.2); met native Bluetooth, trainerbesturing en offline gebruik is dat geen probleem. *Opgelost: Capacitor 8, Xcode-project in `ios/`.*
+2. **Er is geen iOS-project.** Geen Xcode-project, geen Capacitor, geen ondertekening. Een app die alleen een website toont, wijst Apple af (richtlijn 4.2); met native Bluetooth, trainerbesturing en offline gebruik is dat geen probleem. *Opgelost: Capacitor 9 (deel 3, PR #20), Xcode-project in `ios/`.*
 3. **De app is nu van één persoon.** `firestore.rules` laat alleen twee e-mailadressen van Kees toe. Een andere gebruiker kan niet synchroniseren. *Opgelost: ieder account leest en schrijft alleen zijn eigen gegevens.*
-4. **Inloggen en privacy voldoen nog niet aan Apple.** Wie Google-login aanbiedt, moet ook Inloggen met Apple (of gelijkwaardig) aanbieden (4.8). Een account moet in de app te verwijderen zijn (5.1.1). Hartslag is een gezondheidsgegeven: daar is uitdrukkelijke toestemming en een privacybeleid voor nodig. *Deels: account verwijderen en inloggen met Apple op het web zijn er; in de iOS-app nog alleen e-mail; privacybeleid en toestemming volgen.*
+4. **Inloggen en privacy voldoen nog niet aan Apple.** Wie Google-login aanbiedt, moet ook Inloggen met Apple (of gelijkwaardig) aanbieden (4.8). Een account moet in de app te verwijderen zijn (5.1.1). Hartslag is een gezondheidsgegeven: daar is uitdrukkelijke toestemming en een privacybeleid voor nodig. *Deels: account verwijderen en inloggen met Apple en Google zijn er, op het web en in de iOS-app (PR #20; in de app nog in te stellen en te testen, zie `docs/ios-inloggen.md`); privacymanifest is er; privacybeleid en toestemming volgen.*
 5. **Niet offline.** three.js komt van een CDN, de lettertypes van Google Fonts, en er is geen service worker. In een app moet alles meegeleverd worden (ook netter voor de AVG). *Grotendeels opgelost (04-12-2026): three.js, Firebase, MapLibre en de lettertypes staan in `lib/`. Alleen de kaarttegels van OpenFreeMap komen nog van internet. Een service worker voor de webversie volgt.*
 6. **Geen verdienmodel in de code.** Geen abonnement, geen proefperiode, geen betaalscherm.
 7. **Kleine losse eindjes.** Strava staat uit (`CONFIG.strava: null`), en dan geldt Strava's API-limiet (nieuwe apps eerst één atleet, daarna aanvragen). `docs/onderbouwing.md` staat nu in de repo. De app is in het Nederlands, Engels en Spaans (zie spoor 1).
@@ -40,11 +40,13 @@ Wat een App Store-lancering bij de start (17-11-2026) tegenhield; de stand per p
 - [Claude] ✓ Alles meeleveren in de app: three.js, Firebase, MapLibre en lettertypes in `lib/` (04-12-2026, grondige update deel 2). Nog te doen: een service worker voor de webversie, en de grote versiesprongen (three.js 0.187, Firebase 13, MapLibre 6) elk apart.
 - [Claude] Scherm aan houden en geluid tijdens een rit met native plugins; app op de achtergrond mag de rit niet breken. Scherm aan ✓ (KeepAwake), Bluetooth blijft verbonden op de achtergrond ✓; geluid nog na te lopen op de iPhone.
 - [Claude] ✓ Op de telefoon rijd je alleen in cijfers (besloten 17-11-2026): het rijscherm zonder 3D-wereld. De 3D-wereld wordt op de telefoon niet geladen. Op iPad en laptop blijft hij; prestaties op iPad meten en zo nodig een lichtere stand maken (het fietsermodel is 1,7 MB, de Ventoux-hoogtekaart 0,5 MB).
-- [Kees] Xcode installeren op je Mac en daar bouwen en ondertekenen (Kees heeft een Mac, dus geen bouwdienst nodig).
+- [Kees] Xcode 27 installeren op je Mac en daar bouwen en ondertekenen (Kees heeft een Mac, dus geen bouwdienst nodig). Controleer eerst: Apple-menu, Over deze Mac, er moet een Apple-chip (M1 of nieuwer) staan. Met een gratis Apple ID kan het al op je eigen iPhone (Debug-versie, 7 dagen geldig, zonder Inloggen met Apple).
 - [Kees] Testen met de eigen trainer en hartslagmeter via TestFlight.
-- [Claude] Inloggen met Apple en Google in de iOS-app via iOS zelf (nu alleen e-mail in de app).
+- [Claude] ✓ Inloggen met Apple en Google in de iOS-app via iOS zelf (PR #20). Apple alleen in de Release-build, omdat het een betaald account vraagt.
+- [Kees] Google in de app aanzetten: iOS-app toevoegen in Firebase en het CLIENT_ID doorgeven (5 minuten, stappen in `docs/ios-inloggen.md`).
+- [Kees] Op de iPhone testen: inloggen met Google, account verwijderen, tekstgrootte (Instellingen, Weergave, Tekstgrootte) en VoiceOver op Home en het rijscherm.
 
-**Grondige update (04-12-2026)**: eerst de webversie in Chrome helemaal laten werken, daarna pas iets aan de iOS-app. Deel 1 (alles nalopen in Chrome, controles bij elke PR) en deel 2 (meeleveren, fouten opvangen) in één PR, ✓ samengevoegd 17-12-2026 (PR #16). Deel 3 (Capacitor 9, privacy manifest, inloggen met Apple in de app, toegankelijkheid) volgt na akkoord van Kees.
+**Grondige update (04-12-2026)**: eerst de webversie in Chrome helemaal laten werken, daarna pas iets aan de iOS-app. Deel 1 (alles nalopen in Chrome, controles bij elke PR) en deel 2 (meeleveren, fouten opvangen) in één PR, ✓ samengevoegd 17-12-2026 (PR #16). Deel 3 (PR #20, ✓ samengevoegd 18-12-2026): Capacitor 9 (iOS 16 of nieuwer, start via SwiftUI, Capacitor wordt uit `node_modules` meegebouwd), privacymanifest (`PrivacyInfo.xcprivacy`), inloggen met Apple en Google in de app, en toegankelijkheid (contrast van de oranje knoppen in donker, namen voor VoiceOver met een vaste controle in `tools/app-test`, de app zoomt mee met de tekstgrootte van iOS tot 120%). Ook opgelost: de eigen plugins (Gezondheid) werden in de app niet aangemeld, omdat de app niet via `MainViewController` startte. Let op: Capacitor 9 vraagt Xcode 27, en dat draait alleen op een Mac met Apple-chip (M1 of nieuwer) met macOS 26.6 of nieuwer. Vanaf april 2027 eist Apple dat ook voor elke upload naar de App Store.
 
 **Fase B: klaar voor vreemden**
 
@@ -61,7 +63,7 @@ Wat een App Store-lancering bij de start (17-11-2026) tegenhield; de stand per p
 - [samen] ✓ Voorstellen 2, 5 en 6 uit `docs/onderbouwing.md` doorgevoerd op 04-12-2026 (besluit Kees): het FTP-doel stijgt pas bij 10 W voorsprong, een korte duurrit blijft staan, en een hoge hartslag alleen maakt niets lichter (de melding bij de rit blijft). Elk met een controle in `tools/planner-test/checks.js`.
 - [Claude] ✓ Hartslag: de lijn komt alleen uit trainerritten, contactloze waarden en geschat Strava-vermogen tellen niet mee (PR #18, samengevoegd 17-12-2026).
 - [Claude] ✓ De app-test zocht Vrij rijden op Vandaag, waar die knop alleen op een rustdag staat; hij zoekt nu in Trainingen (PR #19).
-- [Claude] Meerdere talen: Nederlands, Engels en Spaans (besluit Kees, 17-12-2026). De app volgt de taal van het apparaat (onbekende taal: Engels), en in Profiel kies je zelf. iOS kent de drie talen, ook de toestemmingsvragen, zodat de App Store ze toont. Pull request open. Een volgende taal is een woordenboek erbij.
+- [Claude] ✓ Meerdere talen: Nederlands, Engels en Spaans (besluit Kees, 17-12-2026). De app volgt de taal van het apparaat (onbekende taal: Engels), en in Profiel kies je zelf. iOS kent de drie talen, ook de toestemmingsvragen, zodat de App Store ze toont. ✓ Samengevoegd 18-12-2026 (PR #21), samen met PR #20; ook de nieuwe teksten voor inloggen in de iOS-app zijn vertaald. Een volgende taal is een woordenboek erbij.
 - [Kees] De Engelse en Spaanse teksten (door Claude vertaald) laten nalezen door iemand die de taal als moedertaal spreekt, vóór de lancering.
 - [Claude] App Store-listing, screenshots, privacybeleid en voorwaarden ook in het Engels en Spaans.
 
@@ -88,7 +90,8 @@ Wat een App Store-lancering bij de start (17-11-2026) tegenhield; de stand per p
 - [Kees] Handelaarsstatus (EU, DSA): wie geld verdient, moet in de EU-Store een adres, telefoonnummer en e-mail tonen. Overweeg een zakelijk postadres en een apart nummer als je je huisadres niet openbaar wilt hebben.
 - [Kees] In App Store Connect: belasting- en bankgegevens, het betaalde-apps-contract, en aanmelden voor het Small Business Program (15% in plaats van 30% commissie).
 - [Claude] Privacybeleid en gebruiksvoorwaarden (Nederlands en Engels), met een medische disclaimer: trainingsadvies, geen medisch advies.
-- [Claude] Het privacylabel van Apple invullen (welke gegevens, waarvoor, gekoppeld aan de gebruiker): e-mail, gezondheid (hartslag), fitness (ritten), geen tracking.
+- [Claude] Het privacylabel van Apple invullen (welke gegevens, waarvoor, gekoppeld aan de gebruiker): e-mail, gezondheid (hartslag), fitness (ritten), geen tracking. Het privacymanifest in de app (`ios/App/App/PrivacyInfo.xcprivacy`, PR #20) noemt al: e-mail, voornaam (groepsrit), account-id, gezondheid, fitness, foutmeldingen en eigen inhoud, alles voor de werking van de app; het label moet daarmee overeenkomen.
+- [Claude] Toegankelijkheidslabels in App Store Connect (VoiceOver, grotere tekst, voldoende contrast, minder beweging): pas invullen na een test op de iPhone.
 - [samen] Verwerkersovereenkomsten nalopen voor Firebase (Google), Cloudflare en eventueel RevenueCat; Firebase-gegevens bij voorkeur in de EU.
 - [Claude] Exportverklaring (alleen https, dus vrijgesteld), leeftijdsclassificatie, categorie Gezondheid en fitness.
 - [Claude] Strava-merkregels volgen (officiële knop "Connect with Strava", "Powered by Strava"); de officiële afbeeldingen komen van developers.strava.com/guidelines.

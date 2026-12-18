@@ -84,17 +84,19 @@ Op een telefoon rijd je alleen in cijfers (`isPhone` in `js/wereld.js`: aanraaks
 
 ## iOS-app
 
-De app is de webapp in een native schil ([Capacitor](https://capacitorjs.com) 8). De webversie heeft nog steeds geen build-stap; `package.json` en `capacitor.config.json` zijn alleen voor de app.
+De app is de webapp in een native schil ([Capacitor](https://capacitorjs.com) 9, iOS 16 of nieuwer). De webversie heeft nog steeds geen build-stap; `package.json` en `capacitor.config.json` zijn alleen voor de app.
 
 | Wat | Waar |
 | --- | --- |
-| Xcode-project | `ios/App/App.xcodeproj` (Swift Package Manager, geen CocoaPods) |
+| Xcode-project | `ios/App/App.xcodeproj` (Swift Package Manager, geen CocoaPods). Capacitor wordt uit `node_modules` meegebouwd, dus eerst `npm install` en `npm run sync`. De app start in `App.swift` (SwiftUI), `CapacitorView.swift` maakt `MainViewController` |
 | Bundle-ID | `nl.kopwerk.app` (voorlopig; vast zodra de eerste build naar App Store Connect gaat) |
 | Bluetooth | `@capacitor-community/bluetooth-le`, met `js/native.js` als vertaling naar Web Bluetooth. Kiezen gaat met een lijstje van iOS zelf. Toestemmingstekst en achtergrondmodus `bluetooth-central` in `ios/App/App/Info.plist` |
 | Scherm aan | `@capacitor-community/keep-awake`, via `navigator.wakeLock` |
 | Terug uit de browser | URL-scheme `nl.kopwerk.app` in `Info.plist`, `@capacitor/app` (`appUrlOpen`) en `@capacitor/browser`, voor inloggen bij Strava (zie `docs/strava.md`) |
 | Apple Gezondheid | Alleen lezen: fietsritten met hartslag, vermogen, cadans en afstand (`ios/App/App/GezondheidPlugin.swift`, eigen plugin, aangemeld in `MainViewController.swift`; `js/gezondheid.js`). Importeren gaat via Training afronden, Rit importeren (`logModal`), net als een bestand. Een rit van die dag staat bovenaan de eerste stap. Toestemmingsteksten in `Info.plist`, recht in `App.entitlements`. Toestemming is per apparaat (`kopwerk.hk` in localStorage); iOS zegt niet of je ja zei. Ritten die al in Kopwerk staan (zelfde rit, of begonnen binnen een half uur) worden niet aangeboden |
-| Inloggen | In de app alleen e-mail met wachtwoord (`initializeAuth`, zonder pop-ups). Apple en Google komen via iOS zelf in een volgende stap |
+| Inloggen | E-mail met wachtwoord, en Apple en Google via iOS zelf (`ios/App/App/InloggenPlugin.swift`, `js/account.js`): iOS geeft een ID-token en Firebase in JavaScript logt daarmee in. Apple alleen in de Release-build (`KOPWERK_APPLE_LOGIN`, `App-Release.entitlements`), omdat het een betaald ontwikkelaarsaccount vraagt; Google alleen met `CONFIG.googleIos`. Instellen: `docs/ios-inloggen.md` |
+| Privacy | `ios/App/App/PrivacyInfo.xcprivacy`: geen tracking; welke gegevens aan je account hangen. Gelijk houden met het privacybeleid en de privacylabels in App Store Connect |
+| Toegankelijkheid | De pagina zoomt mee met de tekstgrootte van iOS, tot 120% (`MainViewController.swift`). Knoppen en velden hebben een naam voor VoiceOver; `tools/app-test` controleert dat op elk scherm |
 | Icoon en opstartscherm | `ios/App/App/Assets.xcassets` (logo op `#111318`) |
 | Webbestanden | `npm run web` kopieert `index.html`, `css`, `js`, `icons`, `models` naar `www/`; `cap sync` zet die in de app. `www/` en `ios/App/App/public` staan niet in git |
 
@@ -102,8 +104,8 @@ De app is de webapp in een native schil ([Capacitor](https://capacitorjs.com) 8)
 
 Eenmalig:
 
-1. Installeer Xcode 26 uit de App Store, open het één keer en laat het de iOS-onderdelen installeren.
-2. Installeer Node.js (LTS) van [nodejs.org](https://nodejs.org).
+1. Installeer Xcode 27 uit de App Store (vraagt een Mac met Apple-chip en macOS 26.6 of nieuwer), open het één keer en laat het de iOS-onderdelen installeren.
+2. Installeer Node.js 24 of nieuwer (LTS) van [nodejs.org](https://nodejs.org).
 3. Haal de code op in een map buiten iCloud (dus niet op je Bureaublad of in Documenten als die met iCloud synchroniseren):
    ```bash
    cd ~ && mkdir -p Code && cd Code
@@ -119,6 +121,8 @@ Elke keer:
 2. In Xcode: klik links op **App**, tab **Signing & Capabilities**, kies bij **Team** je Apple ID (Xcode, Settings, Accounts, + als hij er nog niet staat). Zonder betaald ontwikkelaarsaccount werkt dit ook (Personal Team), maar dan stopt de app na 7 dagen en moet je opnieuw op ▶ drukken.
 3. Sluit je iPhone aan met een kabel, kies hem bovenaan als bestemming en druk op ▶.
 4. De eerste keer op de iPhone: Instellingen, Algemeen, VPN en apparaatbeheer, je Apple ID vertrouwen.
+
+Met een gratis Apple ID bouw je de Debug-versie (gewoon ▶): die heeft geen Inloggen met Apple, want dat kan Apple alleen met een betaald account. Log in met e-mail of Google.
 
 Apple Gezondheid: in **Signing & Capabilities** moet **HealthKit** in de lijst staan (komt uit `App.entitlements`). Staat er een fout bij, klik dan op **+ Capability**, kies **HealthKit** en kies daarna opnieuw je Team. In de Simulator kun je dit testen met ritten uit de Gezondheid-app daar.
 

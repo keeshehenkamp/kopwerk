@@ -79,11 +79,27 @@ async function instellen(S){
   await klik(p,'[data-act=saveSettings]',800);
   if(!await heeft(p,'[data-act=nav][data-v=kalender]'))throw new Error('geen app na instellen');
 }
+/* Toegankelijkheid (VoiceOver): elke knop en elk invulveld heeft een naam die voorgelezen kan worden */
+async function naamloos(p){
+  return p.evaluate(()=>{
+    const zicht=e=>e.offsetParent!==null||getComputedStyle(e).position==='fixed';
+    const naam=e=>(e.getAttribute('aria-label')||e.getAttribute('title')||e.textContent||'').trim()||(e.getAttribute('aria-labelledby')||'').trim();
+    const out=[];
+    for(const e of document.querySelectorAll('button,a[href],[role=button]'))if(zicht(e)&&!e.closest('[aria-hidden=true]')&&!naam(e))out.push(e.outerHTML.slice(0,90));
+    for(const e of document.querySelectorAll('input:not([type=hidden]),select,textarea')){
+      if(!zicht(e))continue;
+      const ok=e.getAttribute('aria-label')||e.getAttribute('aria-labelledby')||e.closest('label')||(e.id&&document.querySelector(`label[for="${e.id}"]`))||e.getAttribute('title');
+      if(!ok)out.push(e.outerHTML.slice(0,90));
+    }
+    return out;
+  });
+}
 async function schermen(S){
   const {p}=S;
   for(const [v,n] of [['vandaag','02 home'],['kalender','03 kalender'],['lib','04 trainingen'],['voortgang','05 voortgang'],['profiel','06 profiel']]){const moet=TXT[S.taal][v];
     await klik(p,`[data-act=nav][data-v=${v}]`,600);
     if(!moet.test(await tekst(p)))throw new Error(v+': inhoud ontbreekt');
+    const nl=await naamloos(p);if(nl.length)throw new Error(v+': zonder naam voor VoiceOver: '+nl.slice(0,3).join(' | '));
     await beeld(S,n);
   }
 }
@@ -91,6 +107,7 @@ async function trainingBekijken(S){
   const {p}=S;
   await klik(p,'[data-act=nav][data-v=kalender]');await klik(p,'[data-act=openDay]',700);
   if(!await heeft(p,'[data-act=startModal]'))throw new Error('geen startknop bij een training');
+  {const nl=await naamloos(p);if(nl.length)throw new Error('training: zonder naam voor VoiceOver: '+nl.slice(0,3).join(' | '))}
   await beeld(S,'07 training');
   await klik(p,'[data-act=swapWo]',600);await beeld(S,'08 wisselen');
 }

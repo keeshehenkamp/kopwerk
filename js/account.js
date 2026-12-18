@@ -33,9 +33,8 @@ function acctView(){
   const busy=acct.busy?' disabled':'';
   if(!acct.mode)return acctWrap(`<div class="lbrand">${logo}<span>Kopwerk</span></div>
     <h1>${$t('Inloggen')}</h1>
-    <div class="lbtns">${NATIVE?'':/* in de iOS-app volgt inloggen met Apple en Google via iOS zelf; pop-ups werken daar niet */`
-      <button class="btn big lapple" data-act="acctApple"${busy}>${LOGO_APPLE}${$t('Doorgaan met Apple')}</button>
-      <button class="btn big lgoogle" data-act="acctGoogle"${busy}>${LOGO_GOOGLE}${$t('Doorgaan met Google')}</button>`}
+    <div class="lbtns">${acctCan('apple.com')?`<button class="btn big lapple" data-act="acctApple"${busy}>${LOGO_APPLE}${$t('Doorgaan met Apple')}</button>`:''}
+      ${acctCan('google.com')?`<button class="btn big lgoogle" data-act="acctGoogle"${busy}>${LOGO_GOOGLE}${$t('Doorgaan met Google')}</button>`:''}
       <button class="btn big lmail" data-act="acctMode" data-m="mail"${busy}>${LOGO_MAIL}${$t('Doorgaan met e-mail')}</button>
     </div>${err}${acct.fail?`<button class="link small" data-act="acctRetry">${$t('Opnieuw proberen')}</button>`:''}`);
   const m=acct.mode,T={mail:$t('Inloggen met e-mail'),nieuw:$t('Nieuw account'),reset:$t('Wachtwoord vergeten')}[m];
@@ -75,9 +74,40 @@ function acctProvider(f,id){
   if(id==='apple.com'){const p=new f.U.OAuthProvider('apple.com');p.addScope('email');p.setCustomParameters({locale:LOCALE.replace('-','_')});return p}
   const p=new f.U.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});return p;
 }
+/* ---------- in de iOS-app: inloggen via iOS zelf (ios/App/App/InloggenPlugin.swift) ----------
+   Pop-ups en doorverwijzingen van Firebase werken in de app niet. iOS geeft een ID-token, en daarmee logt Firebase in.
+   Apple staat alleen aan in builds die het mogen (betaald Developer-account, Release); Google alleen met CONFIG.googleIos. */
+const LOGIN_NAT=NATIVE?(()=>{try{const C=window.Capacitor;return C.registerPlugin?C.registerPlugin('KopwerkInloggen'):((C.Plugins||{}).KopwerkInloggen||null)}catch(e){return null}})():null;
+if(LOGIN_NAT)LOGIN_NAT.available().then(r=>{acct.natApple=!!(r&&r.apple);if(typeof render==='function'&&!syncInfo.user)render()}).catch(()=>{});
+function acctCan(id){
+  if(!NATIVE)return true;
+  if(!LOGIN_NAT)return false;
+  return id==='apple.com'?!!acct.natApple:!!CONFIG.googleIos;
+}
+/* bewijs van iOS -> Firebase-credential; bij Apple ook de code om de koppeling later in te trekken */
+async function acctNatCred(f,id){
+  if(id==='apple.com'){const r=await LOGIN_NAT.apple();return {cred:new f.U.OAuthProvider('apple.com').credential({idToken:r.idToken,rawNonce:r.rawNonce}),code:r.code||''}}
+  const r=await LOGIN_NAT.google({clientId:CONFIG.googleIos});
+  return {cred:f.U.GoogleAuthProvider.credential(r.idToken),code:''};
+}
+const acctNatCancel=e=>/cancel/i.test(e&&(e.code||e.message)||'');
+/* Apple eist dat de koppeling verdwijnt bij het verwijderen van een account; in de app met de code van iOS */
+async function acctRevokeAppleCode(u,code){
+  if(!code)return;
+  const idToken=await u.getIdToken();
+  await fetch('https://identitytoolkit.googleapis.com/v2/accounts:revokeToken?key='+encodeURIComponent(CONFIG.firebase.apiKey),
+    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({providerId:'apple.com',tokenType:'CODE',token:code,idToken})});
+}
 async function acctPopup(id){
   const f=fb||await acctFb();if(!f)return;
   acct.err='';acct.note='';
+  if(NATIVE){
+    if(!LOGIN_NAT)return;
+    acct.busy=id;render();
+    try{const {cred}=await acctNatCred(f,id);await f.U.signInWithCredential(f.auth,cred)}
+    catch(e){if(!acctNatCancel(e))acct.err=e&&e.code&&String(e.code).startsWith('auth/')?acctErr(e):$t('Inloggen lukte niet. Probeer het opnieuw.')}
+    acct.busy='';acctRender();return;
+  }
   try{await f.U.signInWithPopup(f.auth,acctProvider(f,id))}
   catch(e){
     /* pop-up geblokkeerd (sommige browsers en apps op het beginscherm): dan via een doorverwijzing */
@@ -155,19 +185,22 @@ async function acctWipeOnline(uid){
 async function acctDelGo(){
   const M=ui.modal,u=fb&&fb.auth.currentUser;if(!M||!u)return;
   const prov=(syncInfo.user||{}).prov,U=fb.U;M.err='';
-  let token=null;
+  let token=null,appleCode='';
   /* eerst opnieuw bevestigen; de pop-up moet direct na de tik komen */
   try{
     if(prov==='password'){const pw=(document.getElementById('d-pw')||{}).value||'';if(!pw){M.err=$t('Vul je wachtwoord in.');return render()}
       await U.reauthenticateWithCredential(u,U.EmailAuthProvider.credential(u.email,pw))}
+    else if(NATIVE&&!acctCan(prov)){M.err=$t('Inloggen met {p} kan niet in deze versie van de app. Verwijder je account via de website.',{p:PROV[prov]||$t('dit account')});return render()}
+    else if(NATIVE){const n=await acctNatCred(fb,prov);await U.reauthenticateWithCredential(u,n.cred);appleCode=n.code}
     else{const r=await U.reauthenticateWithPopup(u,acctProvider(fb,prov));
       if(prov==='apple.com'){const c=U.OAuthProvider.credentialFromResult(r);token=c&&c.accessToken}}
-  }catch(e){if(!acctSilent(e)){M.err=acctErr(e);render()}return}
+  }catch(e){if(!acctSilent(e)&&!acctNatCancel(e)){M.err=e&&e.code&&String(e.code).startsWith('auth/')?acctErr(e):$t('Bevestigen lukte niet. Probeer het opnieuw.');render()}return}
   M.busy=true;render();
   try{
     await acctWipeOnline(u.uid);
     /* Apple eist dat de koppeling met Kopwerk ook bij Apple verdwijnt */
     if(token&&U.revokeAccessToken)await U.revokeAccessToken(fb.auth,token).catch(()=>{});
+    if(appleCode)await acctRevokeAppleCode(u,appleCode).catch(()=>{});
     await U.deleteUser(u);
   }catch(e){M.busy=false;M.err=acctErr(e);return render()}
   await acctClearDevice();syncInfo.user=null;acct.mode='';render();window.scrollTo(0,0);
