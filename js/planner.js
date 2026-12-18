@@ -1,64 +1,64 @@
 'use strict';
 /* ================= planner ================= */
 const GOALS={
-  ftp:{name:'FTP verhogen',long:'duur',
-    plan:'Elke week blokken van acht minuten, daarnaast drempel en sweet spot op gevoel. In de derde opbouwweek komt VO2max erbij.',
+  ftp:{name:$t('FTP verhogen'),long:'duur',
+    plan:$t('Elke week blokken van acht minuten, daarnaast drempel en sweet spot op gevoel. In de derde opbouwweek komt VO2max erbij.'),
     slots:[['sweetspot','drempel','vo2'],['drempel','sweetspot','vo2'],['drempel','vo2','sweetspot']],
-    why:{sweetspot:'Veel minuten vlak onder je FTP: stevig, maar vol te houden.',drempel:'Rijden op je FTP zelf maakt precies dat vermogen houdbaarder en uiteindelijk hoger.',vo2:'Je FTP kan niet hoger dan je maximale zuurstofopname toelaat. Deze training tilt dat plafond op.',duur:'Rustige uren vergroten je aerobe basis, waardoor je meer drempelwerk aankunt.'}},
-  klimmen:{name:'Beter klimmen',long:'duurklim',
-    plan:'Klimkracht op lage cadans en drempelwerk, met VO2max voor de steile stukken en een lange rit met klimblokken.',
+    why:{sweetspot:$t('Veel minuten vlak onder je FTP: stevig, maar vol te houden.'),drempel:$t('Rijden op je FTP zelf maakt precies dat vermogen houdbaarder en uiteindelijk hoger.'),vo2:$t('Je FTP kan niet hoger dan je maximale zuurstofopname toelaat. Deze training tilt dat plafond op.'),duur:$t('Rustige uren vergroten je aerobe basis, waardoor je meer drempelwerk aankunt.')}},
+  klimmen:{name:$t('Beter klimmen'),long:'duurklim',
+    plan:$t('Klimkracht op lage cadans en drempelwerk, met VO2max voor de steile stukken en een lange rit met klimblokken.'),
     slots:[['kracht','sweetspot','vo2'],['klim','drempel','vo2'],['drempel','klim','vo2']],
-    why:{kracht:'Lage cadans met veel weerstand bouwt de kracht op waarmee je een lange klim zittend omhoog duwt.',klim:'Lange blokken op lage cadans bootsen een klim na en trainen de kracht waarmee je zittend omhoog rijdt.',sweetspot:'Een lange klim rijd je net onder je drempel. Hier bouw je de minuten op dat vermogen op.',drempel:'Hoe hoger je drempelvermogen per kilo, hoe sneller je boven bent.',vo2:'Steile stroken en versnellingen bergop vragen vermogen boven je drempel.',duurklim:'Klimmen met vermoeide benen: tempoblokken op lage cadans midden in een lange rit.'}},
-  duur:{name:'Lange tocht uitrijden',long:'duurtempo',
-    plan:'Tempo en sweet spot, plus een lange rit die eindigt op tempo.',
+    why:{kracht:$t('Lage cadans met veel weerstand bouwt de kracht op waarmee je een lange klim zittend omhoog duwt.'),klim:$t('Lange blokken op lage cadans bootsen een klim na en trainen de kracht waarmee je zittend omhoog rijdt.'),sweetspot:$t('Een lange klim rijd je net onder je drempel. Hier bouw je de minuten op dat vermogen op.'),drempel:$t('Hoe hoger je drempelvermogen per kilo, hoe sneller je boven bent.'),vo2:$t('Steile stroken en versnellingen bergop vragen vermogen boven je drempel.'),duurklim:$t('Klimmen met vermoeide benen: tempoblokken op lage cadans midden in een lange rit.')}},
+  duur:{name:$t('Lange tocht uitrijden'),long:'duurtempo',
+    plan:$t('Tempo en sweet spot, plus een lange rit die eindigt op tempo.'),
     slots:[['tempo','sweetspot','tempo'],['sweetspot','tempo','tempo'],['tempo','sweetspot','drempel']],
-    why:{tempo:'Dit is het tempo dat je tijdens een lange tocht urenlang wilt kunnen rijden.',sweetspot:'Verhoogt het vermogen waarop je lang comfortabel blijft, zodat hetzelfde tempo minder kost.',drempel:'Een hogere drempel geeft reserve op heuvels en bij tegenwind.',duurtempo:'De belangrijkste rit voor dit doel: veel uren, met aan het eind nog een blok op tempo.',duur:'Uren maken is voor dit doel de kern. Blijf rustig, dan houd je het vol.'}},
-  koers:{name:'Wedstrijden en groepsritten',long:'duur',
-    plan:'Korte, harde inspanningen die steeds terugkomen: VO2max, 30/30 en sprints, met drempelwerk om te herstellen.',
+    why:{tempo:$t('Dit is het tempo dat je tijdens een lange tocht urenlang wilt kunnen rijden.'),sweetspot:$t('Verhoogt het vermogen waarop je lang comfortabel blijft, zodat hetzelfde tempo minder kost.'),drempel:$t('Een hogere drempel geeft reserve op heuvels en bij tegenwind.'),duurtempo:$t('De belangrijkste rit voor dit doel: veel uren, met aan het eind nog een blok op tempo.'),duur:$t('Uren maken is voor dit doel de kern. Blijf rustig, dan houd je het vol.')}},
+  koers:{name:$t('Wedstrijden en groepsritten'),long:'duur',
+    plan:$t('Korte, harde inspanningen die steeds terugkomen: VO2max, 30/30 en sprints, met drempelwerk om te herstellen.'),
     slots:[['vo2','anaeroob','sprint'],['vo2','drempel','anaeroob'],['anaeroob','vo2','sprint']],
-    why:{vo2:'Aanvallen pareren en gaten dichten duurt een paar minuten ver boven je drempel. Dat train je hier.',anaeroob:'Steeds opnieuw versnellen uit bochten en na demarrages, met weinig rust ertussen.',sprint:'Explosiviteit voor de sprint en om een wiel te pakken.',drempel:'Een hoge drempel betekent dat je tussen de versnellingen door herstelt in plaats van verder leegloopt.',duur:'De aerobe basis bepaalt hoe fris je de finale haalt.'}},
-  sprint:{name:'Beter sprinten',long:'duur',
-    plan:'Sprints en kracht, met korte harde intervallen zodat je na een zware finale nog kunt aanzetten.',
+    why:{vo2:$t('Aanvallen pareren en gaten dichten duurt een paar minuten ver boven je drempel. Dat train je hier.'),anaeroob:$t('Steeds opnieuw versnellen uit bochten en na demarrages, met weinig rust ertussen.'),sprint:$t('Explosiviteit voor de sprint en om een wiel te pakken.'),drempel:$t('Een hoge drempel betekent dat je tussen de versnellingen door herstelt in plaats van verder leegloopt.'),duur:$t('De aerobe basis bepaalt hoe fris je de finale haalt.')}},
+  sprint:{name:$t('Beter sprinten'),long:'duur',
+    plan:$t('Sprints en kracht, met korte harde intervallen zodat je na een zware finale nog kunt aanzetten.'),
     slots:[['sprint','anaeroob','drempel'],['kracht','sprint','vo2'],['sprint','vo2','anaeroob']],
-    why:{sprint:'Maximaal vermogen in seconden: de kern van dit doel.',kracht:'Lage cadans met veel weerstand geeft de kracht die je in een sprint uit een lage snelheid nodig hebt.',anaeroob:'Herhaald aanzetten met weinig rust, zodat je na een zware finale nog kunt sprinten.',vo2:'Een grotere motor betekent dat je frisser aan de sprint begint.',drempel:'Een hoge drempel zorgt dat je de sprint haalt zonder al leeg te zijn.',duur:'Rustige uren zorgen dat je de zware trainingen goed verwerkt.'}},
-  fit:{name:'Gewoon beter worden',long:'duur',
-    plan:'Een brede mix: elke week blokken van acht minuten en daarnaast een andere prikkel.',
+    why:{sprint:$t('Maximaal vermogen in seconden: de kern van dit doel.'),kracht:$t('Lage cadans met veel weerstand geeft de kracht die je in een sprint uit een lage snelheid nodig hebt.'),anaeroob:$t('Herhaald aanzetten met weinig rust, zodat je na een zware finale nog kunt sprinten.'),vo2:$t('Een grotere motor betekent dat je frisser aan de sprint begint.'),drempel:$t('Een hoge drempel zorgt dat je de sprint haalt zonder al leeg te zijn.'),duur:$t('Rustige uren zorgen dat je de zware trainingen goed verwerkt.')}},
+  fit:{name:$t('Gewoon beter worden'),long:'duur',
+    plan:$t('Een brede mix: elke week blokken van acht minuten en daarnaast een andere prikkel.'),
     slots:[['sweetspot','vo2','sprint'],['drempel','anaeroob','tempo'],['vo2','sweetspot','sprint']],
-    why:{sweetspot:'Stevig rijden dat je lang volhoudt, goed voor je uithoudingsvermogen.',vo2:'Korte harde intervallen verbeteren je conditie het snelst per geïnvesteerde minuut.',drempel:'Leert je lang een stevig tempo vast te houden.',anaeroob:'Maakt je beter in herhaald versnellen en snel herstellen.',sprint:'Houdt snelheid en explosiviteit erin.',tempo:'Stevig doorrijden zonder dat het echt zwaar wordt.'}}
+    why:{sweetspot:$t('Stevig rijden dat je lang volhoudt, goed voor je uithoudingsvermogen.'),vo2:$t('Korte harde intervallen verbeteren je conditie het snelst per geïnvesteerde minuut.'),drempel:$t('Leert je lang een stevig tempo vast te houden.'),anaeroob:$t('Maakt je beter in herhaald versnellen en snel herstellen.'),sprint:$t('Houdt snelheid en explosiviteit erin.'),tempo:$t('Stevig doorrijden zonder dat het echt zwaar wordt.')}}
 };
-const WHY={vier8:'Zwaar maar vol te houden: deze vorm gaf in de enige studie bij recreatieve wielrenners de meeste winst.',test20:'Eén keer naast de ramptest: zo rekent de app voortaan met jouw eigen verhouding in plaats van 75%.',souplesse:'Hoge cadans maakt je trapbeweging soepeler, zodat hetzelfde vermogen minder kracht per trap kost.',herstel:'Herstel hoort bij het plan: hier zet je lichaam het werk van de zware dagen om in vooruitgang.',duur:'Rustige uren vormen de basis waarop de zware trainingen hun effect hebben.',openers:'In een herstelweek houden korte prikkels de benen scherp zonder nieuwe vermoeidheid.',ramptest:'Met een actuele FTP kloppen alle doelvermogens in je schema.'};
+const WHY={vier8:$t('Zwaar maar vol te houden: deze vorm gaf in de enige studie bij recreatieve wielrenners de meeste winst.'),test20:$t('Eén keer naast de ramptest: zo rekent de app voortaan met jouw eigen verhouding in plaats van 75%.'),souplesse:$t('Hoge cadans maakt je trapbeweging soepeler, zodat hetzelfde vermogen minder kracht per trap kost.'),herstel:$t('Herstel hoort bij het plan: hier zet je lichaam het werk van de zware dagen om in vooruitgang.'),duur:$t('Rustige uren vormen de basis waarop de zware trainingen hun effect hebben.'),openers:$t('In een herstelweek houden korte prikkels de benen scherp zonder nieuwe vermoeidheid.'),ramptest:$t('Met een actuele FTP kloppen alle doelvermogens in je schema.')};
 Object.assign(WHY,{
-  overunder:'Wisselen rond je drempel leert je lichaam verzuring kwijt te raken terwijl je doorrijdt, zoals wanneer het tempo even omhoog gaat.',
-  drempelramp:'Tijd rond je FTP, met een sterk einde: zo rijd je ook een klim die steeds steiler wordt.',
-  ssaanzet:'Veel minuten onder je drempel, met korte versnellingen zoals bij het begin van een helling.',
-  oplopend:'Lang werk op tempo en sweet spot zonder dat het zwaar begint: je bouwt het rustig op.',
-  tempocad:'Tempo op hoge cadans spaart je benen, zodat je in een lange, vlakke tocht langer doorrijdt.',
-  i3015:'Korte intervallen met nog kortere rust houden je lang dicht bij je maximale zuurstofopname.',
-  i4020:'Herhaald aanzetten met weinig herstel, zoals op hellingen die snel na elkaar komen.',
-  piramide:'Afwisselend lang en kort boven je drempel: een brede prikkel voor je maximale zuurstofopname.',
-  microbursts:'Snelle versnellingen en herstel binnen seconden, zoals in een koers of snelle groep.',
-  groepsrit:'Tempo met korte versnellingen: precies wat een snelle groepsrit vraagt.',
-  fartlek:'Een mix van korte en langere inspanningen houdt je breed fit en is een prettige afwisseling.',
-  colsim:'Eén lang blok op lage cadans, zoals een col: gelijkmatig rijden en niet te hard beginnen.',
-  staand:'Op een steile klim wissel je tussen zitten en staan. Hier oefen je dat zonder je ritme te verliezen.',
-  topsprint:'Over de top doorrijden als het zwaar is: daar maak je in een heuveltocht het verschil.',
-  muurtjes:'Korte, steile hellingen vol aanzetten en daarna op tempo doorrijden, zonder echte rust.',
-  kasseien:'Minutenlang vermogen rond je drempel op lage cadans, zoals op een kasseistrook.',
-  krachtsprint:'Kracht en explosiviteit uit een lage cadans, met weinig vermoeidheid.',
-  duurkracht:'Rustig rijden op lage cadans laat je spieren wennen aan veel kracht per trap, zoals op een lange klim.',
-  cadansladder:'Een hogere cadans maakt je trapbeweging soepeler en ronder.',
-  herstelcad:'Doorbloeding zonder belasting: daar herstel je van.',herstelgolf:'Doorbloeding zonder belasting: daar herstel je van.',herstelspin:'Doorbloeding zonder belasting, met wat aandacht voor je trapbeweging.',
-  duurgolf:'Rustige uren vormen de basis waarop de zware trainingen hun effect hebben.',duuropbouw:'Rustige uren vormen de basis; het einde went je aan doortrappen als je al even onderweg bent.',
-  duursprint:'Sprints in een lange rit houden je benen wakker op rustige uren.',duurss:'Veel uren met stevige blokken: zo blijf je vermogen leveren als je al even onderweg bent.',
-  spinups:'Een hogere cadans maakt je trapbeweging soepeler.',cadansgolf:'Wisselen van cadans maakt je trapbeweging breder inzetbaar.',
-  openers30:'Korte prikkels houden de benen scherp zonder nieuwe vermoeidheid.',scherp:'Korte blokken op je drempel houden het gevoel vast zonder nieuwe vermoeidheid.',prikkels:'Korte prikkels houden de benen scherp zonder nieuwe vermoeidheid.',
-  sslang:'Veel minuten onder je drempel in één stuk: het lijkt op lang klimmen of hard doorrijden.',ssgolf:'Wisselen rond sweet spot houdt je lang bezig zonder dat het voelt als één lang blok.',
-  drempelkort:'Veel tijd op je FTP, verdeeld over korte blokken.',tijdrit:'Eén gelijkmatig blok traint precies het vermogen dat je lang volhoudt.',
-  tempolang:'Lang hetzelfde vermogen vasthouden: dat wil je in elke lange rit kunnen.',tempogolf:'Tempo met korte versnellingen, zoals in een groep of op golvende wegen.',
-  vo2oplopend:'Eindigen boven het punt waar het zwaar wordt, vergroot je maximale zuurstofopname.',minuut:'Veel korte harde stukken: dicht bij je maximale zuurstofopname met telkens wat rust.',tabata:'Zeer kort en voluit: traint herhaald aanzetten met bijna geen herstel.',
-  heuveltrein:'Klimmetjes die snel op elkaar volgen: je leert herstellen terwijl je doorrijdt.',klimtrappen:'Rustig beginnen en sterk eindigen: zo rijd je een klim die steeds steiler wordt.',tweecols:'Na een lange klim nog een lange klim: dat vraagt goed indelen.',
-  heuvelstart:'Kracht vanuit een lage cadans, zoals op een steile helling.',zwaarlicht:'Afwisselend kracht en souplesse op hetzelfde vermogen.',langesprint:'Een sprint volhouden tot de streep vraagt meer dan een korte explosie.',sprintblok:'Sprinten op vermoeide benen, zoals in een finale.',
-  kasseitempo:'Kracht blijven zetten op lage cadans, ook als het zwaar wordt.',koersdag:'Wisselend tempo met korte versnellingen, zoals in een wedstrijd.',demarrage:'Na een aanval moet je kunnen doorrijden: daar traint dit op.'
+  overunder:$t('Wisselen rond je drempel leert je lichaam verzuring kwijt te raken terwijl je doorrijdt, zoals wanneer het tempo even omhoog gaat.'),
+  drempelramp:$t('Tijd rond je FTP, met een sterk einde: zo rijd je ook een klim die steeds steiler wordt.'),
+  ssaanzet:$t('Veel minuten onder je drempel, met korte versnellingen zoals bij het begin van een helling.'),
+  oplopend:$t('Lang werk op tempo en sweet spot zonder dat het zwaar begint: je bouwt het rustig op.'),
+  tempocad:$t('Tempo op hoge cadans spaart je benen, zodat je in een lange, vlakke tocht langer doorrijdt.'),
+  i3015:$t('Korte intervallen met nog kortere rust houden je lang dicht bij je maximale zuurstofopname.'),
+  i4020:$t('Herhaald aanzetten met weinig herstel, zoals op hellingen die snel na elkaar komen.'),
+  piramide:$t('Afwisselend lang en kort boven je drempel: een brede prikkel voor je maximale zuurstofopname.'),
+  microbursts:$t('Snelle versnellingen en herstel binnen seconden, zoals in een koers of snelle groep.'),
+  groepsrit:$t('Tempo met korte versnellingen: precies wat een snelle groepsrit vraagt.'),
+  fartlek:$t('Een mix van korte en langere inspanningen houdt je breed fit en is een prettige afwisseling.'),
+  colsim:$t('Eén lang blok op lage cadans, zoals een col: gelijkmatig rijden en niet te hard beginnen.'),
+  staand:$t('Op een steile klim wissel je tussen zitten en staan. Hier oefen je dat zonder je ritme te verliezen.'),
+  topsprint:$t('Over de top doorrijden als het zwaar is: daar maak je in een heuveltocht het verschil.'),
+  muurtjes:$t('Korte, steile hellingen vol aanzetten en daarna op tempo doorrijden, zonder echte rust.'),
+  kasseien:$t('Minutenlang vermogen rond je drempel op lage cadans, zoals op een kasseistrook.'),
+  krachtsprint:$t('Kracht en explosiviteit uit een lage cadans, met weinig vermoeidheid.'),
+  duurkracht:$t('Rustig rijden op lage cadans laat je spieren wennen aan veel kracht per trap, zoals op een lange klim.'),
+  cadansladder:$t('Een hogere cadans maakt je trapbeweging soepeler en ronder.'),
+  herstelcad:$t('Doorbloeding zonder belasting: daar herstel je van.'),herstelgolf:$t('Doorbloeding zonder belasting: daar herstel je van.'),herstelspin:$t('Doorbloeding zonder belasting, met wat aandacht voor je trapbeweging.'),
+  duurgolf:$t('Rustige uren vormen de basis waarop de zware trainingen hun effect hebben.'),duuropbouw:$t('Rustige uren vormen de basis; het einde went je aan doortrappen als je al even onderweg bent.'),
+  duursprint:$t('Sprints in een lange rit houden je benen wakker op rustige uren.'),duurss:$t('Veel uren met stevige blokken: zo blijf je vermogen leveren als je al even onderweg bent.'),
+  spinups:$t('Een hogere cadans maakt je trapbeweging soepeler.'),cadansgolf:$t('Wisselen van cadans maakt je trapbeweging breder inzetbaar.'),
+  openers30:$t('Korte prikkels houden de benen scherp zonder nieuwe vermoeidheid.'),scherp:$t('Korte blokken op je drempel houden het gevoel vast zonder nieuwe vermoeidheid.'),prikkels:$t('Korte prikkels houden de benen scherp zonder nieuwe vermoeidheid.'),
+  sslang:$t('Veel minuten onder je drempel in één stuk: het lijkt op lang klimmen of hard doorrijden.'),ssgolf:$t('Wisselen rond sweet spot houdt je lang bezig zonder dat het voelt als één lang blok.'),
+  drempelkort:$t('Veel tijd op je FTP, verdeeld over korte blokken.'),tijdrit:$t('Eén gelijkmatig blok traint precies het vermogen dat je lang volhoudt.'),
+  tempolang:$t('Lang hetzelfde vermogen vasthouden: dat wil je in elke lange rit kunnen.'),tempogolf:$t('Tempo met korte versnellingen, zoals in een groep of op golvende wegen.'),
+  vo2oplopend:$t('Eindigen boven het punt waar het zwaar wordt, vergroot je maximale zuurstofopname.'),minuut:$t('Veel korte harde stukken: dicht bij je maximale zuurstofopname met telkens wat rust.'),tabata:$t('Zeer kort en voluit: traint herhaald aanzetten met bijna geen herstel.'),
+  heuveltrein:$t('Klimmetjes die snel op elkaar volgen: je leert herstellen terwijl je doorrijdt.'),klimtrappen:$t('Rustig beginnen en sterk eindigen: zo rijd je een klim die steeds steiler wordt.'),tweecols:$t('Na een lange klim nog een lange klim: dat vraagt goed indelen.'),
+  heuvelstart:$t('Kracht vanuit een lage cadans, zoals op een steile helling.'),zwaarlicht:$t('Afwisselend kracht en souplesse op hetzelfde vermogen.'),langesprint:$t('Een sprint volhouden tot de streep vraagt meer dan een korte explosie.'),sprintblok:$t('Sprinten op vermoeide benen, zoals in een finale.'),
+  kasseitempo:$t('Kracht blijven zetten op lage cadans, ook als het zwaar wordt.'),koersdag:$t('Wisselend tempo met korte versnellingen, zoals in een wedstrijd.'),demarrage:$t('Na een aanval moet je kunnen doorrijden: daar traint dit op.')
 });
 const NEED={vier8:2,tempo:3,klim:3,kracht:3,sweetspot:3,drempel:2,heuvels:2,vo2:1,anaeroob:1,sprint:1,
   sslang:3,ssgolf:3,drempelkort:2,tijdrit:2,tempolang:3,tempogolf:3,vo2oplopend:1,minuut:1,tabata:1,heuveltrein:2,klimtrappen:3,tweecols:3,heuvelstart:1,zwaarlicht:3,langesprint:1,sprintblok:2,kasseitempo:2,koersdag:2,demarrage:2,
@@ -66,10 +66,10 @@ const NEED={vier8:2,tempo:3,klim:3,kracht:3,sweetspot:3,drempel:2,heuvels:2,vo2:
 /* Je niveau bij de start: hoeveel uur per week past en hoe lang je langste rit nu is. Na de eerste FTP-test
    en een paar weken ritten weegt wat je echt doet mee. */
 const NIVEAU={
-  beginner:{name:'Beginner',desc:'Je fietst sinds kort of af en toe; ritten tot ongeveer een uur.',base:3.5,long:60},
-  recreant:{name:'Recreant',desc:'Je fietst regelmatig; ritten van één tot twee uur.',base:5.5,long:105},
-  gevorderd:{name:'Gevorderd',desc:'Je fietst een paar keer per week en rijdt tochten van 100 km of meer.',base:8,long:180},
-  ervaren:{name:'Ervaren',desc:'Je traint gestructureerd en rijdt lange of zware tochten.',base:10.5,long:270}
+  beginner:{name:$t('Beginner'),desc:$t('Je fietst sinds kort of af en toe; ritten tot ongeveer een uur.'),base:3.5,long:60},
+  recreant:{name:$t('Recreant'),desc:$t('Je fietst regelmatig; ritten van één tot twee uur.'),base:5.5,long:105},
+  gevorderd:{name:$t('Gevorderd'),desc:$t('Je fietst een paar keer per week en rijdt tochten van 100 km of meer.'),base:8,long:180},
+  ervaren:{name:$t('Ervaren'),desc:$t('Je traint gestructureerd en rijdt lange of zware tochten.'),base:10.5,long:270}
 };
 const NIV_KEYS=Object.keys(NIVEAU);
 const nivIdx=st=>{const i=NIV_KEYS.indexOf(st.profile.niveau);return i<0?2:i};
@@ -126,27 +126,27 @@ function ftpTrend(st){
 
 /* Het soort evenement bepaalt waar de trainingen op gericht zijn, zodra er een evenement gepland staat. */
 const EVENTS={
-  vlak:{name:'Vlakke tocht',kmh:27,long:'duurtempo',
-    plan:'Tempo en sweet spot, plus een lange rit die eindigt op tempo. Zo leer je urenlang gelijkmatig rijden.',
+  vlak:{name:$t('Vlakke tocht'),kmh:27,long:'duurtempo',
+    plan:$t('Tempo en sweet spot, plus een lange rit die eindigt op tempo. Zo leer je urenlang gelijkmatig rijden.'),
     slots:[['tempo','sweetspot','drempel'],['sweetspot','tempo','drempel'],['sweetspot','drempel','tempo']],
-    why:{tempo:'Dit is het tempo dat je in een vlakke tocht urenlang wilt kunnen rijden.',sweetspot:'Verhoogt het vermogen waarop je lang comfortabel blijft, zodat hetzelfde tempo minder kost.',drempel:'Een hogere drempel geeft reserve bij tegenwind en als het tempo omhoog gaat.',duurtempo:'De belangrijkste rit voor dit evenement: lang onderweg, met aan het eind nog een blok op tempo.',duur:'Uren maken is de basis voor een lange tocht. Blijf rustig, dan houd je het vol.'}},
-  heuvels:{name:'Heuvelachtige tocht',kmh:23,long:'duurheuvels',
-    plan:'Korte, harde inspanningen boven je FTP en het herstel ertussen, plus een lange rit vol korte klimmen.',
+    why:{tempo:$t('Dit is het tempo dat je in een vlakke tocht urenlang wilt kunnen rijden.'),sweetspot:$t('Verhoogt het vermogen waarop je lang comfortabel blijft, zodat hetzelfde tempo minder kost.'),drempel:$t('Een hogere drempel geeft reserve bij tegenwind en als het tempo omhoog gaat.'),duurtempo:$t('De belangrijkste rit voor dit evenement: lang onderweg, met aan het eind nog een blok op tempo.'),duur:$t('Uren maken is de basis voor een lange tocht. Blijf rustig, dan houd je het vol.')}},
+  heuvels:{name:$t('Heuvelachtige tocht'),kmh:23,long:'duurheuvels',
+    plan:$t('Korte, harde inspanningen boven je FTP en het herstel ertussen, plus een lange rit vol korte klimmen.'),
     slots:[['heuvels','sweetspot','vo2'],['vo2','heuvels','drempel'],['heuvels','anaeroob','vo2']],
-    why:{heuvels:'Precies wat een heuveltocht vraagt: steeds opnieuw een korte, steile helling op en daarna snel herstellen.',vo2:'Op een steile helling rijd je een paar minuten ver boven je drempel. Deze training vergroot dat vermogen.',anaeroob:'Herhaald aanzetten met weinig rust ertussen, zoals op hellingen die elkaar snel opvolgen.',sweetspot:'Een hoge basis onder je drempel zorgt dat je tussen de hellingen door herstelt.',drempel:'Hoe hoger je drempel, hoe minder elke helling je kost.',duurheuvels:'Lang onderweg en toch steeds hellingen aanzetten: zo voelt de tweede helft van een heuveltocht.',duur:'Uren in de benen zijn nodig om de hele tocht fris te blijven.'}},
-  bergen:{name:'Bergtocht',kmh:19,long:'duurklim',
-    plan:'Klimkracht en drempel, met VO2max voor de steile stukken en een lange rit met klimblokken.',
+    why:{heuvels:$t('Precies wat een heuveltocht vraagt: steeds opnieuw een korte, steile helling op en daarna snel herstellen.'),vo2:$t('Op een steile helling rijd je een paar minuten ver boven je drempel. Deze training vergroot dat vermogen.'),anaeroob:$t('Herhaald aanzetten met weinig rust ertussen, zoals op hellingen die elkaar snel opvolgen.'),sweetspot:$t('Een hoge basis onder je drempel zorgt dat je tussen de hellingen door herstelt.'),drempel:$t('Hoe hoger je drempel, hoe minder elke helling je kost.'),duurheuvels:$t('Lang onderweg en toch steeds hellingen aanzetten: zo voelt de tweede helft van een heuveltocht.'),duur:$t('Uren in de benen zijn nodig om de hele tocht fris te blijven.')}},
+  bergen:{name:$t('Bergtocht'),kmh:19,long:'duurklim',
+    plan:$t('Klimkracht en drempel, met VO2max voor de steile stukken en een lange rit met klimblokken.'),
     slots:[['kracht','klim','vo2'],['klim','drempel','vo2'],['drempel','klim','vo2']],
     fam:{klim:['colsim','klim','staand']},
-    why:{kracht:'Lage cadans met veel weerstand bouwt de kracht op voor cols waar je lang op een zware versnelling zit.',klim:'Lange blokken op lage cadans bootsen een col na en trainen de kracht waarmee je zittend omhoog rijdt.',colsim:'Een col duurt voor jou ruim een half uur of langer. Hier oefen je één lang blok op een gelijkmatig vermogen.',sweetspot:'Een lange klim rijd je net onder je drempel. Hier bouw je de minuten op dat vermogen op.',drempel:'Hoe hoger je drempelvermogen per kilo, hoe sneller en makkelijker je boven bent.',vo2:'Steile stroken en haarspeldbochten vragen vermogen boven je drempel.',duurklim:'Klimmen met vermoeide benen: blokken zo lang als de klimmen van je evenement, midden in een lange rit.',duur:'Een bergtocht duurt lang. Rustige uren zorgen dat je de laatste col nog haalt.'}},
-  middel:{name:'Tocht met middellange klimmen',kmh:21,long:'duurklim',
-    plan:'Sweet spot en drempel, met klimblokken op lage cadans en VO2max voor de steile stukken.',
+    why:{kracht:$t('Lage cadans met veel weerstand bouwt de kracht op voor cols waar je lang op een zware versnelling zit.'),klim:$t('Lange blokken op lage cadans bootsen een col na en trainen de kracht waarmee je zittend omhoog rijdt.'),colsim:$t('Een col duurt voor jou ruim een half uur of langer. Hier oefen je één lang blok op een gelijkmatig vermogen.'),sweetspot:$t('Een lange klim rijd je net onder je drempel. Hier bouw je de minuten op dat vermogen op.'),drempel:$t('Hoe hoger je drempelvermogen per kilo, hoe sneller en makkelijker je boven bent.'),vo2:$t('Steile stroken en haarspeldbochten vragen vermogen boven je drempel.'),duurklim:$t('Klimmen met vermoeide benen: blokken zo lang als de klimmen van je evenement, midden in een lange rit.'),duur:$t('Een bergtocht duurt lang. Rustige uren zorgen dat je de laatste col nog haalt.')}},
+  middel:{name:$t('Tocht met middellange klimmen'),kmh:21,long:'duurklim',
+    plan:$t('Sweet spot en drempel, met klimblokken op lage cadans en VO2max voor de steile stukken.'),
     slots:[['klim','sweetspot','vo2'],['drempel','klim','vo2'],['sweetspot','drempel','vo2']],
-    why:{klim:'Blokken op lage cadans van tien tot twintig minuten, zo lang als de klimmen van je tocht.',sweetspot:'Een klim van een kwartier rijd je net onder je drempel. Hier bouw je die minuten op.',drempel:'Hoe hoger je drempel, hoe minder elke klim je kost.',vo2:'Steile stukken en het tempo bij het begin van een klim vragen vermogen boven je drempel.',duurklim:'Klimblokken zo lang als de klimmen van je evenement, midden in een lange rit.',duur:'Rustige uren zorgen dat je ook de laatste klimmen nog goed rijdt.'}},
-  kassei:{name:'Tocht over kasseien',kmh:26,long:'duurtempo',
-    plan:'Kasseiblokken, kracht en sweet spot, plus een lange rit die eindigt op tempo.',
+    why:{klim:$t('Blokken op lage cadans van tien tot twintig minuten, zo lang als de klimmen van je tocht.'),sweetspot:$t('Een klim van een kwartier rijd je net onder je drempel. Hier bouw je die minuten op.'),drempel:$t('Hoe hoger je drempel, hoe minder elke klim je kost.'),vo2:$t('Steile stukken en het tempo bij het begin van een klim vragen vermogen boven je drempel.'),duurklim:$t('Klimblokken zo lang als de klimmen van je evenement, midden in een lange rit.'),duur:$t('Rustige uren zorgen dat je ook de laatste klimmen nog goed rijdt.')}},
+  kassei:{name:$t('Tocht over kasseien'),kmh:26,long:'duurtempo',
+    plan:$t('Kasseiblokken, kracht en sweet spot, plus een lange rit die eindigt op tempo.'),
     slots:[['kasseien','sweetspot','kracht'],['kasseien','drempel','anaeroob'],['kasseien','drempel','sweetspot']],
-    why:{kasseien:'Precies wat een kasseistrook vraagt: minutenlang vermogen rond je drempel op een lage cadans.',muurtjes:'Na een strook of bocht moet je steeds opnieuw vol aanzetten.',kracht:'Op kasseien duw je een zware versnelling rond. Lage cadans met veel weerstand bouwt die kracht op.',sweetspot:'Een hoge basis onder je drempel zorgt dat je tussen de stroken door herstelt.',drempel:'Hoe hoger je drempel, hoe minder elke strook je kost.',anaeroob:'Uit een bocht of na een strook moet je steeds opnieuw versnellen.',duurtempo:'Lang onderweg en aan het eind nog op tempo: zo voelt de finale van een kasseitocht.',duur:'Uren in de benen zijn de basis voor een lange tocht.'}},
+    why:{kasseien:$t('Precies wat een kasseistrook vraagt: minutenlang vermogen rond je drempel op een lage cadans.'),muurtjes:$t('Na een strook of bocht moet je steeds opnieuw vol aanzetten.'),kracht:$t('Op kasseien duw je een zware versnelling rond. Lage cadans met veel weerstand bouwt die kracht op.'),sweetspot:$t('Een hoge basis onder je drempel zorgt dat je tussen de stroken door herstelt.'),drempel:$t('Hoe hoger je drempel, hoe minder elke strook je kost.'),anaeroob:$t('Uit een bocht of na een strook moet je steeds opnieuw versnellen.'),duurtempo:$t('Lang onderweg en aan het eind nog op tempo: zo voelt de finale van een kasseitocht.'),duur:$t('Uren in de benen zijn de basis voor een lange tocht.')}},
   koers:Object.assign({},GOALS.koers,{kmh:34,fam:{anaeroob:['anaeroob','microbursts','groepsrit'],sprint:['sprint','krachtsprint','groepsrit']}})
 };
 GOALS.koers.fam=EVENTS.koers.fam;
@@ -154,16 +154,16 @@ GOALS.fit.fam={tempo:['tempo','fartlek','oplopend'],sprint:['sprint','krachtspri
 GOALS.klimmen.fam={klim:['klim','colsim','staand']};
 /* een vaste plek in de opbouwweken: deze training staat er elke week in */
 GOALS.ftp.vast=GOALS.fit.vast='vier8';
-const EVENT_KINDS=[['','Weet ik niet'],['vlak','Vlak, lange afstand'],['kassei','Vlak met kasseien'],['heuvels','Korte, steile hellingen (tot 5 min)'],['middel','Klimmen van 10 tot 30 min'],['bergen','Lange cols (30 min of langer)'],['koers','Wedstrijd of snelle groepsrit']];
+const EVENT_KINDS=[['',$t('Weet ik niet')],['vlak',$t('Vlak, lange afstand')],['kassei',$t('Vlak met kasseien')],['heuvels',$t('Korte, steile hellingen (tot 5 min)')],['middel',$t('Klimmen van 10 tot 30 min')],['bergen',$t('Lange cols (30 min of langer)')],['koers',$t('Wedstrijd of snelle groepsrit')]];
 const EVENT_KM={vlak:150,kassei:150,heuvels:150,middel:130,bergen:120,koers:100};
 /* Met een evenement in het vooruitzicht volgt het schema het evenement, anders je doel.
    Bij een evenement uit de lijst bepalen de klimmen (hoe lang ze voor jou duren) het soort schema. */
 const evKind=st=>st.event?evStyle(st.event,st.profile.ftp,st.profile.weight||75):'';
 const coachFor=(st,ctx)=>{const k=evKind(st);return ctx&&ctx.toGo!=null&&EVENTS[k]?EVENTS[k]:(GOALS[st.profile.goal]||GOALS.ftp)};
-const whyFor=(prof,type)=>type==='test20'&&ftpTestOf(state)==='test20'?'Je vaste test. Steeds dezelfde test, zodat je uitslagen te vergelijken zijn.':((prof&&prof.why)||{})[type]||WHY[type]||'';
+const whyFor=(prof,type)=>type==='test20'&&ftpTestOf(state)==='test20'?$t('Je vaste test. Steeds dezelfde test, zodat je uitslagen te vergelijken zijn.'):((prof&&prof.why)||{})[type]||WHY[type]||'';
 const whyOn=(date,type)=>whyFor(coachFor(state,weekCtx(state,mondayOf(date))),type);
 
-const CYCLE=ph=>ph===3?{label:'Herstelweek',kind:'rec',rec:true,ph,L:0,sp:0,vol:.7,cap:1}:{label:`Opbouwweek ${ph+1}`,kind:'build',rec:false,ph,L:ph,sp:ph,vol:1,cap:3};
+const CYCLE=ph=>ph===3?{label:$t('Herstelweek'),kind:'rec',rec:true,ph,L:0,sp:0,vol:.7,cap:1}:{label:$t('Opbouwweek {n}',{n:ph+1}),kind:'build',rec:false,ph,L:ph,sp:ph,vol:1,cap:3};
 /* Hoeveel opbouw je echt deed. Een week telt voor het deel dat je reed, vergeleken met wat je de weken ervoor gewend was;
    een week met bijna niets is zelf rust en begint de opbouw opnieuw. Komende weken tellen als gereden.
    Na drie weken opbouw is een herstelweek verdiend: al na twee als gevoel en hartslag erom vragen, een week later als je juist goed herstelt. */
@@ -251,12 +251,12 @@ function weekCtx(st,monday){
     const w=Math.round(dayDiff(monday,mondayOf(ev))/7);
     if(w>=0){
       const c=(()=>{
-        if(w===0)return {label:'Week van je evenement',kind:'event',rec:false,L:0,sp:2,vol:.6,cap:1};
-        if(w===1)return {label:'Afbouwweek',kind:'taper',rec:false,L:1,sp:2,vol:.75,cap:2};
-        if(w<=3)return {label:`Piekweek ${4-w}`,kind:'peak',rec:false,L:2,sp:2,vol:1,cap:3};
+        if(w===0)return {label:$t('Week van je evenement'),kind:'event',rec:false,L:0,sp:2,vol:.6,cap:1};
+        if(w===1)return {label:$t('Afbouwweek'),kind:'taper',rec:false,L:1,sp:2,vol:.75,cap:2};
+        if(w<=3)return {label:$t('Piekweek {n}',{n:4-w}),kind:'peak',rec:false,L:2,sp:2,vol:1,cap:3};
         /* alleen piek en afbouw hangen aan de datum; daarvoor telt wat je echt reed. Vlak voor de piek nog herstel als je daar genoeg voor opbouwde */
         if(B.rec||(w===4&&B.acc>=2))return CYCLE(3);
-        if(w>=16)return {label:`Basisweek ${B.ph+1}`,kind:'base',rec:false,L:B.ph,sp:B.ph,vol:1,cap:2};
+        if(w>=16)return {label:$t('Basisweek {n}',{n:B.ph+1}),kind:'base',rec:false,L:B.ph,sp:B.ph,vol:1,cap:2};
         return CYCLE(B.ph);
       })();
       c.toGo=w;c.evIso=st.event.date;return c;
@@ -265,7 +265,7 @@ function weekCtx(st,monday){
     if(w===-1)return Object.assign(CYCLE(3),{after:true});
   }
   /* laatste week van het doelblok: lichter, met een test */
-  const bl=st.block;if(bl&&bl.end&&iso(monday)<=bl.end&&iso(addDays(monday,6))>=bl.end)return {label:'Testweek',kind:'test',rec:false,L:1,sp:2,vol:.75,cap:2};
+  const bl=st.block;if(bl&&bl.end&&iso(monday)<=bl.end&&iso(addDays(monday,6))>=bl.end)return {label:$t('Testweek'),kind:'test',rec:false,L:1,sp:2,vol:.75,cap:2};
   return CYCLE(B.rec?3:B.ph);
 }
 /* Belasting van de laatste 7 dagen tegenover het weekgemiddelde van de 4 weken ervoor. Deze ratio is informatie: hij verandert de week
@@ -368,7 +368,7 @@ function weekAvail(st,monday){
 /* ---------- ziek of geblesseerd ----------
    Verkouden zonder koorts (klachten boven de nek): alleen kort en rustig. Koorts, griep of klachten onder de nek: niet trainen.
    Blessure: rustig fietsen als dat gaat, anders niets. Na 'weer beter' bouwt de coach op naar hoe lang je eruit was. */
-const HEALTH={ziekL:{label:'Verkouden, geen koorts',cap:45},ziekZ:{label:'Koorts of griep',cap:0},blesL:{label:'Blessure, rustig fietsen gaat',cap:60},blesZ:{label:'Blessure, fietsen gaat niet',cap:0}};
+const HEALTH={ziekL:{label:$t('Verkouden, geen koorts'),cap:45},ziekZ:{label:$t('Koorts of griep'),cap:0},blesL:{label:$t('Blessure, rustig fietsen gaat'),cap:60},blesZ:{label:$t('Blessure, fietsen gaat niet'),cap:0}};
 const healthWord=h=>h&&/^bles/.test(h.kind)?'geblesseerd':'ziek';
 /* wat je gezondheid op dag k toestaat: cap = hooguit zoveel minuten rustig, light = minder zware trainingen; null = gewoon */
 function healthOn(st,k){
@@ -407,7 +407,7 @@ function comeback(st,today){
 const OWN_MAX=480;
 function ownWo(o){
   const e=clamp(o.e|0,0,3),m=clamp(Math.round(o.m||0),30,OWN_MAX),IF=EFFORT[e][0],sec=m*60;
-  return {id:`eigen-${m}-${e}`,type:'duur',own:true,e,L:0,lvl:null,name:'Eigen rit',desc:EFFORT[e][1]+'.',segs:[S(sec,IF,IF,'Eigen rit','steady')],sec,minutes:m,IF,tss:Math.round(m/60*IF*IF*100)};
+  return {id:`eigen-${m}-${e}`,type:'duur',own:true,e,L:0,lvl:null,name:$t('Eigen rit'),desc:EFFORT[e][1]+'.',segs:[S(sec,IF,IF,$t('Eigen rit'),'steady')],sec,minutes:m,IF,tss:Math.round(m/60*IF*IF*100)};
 }
 const ownLong=(o,C)=>o.m>=Math.max(100,C.longT*.8),ownHard=o=>(o.e|0)>=2;
 /* Te weinig gereden: de laatste twee hele weken voor deze week elk onder 60% van de geplande minuten (vuistregel). Niet in een herstel-,
@@ -766,10 +766,10 @@ function planWeek(st,monday,today){
   const dNow=tk&&thisWeek===0&&days.find(d=>d.iso===tk);
   if(dNow&&dNow.wo&&!dNow.own&&!dNow.event&&!dNow.easyOnly&&!rides.some(r=>!r.sim&&r.date===tk)&&!(st.missed||{})[tk]){
     const fl=(st.feel||{})[tk],w=dNow.wo,hard=dNow.key||dNow.long||dNow.test,noZin=fl==='moe'&&(st.zin||{})[tk]==='nee';
-    if((fl==='slecht'||noZin)&&w.type!=='herstel'){dNow.wo=buildWorkout('herstel',Math.min(dNow.minutes||45,45),0);dNow.key=dNow.long=dNow.test=false;dNow.adj=noZin?'Moe en geen zin: vandaag alleen rustig.':'Je voelt je niet goed: vandaag alleen rustig.'}
+    if((fl==='slecht'||noZin)&&w.type!=='herstel'){dNow.wo=buildWorkout('herstel',Math.min(dNow.minutes||45,45),0);dNow.key=dNow.long=dNow.test=false;dNow.adj=noZin?$t('Moe en geen zin: vandaag alleen rustig.'):$t('Je voelt je niet goed: vandaag alleen rustig.')}
     else if(hard&&fl==='moe'){
-      if(isFtpTest(w.type)){dNow.wo=buildWorkout('duur',Math.min(dNow.minutes||45,60),0);dNow.key=dNow.test=false;dNow.adj='Een FTP-test doe je fris: die schuift op.'}
-      else{dNow.wo=buildWorkout(w.type,w.minutes,Math.max(0,w.L-1),w.lvl?Math.max(1,w.lvl-1):undefined,{b:w.b});dNow.adj='Je voelt je moe: vandaag een stap lichter.'}
+      if(isFtpTest(w.type)){dNow.wo=buildWorkout('duur',Math.min(dNow.minutes||45,60),0);dNow.key=dNow.test=false;dNow.adj=$t('Een FTP-test doe je fris: die schuift op.')}
+      else{dNow.wo=buildWorkout(w.type,w.minutes,Math.max(0,w.L-1),w.lvl?Math.max(1,w.lvl-1):undefined,{b:w.b});dNow.adj=$t('Je voelt je moe: vandaag een stap lichter.')}
     }
   }
   /* één rit zwaarder dan verwacht: alleen de eerstvolgende zware training een stap lichter. Een hoge hartslag alleen doet dat niet:
@@ -778,7 +778,7 @@ function planWeek(st,monday,today){
     let sig=null;
     for(const r of rides.filter(r=>!r.sim&&r.date<=tk&&r.date>=iso(addDays(today,-4))).sort((a,b)=>b.ts-a.ts)){const s=rideSignal(r);if(s.f>0){sig=s;break}if(TYPES[r.type]&&TYPES[r.type].hard)break}
     const nx=sig&&days.find(d=>d.iso>=tk&&d.key&&d.wo&&!d.own&&!d.logged&&!d.adj&&!d.test&&!d.event&&!rides.some(r=>!r.sim&&r.date===d.iso));
-    if(nx){const w=nx.wo;nx.wo=buildWorkout(w.type,w.minutes,Math.max(0,w.L-1),w.lvl?Math.max(1,w.lvl-1):undefined,{b:w.b});nx.adj='Je vorige training voelde zwaar: deze een stap lichter.'}
+    if(nx){const w=nx.wo;nx.wo=buildWorkout(w.type,w.minutes,Math.max(0,w.L-1),w.lvl?Math.max(1,w.lvl-1):undefined,{b:w.b});nx.adj=$t('Je vorige training voelde zwaar: deze een stap lichter.')}
   }
   return {monday,ctx,label:ctx.label,L,days,custom:!!wk,fat,read,coach:C,prof,trend,stalled};
 }

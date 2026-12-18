@@ -66,4 +66,5 @@ Elk scherm moet in één blik te lezen zijn. Loop deze lijst na vóór je een sc
 - Bouw je nieuwe trainingen, kijk dan ook naar de inhoud op meerdere duren (1 uur, 2 uur), niet alleen of ze foutloos laden en de juiste lengte hebben.
 - Controleer een wijziging in de browser op telefoon- en laptopformaat, licht en donker, met de demomodus voor het rijscherm.
 - Verhoog het versienummer (`?v=`) in `index.html` bij elke wijziging aan css of js.
+- Elke tekst die je in de app ziet staat in `$t('...')` (zie `js/taal.js`) en krijgt een Engelse en Spaanse vertaling in `js/taal/`. `node tools/taal/check.js` moet ALLES GOED geven.
 - Committen en pushen alleen als Kees daarom vraagt; pushen zet het meteen live.

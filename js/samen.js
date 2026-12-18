@@ -11,12 +11,12 @@ const vrijPrefs=()=>{try{return Object.assign({laps:1,bots:0},JSON.parse(localSt
 function vrijSave(k,v){const p=vrijPrefs();p[k]=v;try{localStorage.setItem(VRIJ_KEY,JSON.stringify(p))}catch(e){}}
 function vrijWorkout(){
   const p=vrijPrefs();
-  return {id:'vrij',type:'vrij',name:'Vrij rijden',desc:'',segs:[S(6*3600,.6,null,'Vrij rijden','steady')],sec:0,minutes:0,IF:0,tss:0,lvl:null,laps:p.laps,bots:p.bots};
+  return {id:'vrij',type:'vrij',name:$t('Vrij rijden'),desc:'',segs:[S(6*3600,.6,null,$t('Vrij rijden'),'steady')],sec:0,minutes:0,IF:0,tss:0,lvl:null,laps:p.laps,bots:p.bots};
 }
 function startVrij(code){
-  if(!canRide())return toast('Rijden doe je op je laptop, in Chrome of Edge.');
+  if(!canRide())return toast($t('Rijden doe je op je laptop, in Chrome of Edge.'));
   setView3d(true);openPlayer(vrijWorkout());
-  Object.assign(P,{free:true,erg:false,vrij:true});P.game.on=false;P.laps=[{l:'Vrij rijden',k:'steady',c:0,s:0}];
+  Object.assign(P,{free:true,erg:false,vrij:true});P.game.on=false;P.laps=[{l:$t('Vrij rijden'),k:'steady',c:0,s:0}];
   if(code)ui.samenCode=String(code).toUpperCase();
   renderPlayer();
   if(code&&syncInfo.user)samenJoin(ui.samenCode);
@@ -53,19 +53,19 @@ const samenOn=()=>!!SAMEN.code;
 function samenName(){const u=fb&&fb.auth&&fb.auth.currentUser;const n=(u&&(u.displayName||u.email))||'Fietser';return n.split(/[ @]/)[0].slice(0,14)}
 const sRef=(...p)=>fb.F.doc(fb.db,'samen',...p);
 async function samenNew(){
-  if(!syncInfo.user)return toast('Log eerst in om samen te rijden.');
+  if(!syncInfo.user)return toast($t('Log eerst in om samen te rijden.'));
   const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code='';for(let i=0;i<6;i++)code+=A[Math.floor(Math.random()*A.length)];
   try{await fb.F.setDoc(sRef(code),{host:syncInfo.user.uid,route:routeId(),laps:P.wo.laps||0,made:Date.now(),go:0});SAMEN.host=true;await samenListen(code)}
   catch(e){toast(samenErr(e))}
 }
 async function samenJoin(code){
-  code=String(code||'').trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(code))return toast('Een code heeft zes letters of cijfers.');
-  if(!syncInfo.user){ui.samenCode=code;return toast('Log eerst in om mee te doen.')}
-  try{const s=await fb.F.getDoc(sRef(code));if(!s.exists())return toast('Er is geen groepsrit met deze code.');
+  code=String(code||'').trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(code))return toast($t('Een code heeft zes letters of cijfers.'));
+  if(!syncInfo.user){ui.samenCode=code;return toast($t('Log eerst in om mee te doen.'))}
+  try{const s=await fb.F.getDoc(sRef(code));if(!s.exists())return toast($t('Er is geen groepsrit met deze code.'));
     const g=s.data();SAMEN.host=g.host===syncInfo.user.uid;if(g.route)setRoute(g.route);P.wo.laps=g.laps||0;await samenListen(code)}
   catch(e){toast(samenErr(e))}
 }
-const samenErr=e=>/permission/i.test(e&&(e.code||e.message)||'')?'Samen rijden staat nog niet open in de database (Firestore-regels).':'Verbinden met de groepsrit lukte niet.';
+const samenErr=e=>/permission/i.test(e&&(e.code||e.message)||'')?$t('Samen rijden staat nog niet open in de database (Firestore-regels).'):$t('Verbinden met de groepsrit lukte niet.');
 async function samenListen(code){
   const host=SAMEN.host;samenStop(true);SAMEN.host=host;SAMEN.code=code;SAMEN.go=null;SAMEN.name=samenName();ui.samenCode='';
   const F=fb.F,me=syncInfo.user.uid;
@@ -112,14 +112,14 @@ function samenCountdown(){
   const iv=setInterval(()=>{
     const e=document.getElementById('samen-cd'),left=Math.ceil((SAMEN.cd-now())/1000);
     if(!P||P.mode!=='ready'||!SAMEN.cd){clearInterval(iv);SAMEN.cd=0;return}
-    if(e)e.textContent=left>0?`Start over ${left}`:'Start';
-    if(left<=0){clearInterval(iv);SAMEN.cd=0;if(ble.on)startRide(false);else{toast('Koppel je trainer en druk dan op Start.');renderPlayer()}}
+    if(e)e.textContent=left>0?$t('Start over {n}',{n:left}):$t('Start');
+    if(left<=0){clearInterval(iv);SAMEN.cd=0;if(ble.on)startRide(false);else{toast($t('Koppel je trainer en druk dan op Start.'));renderPlayer()}}
   },200);
   renderPlayer();
 }
 function samenCopy(){
   const url=location.origin+location.pathname+'?samen='+SAMEN.code;
-  (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>toast('Link gekopieerd. Stuur hem naar wie mee wil rijden.'),()=>toast(url));
+  (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>toast($t('Link gekopieerd. Stuur hem naar wie mee wil rijden.')),()=>toast(url));
 }
 /* elke ~2 seconden je plek doorgeven */
 function samenSend(run){
@@ -177,34 +177,34 @@ function vrijHud(d){
   const el=document.getElementById('p-list');if(!el||!W||!W.C)return;
   const C=W.C,L=C.L,laps=P.wo.laps||0,done=Math.max(0,d-12),lap=Math.min(laps||1e9,Math.floor(done/L)+1);
   const rows=[];
-  rows.push(`<div class="vrow"><span>Ronde</span><b>${laps?`${lap} van ${laps}`:lap}</b></div>`);
-  if(laps)rows.push(`<div class="vrow"><span>Nog</span><b>${fmtGap(Math.max(0,laps*L-done))}</b></div>`);
-  if(W.bots&&!samenOn()){const g=W.bots.d-d;rows.push(`<div class="vrow"><span>Groepje ${nl(P.wo.bots.toFixed(1))} W/kg</span><b>${g>-6&&g<3?'je zit erin':(g>0?'+':'−')+fmtGap(g)}</b></div>`)}
+  rows.push(`<div class="vrow"><span>${$t('Ronde')}</span><b>${laps?$t('{a} van {b}',{a:lap,b:laps}):lap}</b></div>`);
+  if(laps)rows.push(`<div class="vrow"><span>${$t('Nog')}</span><b>${fmtGap(Math.max(0,laps*L-done))}</b></div>`);
+  if(W.bots&&!samenOn()){const g=W.bots.d-d;rows.push(`<div class="vrow"><span>${$t('Groepje {w} W/kg',{w:nl(P.wo.bots.toFixed(1))})}</span><b>${g>-6&&g<3?$t('je zit erin'):(g>0?'+':'−')+fmtGap(g)}</b></div>`)}
   for(const r of SAMEN.riders.values()){if(r.st==='wacht')continue;const g=r.sd-d;
     const stale=now()-r.at>15000;
-    rows.push(`<div class="vrow"><span>${esc(r.n)}${r.st==='klaar'?' · klaar':stale?' · geen verbinding':''}</span><b>${(g>=0?'+':'−')+fmtGap(g)}</b></div>`)}
+    rows.push(`<div class="vrow"><span>${esc(r.n)}${r.st==='klaar'?' · '+$t('klaar'):stale?' · '+$t('geen verbinding'):''}</span><b>${(g>=0?'+':'−')+fmtGap(g)}</b></div>`)}
   const dp=Math.round((W.draft||0)*100);
-  rows.push(`<div class="vrow vdraft${dp>=5?' on':''}"><span>Windschaduw</span><b>${dp>=5?`−${dp}% wind`:'geen'}</b></div>`);
+  rows.push(`<div class="vrow vdraft${dp>=5?' on':''}"><span>${$t('Windschaduw')}</span><b>${dp>=5?$t('−{p}% wind',{p:dp}):$t('geen')}</b></div>`);
   const h=rows.join('');if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}
   const pr=document.getElementById('p-prog');if(pr)pr.style.width=(laps?Math.min(100,done/(laps*L)*100):(done%L)/L*100)+'%';
   const rs=document.getElementById('p-rest');if(rs&&rs.textContent!==C.route.name)rs.textContent=C.route.name;
   if(now()-(W.profT||0)>300){W.profT=now();drawProfile(d)}
-  const nx=document.getElementById('p-next');if(nx){const t=samenOn()?`Groepsrit ${SAMEN.code}`:'Geen schema, de trainer volgt de weg';if(nx.textContent!==t)nx.textContent=t}
+  const nx=document.getElementById('p-next');if(nx){const t=samenOn()?$t('Groepsrit {code}',{code:SAMEN.code}):$t('Geen schema, de trainer volgt de weg');if(nx.textContent!==t)nx.textContent=t}
 }
 /* het startpaneel voor vrij rijden */
 function vrijReadyHTML(){
   const p=P.wo,inG=samenOn(),guest=inG&&!SAMEN.host;
-  const laps=sel(`data-chg="vrijLaps"${guest?' disabled':''}`,[[1,'1 ronde'],[2,'2 rondes'],[3,'3 rondes'],[5,'5 rondes'],[10,'10 rondes'],[0,'Onbeperkt']],p.laps||0);
-  const bots=sel('data-chg="vrijBots"',[[0,'Geen groepje'],[2,'Groepje 2,0 W/kg'],[2.5,'Groepje 2,5 W/kg'],[3,'Groepje 3,0 W/kg'],[3.5,'Groepje 3,5 W/kg'],[4,'Groepje 4,0 W/kg']],p.bots||0);
+  const laps=sel(`data-chg="vrijLaps"${guest?' disabled':''}`,[[1,$t('1 ronde')],...[2,3,5,10].map(n=>[n,$t('{n} rondes',{n})]),[0,$t('Onbeperkt')]],p.laps||0);
+  const bots=sel('data-chg="vrijBots"',[[0,$t('Geen groepje')],...[2,2.5,3,3.5,4].map(w=>[w,$t('Groepje {w} W/kg',{w:nl(w.toFixed(1))})])],p.bots||0);
   let sam;
-  if(!syncInfo.user)sam=`<div class="row small"><span class="muted">Samen rijden met een code kan als je bent ingelogd.</span></div>`;
-  else if(!inG)sam=`<div class="row small"><button class="btn small" data-act="samenNew">Groepsrit maken</button><span class="muted">of</span>
-      <input id="samen-code" class="code" maxlength="6" placeholder="Code" value="${esc(ui.samenCode||'')}" autocomplete="off" aria-label="Code van de groepsrit"><button class="btn small" data-act="samenJoin">Meedoen</button></div>`;
+  if(!syncInfo.user)sam=`<div class="row small"><span class="muted">${$t('Samen rijden met een code kan als je bent ingelogd.')}</span></div>`;
+  else if(!inG)sam=`<div class="row small"><button class="btn small" data-act="samenNew">${$t('Groepsrit maken')}</button><span class="muted">${$t('of')}</span>
+      <input id="samen-code" class="code" maxlength="6" placeholder="${$t('Code')}" value="${esc(ui.samenCode||'')}" autocomplete="off" aria-label="${$t('Code van de groepsrit')}"><button class="btn small" data-act="samenJoin">${$t('Meedoen')}</button></div>`;
   else{
-    const list=[`<li><b>${esc(SAMEN.name)}</b> (jij)</li>`,...[...SAMEN.riders.values()].map(r=>`<li>${esc(r.n)}<span class="muted"> · ${r.st==='wacht'?'staat klaar':r.st==='klaar'?'klaar':'rijdt'}</span></li>`)].join('');
-    sam=`<div class="samen"><div class="row small"><b>Groepsrit ${SAMEN.code}</b><button class="btn small" data-act="samenCopy">Link kopiëren</button><button class="btn small" data-act="samenLeave">Verlaten</button></div>
+    const list=[`<li><b>${esc(SAMEN.name)}</b> (${$t('jij')})</li>`,...[...SAMEN.riders.values()].map(r=>`<li>${esc(r.n)}<span class="muted"> · ${r.st==='wacht'?$t('staat klaar'):r.st==='klaar'?$t('klaar'):$t('rijdt')}</span></li>`)].join('');
+    sam=`<div class="samen"><div class="row small"><b>${$t('Groepsrit {code}',{code:SAMEN.code})}</b><button class="btn small" data-act="samenCopy">${$t('Link kopiëren')}</button><button class="btn small" data-act="samenLeave">${$t('Verlaten')}</button></div>
       <ul>${list}</ul>
-      ${SAMEN.cd?'<b id="samen-cd" class="samencd">Start over 8</b>':SAMEN.host?`<div class="row small"><button class="btn small pri" data-act="samenGo"${ble.on?'':' disabled'}>Start voor iedereen</button><span class="muted">${ble.on?'Iedereen begint over 8 seconden op de startstreep.':'Koppel eerst je trainer.'}</span></div>`:'<span class="small muted">De maker van de groepsrit start voor iedereen. Koppel je trainer; je begint dan vanzelf.</span>'}</div>`;
+      ${SAMEN.cd?`<b id="samen-cd" class="samencd">${$t('Start over {n}',{n:8})}</b>`:SAMEN.host?`<div class="row small"><button class="btn small pri" data-act="samenGo"${ble.on?'':' disabled'}>${$t('Start voor iedereen')}</button><span class="muted">${ble.on?$t('Iedereen begint over 8 seconden op de startstreep.'):$t('Koppel eerst je trainer.')}</span></div>`:`<span class="small muted">${$t('De maker van de groepsrit start voor iedereen. Koppel je trainer; je begint dan vanzelf.')}</span>`}</div>`;
   }
   return `<div class="vrij stack"><div class="row small">${laps}${inG?'':bots}</div>${sam}</div>`;
 }

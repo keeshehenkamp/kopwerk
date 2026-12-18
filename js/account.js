@@ -9,7 +9,7 @@ const ACCT_KEY='kopwerk.acct';
 const acct={fail:false,busy:'',err:'',note:'',mode:'',email:''};
 const acctSaved=()=>{try{return JSON.parse(localStorage.getItem(ACCT_KEY)||'null')}catch(e){return null}};
 function acctRemember(u){try{if(u)localStorage.setItem(ACCT_KEY,JSON.stringify({uid:u.uid}));else localStorage.removeItem(ACCT_KEY)}catch(e){}}
-const PROV={'apple.com':'Apple','google.com':'Google',password:'E-mail'};
+const PROV={'apple.com':'Apple','google.com':'Google',password:$t('E-mail')};
 
 /* Wat er in plaats van de app komt: '' (de app), een leeg beginbeeld of het inlogscherm. */
 function acctGate(){
@@ -32,34 +32,34 @@ function acctView(){
   const err=acct.err?`<p class="lerr" role="alert">${esc(acct.err)}</p>`:'',note=acct.note?`<p class="lnote" role="status">${esc(acct.note)}</p>`:'';
   const busy=acct.busy?' disabled':'';
   if(!acct.mode)return acctWrap(`<div class="lbrand">${logo}<span>Kopwerk</span></div>
-    <h1>Inloggen</h1>
-    <div class="lbtns">${acctCan('apple.com')?`<button class="btn big lapple" data-act="acctApple"${busy}>${LOGO_APPLE}Doorgaan met Apple</button>`:''}
-      ${acctCan('google.com')?`<button class="btn big lgoogle" data-act="acctGoogle"${busy}>${LOGO_GOOGLE}Doorgaan met Google</button>`:''}
-      <button class="btn big lmail" data-act="acctMode" data-m="mail"${busy}>${LOGO_MAIL}Doorgaan met e-mail</button>
-    </div>${err}${acct.fail?'<button class="link small" data-act="acctRetry">Opnieuw proberen</button>':''}`);
-  const m=acct.mode,T={mail:'Inloggen met e-mail',nieuw:'Nieuw account',reset:'Wachtwoord vergeten'}[m];
-  const B={mail:'Inloggen',nieuw:'Account maken',reset:'Stuur een link'}[m];
-  const pw=m==='reset'?'':`<div><label class="f" for="l-pw">Wachtwoord</label><input type="password" id="l-pw" autocomplete="${m==='nieuw'?'new-password':'current-password'}"${m==='nieuw'?' minlength="8" placeholder="minstens 8 tekens"':''}></div>`;
-  const links=m==='mail'?`<button type="button" class="link small" data-act="acctMode" data-m="nieuw">Nieuw account</button><button type="button" class="link small" data-act="acctMode" data-m="reset">Wachtwoord vergeten</button>`
-    :`<button type="button" class="link small" data-act="acctMode" data-m="mail">Ik heb al een account</button>`;
-  return acctWrap(`<div class="loghd"><button class="ibtn plain" data-act="acctMode" data-m="" aria-label="Terug">${I.l}</button><h2>${T}</h2></div>
+    <h1>${$t('Inloggen')}</h1>
+    <div class="lbtns">${acctCan('apple.com')?`<button class="btn big lapple" data-act="acctApple"${busy}>${LOGO_APPLE}${$t('Doorgaan met Apple')}</button>`:''}
+      ${acctCan('google.com')?`<button class="btn big lgoogle" data-act="acctGoogle"${busy}>${LOGO_GOOGLE}${$t('Doorgaan met Google')}</button>`:''}
+      <button class="btn big lmail" data-act="acctMode" data-m="mail"${busy}>${LOGO_MAIL}${$t('Doorgaan met e-mail')}</button>
+    </div>${err}${acct.fail?`<button class="link small" data-act="acctRetry">${$t('Opnieuw proberen')}</button>`:''}`);
+  const m=acct.mode,T={mail:$t('Inloggen met e-mail'),nieuw:$t('Nieuw account'),reset:$t('Wachtwoord vergeten')}[m];
+  const B={mail:$t('Inloggen'),nieuw:$t('Account maken'),reset:$t('Stuur een link')}[m];
+  const pw=m==='reset'?'':`<div><label class="f" for="l-pw">${$t('Wachtwoord')}</label><input type="password" id="l-pw" autocomplete="${m==='nieuw'?'new-password':'current-password'}"${m==='nieuw'?` minlength="8" placeholder="${$t('minstens 8 tekens')}"`:''}></div>`;
+  const links=m==='mail'?`<button type="button" class="link small" data-act="acctMode" data-m="nieuw">${$t('Nieuw account')}</button><button type="button" class="link small" data-act="acctMode" data-m="reset">${$t('Wachtwoord vergeten')}</button>`
+    :`<button type="button" class="link small" data-act="acctMode" data-m="mail">${$t('Ik heb al een account')}</button>`;
+  return acctWrap(`<div class="loghd"><button class="ibtn plain" data-act="acctMode" data-m="" aria-label="${$t('Terug')}">${I.l}</button><h2>${T}</h2></div>
     <form class="lform" data-sub="acctSubmit" novalidate>
-      <div><label class="f" for="l-mail">E-mailadres</label><input type="email" id="l-mail" autocomplete="email" inputmode="email" value="${esc(acct.email)}"></div>
+      <div><label class="f" for="l-mail">${$t('E-mailadres')}</label><input type="email" id="l-mail" autocomplete="email" inputmode="email" value="${esc(acct.email)}"></div>
       ${pw}${err}${note}
-      <button class="btn pri big" type="submit"${busy}>${acct.busy?'Even wachten':B}</button>
+      <button class="btn pri big" type="submit"${busy}>${acct.busy?$t('Even wachten'):B}</button>
     </form><div class="llinks">${links}</div>`);
 }
 
 /* foutcodes van Firebase in gewone taal */
 function acctErr(e){
   const c=(e&&e.code||'').replace('auth/','');
-  return {'invalid-credential':'E-mailadres of wachtwoord klopt niet.','wrong-password':'E-mailadres of wachtwoord klopt niet.','user-not-found':'E-mailadres of wachtwoord klopt niet.',
-    'invalid-email':'Dit e-mailadres klopt niet.','missing-password':'Vul je wachtwoord in.','weak-password':'Kies een wachtwoord van minstens 8 tekens.',
-    'email-already-in-use':'Er is al een account met dit e-mailadres. Log in of kies Wachtwoord vergeten.',
-    'account-exists-with-different-credential':'Dit e-mailadres hoort bij een account met een andere manier van inloggen. Log daarmee in.',
-    'too-many-requests':'Te vaak geprobeerd. Probeer het over een paar minuten opnieuw.','network-request-failed':'Geen verbinding.',
-    'operation-not-allowed':'Deze manier van inloggen staat nog niet aan.','unauthorized-domain':'Inloggen kan niet vanaf dit adres.',
-    'requires-recent-login':'Log opnieuw in om dit te bevestigen.','user-mismatch':'Log in met hetzelfde account.'}[c]||`Dat lukte niet (${c||'onbekend'}).`;
+  return {'invalid-credential':$t('E-mailadres of wachtwoord klopt niet.'),'wrong-password':$t('E-mailadres of wachtwoord klopt niet.'),'user-not-found':$t('E-mailadres of wachtwoord klopt niet.'),
+    'invalid-email':$t('Dit e-mailadres klopt niet.'),'missing-password':$t('Vul je wachtwoord in.'),'weak-password':$t('Kies een wachtwoord van minstens 8 tekens.'),
+    'email-already-in-use':$t('Er is al een account met dit e-mailadres. Log in of kies Wachtwoord vergeten.'),
+    'account-exists-with-different-credential':$t('Dit e-mailadres hoort bij een account met een andere manier van inloggen. Log daarmee in.'),
+    'too-many-requests':$t('Te vaak geprobeerd. Probeer het over een paar minuten opnieuw.'),'network-request-failed':$t('Geen verbinding.'),
+    'operation-not-allowed':$t('Deze manier van inloggen staat nog niet aan.'),'unauthorized-domain':$t('Inloggen kan niet vanaf dit adres.'),
+    'requires-recent-login':$t('Log opnieuw in om dit te bevestigen.'),'user-mismatch':$t('Log in met hetzelfde account.')}[c]||$t('Dat lukte niet ({code}).',{code:c||$t('onbekend')});
 }
 const acctSilent=e=>/popup-closed|cancelled-popup|user-cancelled/.test(e&&e.code||'');
 /* scherm opnieuw opbouwen zonder wat je typte kwijt te raken */
@@ -67,11 +67,11 @@ function acctRender(){const g=id=>document.getElementById(id);if(g('l-mail'))acc
 
 async function acctFb(){
   const f=await fbInit().catch(()=>null);
-  if(!f){acct.fail=true;acct.err='Geen verbinding. Kopwerk heeft internet nodig om in te loggen.';render();return null}
+  if(!f){acct.fail=true;acct.err=$t('Geen verbinding. Kopwerk heeft internet nodig om in te loggen.');render();return null}
   acct.fail=false;return f;
 }
 function acctProvider(f,id){
-  if(id==='apple.com'){const p=new f.U.OAuthProvider('apple.com');p.addScope('email');p.setCustomParameters({locale:'nl_NL'});return p}
+  if(id==='apple.com'){const p=new f.U.OAuthProvider('apple.com');p.addScope('email');p.setCustomParameters({locale:LOCALE.replace('-','_')});return p}
   const p=new f.U.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});return p;
 }
 /* ---------- in de iOS-app: inloggen via iOS zelf (ios/App/App/InloggenPlugin.swift) ----------
@@ -105,7 +105,7 @@ async function acctPopup(id){
     if(!LOGIN_NAT)return;
     acct.busy=id;render();
     try{const {cred}=await acctNatCred(f,id);await f.U.signInWithCredential(f.auth,cred)}
-    catch(e){if(!acctNatCancel(e))acct.err=e&&e.code&&String(e.code).startsWith('auth/')?acctErr(e):'Inloggen lukte niet. Probeer het opnieuw.'}
+    catch(e){if(!acctNatCancel(e))acct.err=e&&e.code&&String(e.code).startsWith('auth/')?acctErr(e):$t('Inloggen lukte niet. Probeer het opnieuw.')}
     acct.busy='';acctRender();return;
   }
   try{await f.U.signInWithPopup(f.auth,acctProvider(f,id))}
@@ -118,15 +118,15 @@ async function acctPopup(id){
 async function acctSubmit(){
   const g=id=>document.getElementById(id),mail=(g('l-mail')||{}).value||'',pw=(g('l-pw')||{}).value||'',m=acct.mode;
   acct.email=mail.trim();acct.err='';acct.note='';
-  if(!/^\S+@\S+\.\S+$/.test(acct.email)){acct.err='Vul je e-mailadres in.';return render()}
-  if(m!=='reset'&&!pw){acct.err='Vul je wachtwoord in.';return render()}
-  if(m==='nieuw'&&pw.length<8){acct.err='Kies een wachtwoord van minstens 8 tekens.';return render()}
+  if(!/^\S+@\S+\.\S+$/.test(acct.email)){acct.err=$t('Vul je e-mailadres in.');return render()}
+  if(m!=='reset'&&!pw){acct.err=$t('Vul je wachtwoord in.');return render()}
+  if(m==='nieuw'&&pw.length<8){acct.err=$t('Kies een wachtwoord van minstens 8 tekens.');return render()}
   const f=fb||await acctFb();if(!f)return;
   acct.busy=m;render();
   try{
     if(m==='mail')await f.U.signInWithEmailAndPassword(f.auth,acct.email,pw);
     else if(m==='nieuw'){const c=await f.U.createUserWithEmailAndPassword(f.auth,acct.email,pw);f.U.sendEmailVerification(c.user).catch(()=>{})}
-    else{await f.U.sendPasswordResetEmail(f.auth,acct.email);acct.note='Als er een account met dit adres is, staat er nu een link in je mail.'}
+    else{await f.U.sendPasswordResetEmail(f.auth,acct.email);acct.note=$t('Als er een account met dit adres is, staat er nu een link in je mail.')}
   }catch(e){acct.err=acctErr(e)}
   acct.busy='';
   if(m==='mail'||m==='nieuw'){if(!acct.err){acct.mode='';acct.email=''}}
@@ -137,21 +137,21 @@ async function acctSubmit(){
 function acctCard(){
   const u=syncInfo.user;if(!CONFIG.firebase||!u)return '';
   const t=syncInfo.at?pad(new Date(syncInfo.at).getHours())+':'+pad(new Date(syncInfo.at).getMinutes()):'';
-  const sub=[PROV[u.prov]||'',syncInfo.err||(t?'bijgewerkt om '+t:'')].filter(Boolean).join(' · ');
-  const ver=u.prov==='password'&&!u.verified?`<div class="li"><span class="w"><b>Bevestig je e-mail</b></span><button class="btn small" data-act="acctVerify">Mail opnieuw</button></div>`:'';
-  return `<div class="card"><div style="margin-bottom:6px">${sech('tblue',I.user,'Account')}</div><div class="list">
-    <div class="li"><span class="w"><b>${esc(u.email||'Ingelogd')}</b><span>${sub}</span></span><button class="btn small" data-act="acctLogout">Uitloggen</button></div>${ver}
-    <div class="li"><span class="w"><b>Account verwijderen</b></span><button class="btn small warn" data-act="acctDel">Verwijderen</button></div></div></div>`;
+  const sub=[PROV[u.prov]||'',syncInfo.err||(t?$t('bijgewerkt om {t}',{t}):'')].filter(Boolean).join(' · ');
+  const ver=u.prov==='password'&&!u.verified?`<div class="li"><span class="w"><b>${$t('Bevestig je e-mail')}</b></span><button class="btn small" data-act="acctVerify">${$t('Mail opnieuw')}</button></div>`:'';
+  return `<div class="card"><div style="margin-bottom:6px">${sech('tblue',I.user,$t('Account'))}</div><div class="list">
+    <div class="li"><span class="w"><b>${esc(u.email||$t('Ingelogd'))}</b><span>${sub}</span></span><button class="btn small" data-act="acctLogout">${$t('Uitloggen')}</button></div>${ver}
+    <div class="li"><span class="w"><b>${$t('Account verwijderen')}</b></span><button class="btn small warn" data-act="acctDel">${$t('Verwijderen')}</button></div></div></div>`;
 }
 function acctDelModal(){
   const n=state.rides.filter(r=>!r.sim).length,u=syncInfo.user||{},M=ui.modal;
-  const how=u.prov==='password'?`<div><label class="f" for="d-pw">Wachtwoord</label><input type="password" id="d-pw" autocomplete="current-password"></div>`
-    :`<p class="small muted">Je logt nog één keer in met ${PROV[u.prov]||'je account'} om het te bevestigen.</p>`;
-  return `<div class="veil" data-act="veil"><div class="modal narrow stack" role="dialog" aria-modal="true" aria-label="Account verwijderen">
-    <h2>Account verwijderen?</h2>
-    <p>Je account, je schema${n?` en ${ritTxt(n)}`:''} worden verwijderd, online en op dit apparaat. Dit kun je niet terugdraaien.</p>
+  const how=u.prov==='password'?`<div><label class="f" for="d-pw">${$t('Wachtwoord')}</label><input type="password" id="d-pw" autocomplete="current-password"></div>`
+    :`<p class="small muted">${$t('Je logt nog één keer in met {wie} om het te bevestigen.',{wie:PROV[u.prov]||$t('je account')})}</p>`;
+  return `<div class="veil" data-act="veil"><div class="modal narrow stack" role="dialog" aria-modal="true" aria-label="${$t('Account verwijderen')}">
+    <h2>${$t('Account verwijderen?')}</h2>
+    <p>${n?$t('Je account, je schema en {ritten} worden verwijderd, online en op dit apparaat. Dit kun je niet terugdraaien.',{ritten:ritTxt(n)}):$t('Je account en je schema worden verwijderd, online en op dit apparaat. Dit kun je niet terugdraaien.')}</p>
     ${how}${M.err?`<p class="lerr" role="alert">${esc(M.err)}</p>`:''}
-    <div class="row"><button class="btn danger" data-act="acctDelGo"${M.busy?' disabled':''}>${M.busy?'Bezig met verwijderen':'Verwijderen'}</button><button class="btn" data-act="backup">Eerst een back-up</button><button class="btn" data-act="closeModal">Annuleren</button></div></div></div>`;
+    <div class="row"><button class="btn danger" data-act="acctDelGo"${M.busy?' disabled':''}>${M.busy?$t('Bezig met verwijderen'):$t('Verwijderen')}</button><button class="btn" data-act="backup">${$t('Eerst een back-up')}</button><button class="btn" data-act="closeModal">${$t('Annuleren')}</button></div></div></div>`;
 }
 /* dit apparaat leeg: na uitloggen of verwijderen */
 async function acctClearDevice(){
@@ -166,7 +166,7 @@ async function acctClearDevice(){
 async function acctLogout(){
   if(!fb||!syncInfo.user)return;
   /* eerst alles online, anders gaat er iets verloren */
-  try{await syncPush()}catch(e){return toast('Niet alles staat online. Probeer het opnieuw met verbinding.')}
+  try{await syncPush()}catch(e){return toast($t('Niet alles staat online. Probeer het opnieuw met verbinding.'))}
   await acctClearDevice();
   await fb.U.signOut(fb.auth).catch(()=>{});
   syncInfo.user=null;acct.mode='';acct.err='';render();window.scrollTo(0,0);
@@ -188,13 +188,13 @@ async function acctDelGo(){
   let token=null,appleCode='';
   /* eerst opnieuw bevestigen; de pop-up moet direct na de tik komen */
   try{
-    if(prov==='password'){const pw=(document.getElementById('d-pw')||{}).value||'';if(!pw){M.err='Vul je wachtwoord in.';return render()}
+    if(prov==='password'){const pw=(document.getElementById('d-pw')||{}).value||'';if(!pw){M.err=$t('Vul je wachtwoord in.');return render()}
       await U.reauthenticateWithCredential(u,U.EmailAuthProvider.credential(u.email,pw))}
-    else if(NATIVE&&!acctCan(prov)){M.err=`Inloggen met ${PROV[prov]||'dit account'} kan niet in deze versie van de app. Verwijder je account via de website.`;return render()}
+    else if(NATIVE&&!acctCan(prov)){M.err=$t('Inloggen met {p} kan niet in deze versie van de app. Verwijder je account via de website.',{p:PROV[prov]||$t('dit account')});return render()}
     else if(NATIVE){const n=await acctNatCred(fb,prov);await U.reauthenticateWithCredential(u,n.cred);appleCode=n.code}
     else{const r=await U.reauthenticateWithPopup(u,acctProvider(fb,prov));
       if(prov==='apple.com'){const c=U.OAuthProvider.credentialFromResult(r);token=c&&c.accessToken}}
-  }catch(e){if(!acctSilent(e)&&!acctNatCancel(e)){M.err=e&&e.code&&String(e.code).startsWith('auth/')?acctErr(e):'Bevestigen lukte niet. Probeer het opnieuw.';render()}return}
+  }catch(e){if(!acctSilent(e)&&!acctNatCancel(e)){M.err=e&&e.code&&String(e.code).startsWith('auth/')?acctErr(e):$t('Bevestigen lukte niet. Probeer het opnieuw.');render()}return}
   M.busy=true;render();
   try{
     await acctWipeOnline(u.uid);
@@ -204,7 +204,7 @@ async function acctDelGo(){
     await U.deleteUser(u);
   }catch(e){M.busy=false;M.err=acctErr(e);return render()}
   await acctClearDevice();syncInfo.user=null;acct.mode='';render();window.scrollTo(0,0);
-  toast('Je account is verwijderd.');
+  toast($t('Je account is verwijderd.'));
 }
 
 const ACCT_ACTIONS={
@@ -213,7 +213,7 @@ const ACCT_ACTIONS={
   acctMode(d){acct.mode=d.m||'';acct.err='';acct.note='';acctRender();const el=document.getElementById('l-mail');if(el&&!el.value)el.focus()},
   acctRetry(){acct.err='';acctFb().then(f=>{if(f)render()})},
   acctLogout(){acctLogout()},
-  acctVerify(){const u=fb&&fb.auth.currentUser;if(u)fb.U.sendEmailVerification(u).then(()=>toast('Er staat een nieuwe link in je mail.'),e=>toast(acctErr(e)))},
+  acctVerify(){const u=fb&&fb.auth.currentUser;if(u)fb.U.sendEmailVerification(u).then(()=>toast($t('Er staat een nieuwe link in je mail.')),e=>toast(acctErr(e)))},
   acctDel(){ui.modal={kind:'acctDel'};render()},
   acctDelGo(){acctDelGo()}
 };

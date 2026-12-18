@@ -37,8 +37,8 @@ function rideChart(r,rec){
     <span class="yl" style="top:${yP(maxP*.92)/3}%">${Math.round(maxP*.92)} W</span>`}
     ${ticks}<span class="cur"></span><span class="tip"></span>
   </div>
-  <div class="legend">${r.noPower?'':'<span><i style="background:var(--ink)"></i>Vermogen</span><span><i style="background:var(--muted);opacity:.5;height:9px"></i>Doelvermogen</span>'}${hv.length?'<span><i style="background:var(--hr)"></i>Hartslag</span>':''}${ui.showCad?'<span><i style="background:var(--z2)"></i>Cadans</span>':''}
-    <button class="btn small" data-act="toggleCad" style="padding:4px 10px">${ui.showCad?'Cadans verbergen':'Cadans tonen'}</button></div>`;
+  <div class="legend">${r.noPower?'':`<span><i style="background:var(--ink)"></i>${$t('Vermogen')}</span><span><i style="background:var(--muted);opacity:.5;height:9px"></i>${$t('Doelvermogen')}</span>`}${hv.length?`<span><i style="background:var(--hr)"></i>${$t('Hartslag')}</span>`:''}${ui.showCad?`<span><i style="background:var(--z2)"></i>${$t('Cadans')}</span>`:''}
+    <button class="btn small" data-act="toggleCad" style="padding:4px 10px">${ui.showCad?$t('Cadans verbergen'):$t('Cadans tonen')}</button></div>`;
 }
 /* door een grafiek schuiven: at(f) geeft bij een plek (0 tot 1) waar het streepje komt en wat er in de balk staat */
 function scrubOn(c,at){

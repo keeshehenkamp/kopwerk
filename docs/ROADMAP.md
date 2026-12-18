@@ -1,6 +1,6 @@
 # Kopwerk naar de App Store
 
-Stand: 17 december 2026. Dit is het werkplan om Kopwerk van een persoonlijke webapp naar een betaalde app in de App Store te brengen, en het bedrijfje eromheen op te zetten. Elke taak staat bij één van vier sporen en is gemarkeerd:
+Stand: 18 december 2026. Dit is het werkplan om Kopwerk van een persoonlijke webapp naar een betaalde app in de App Store te brengen, en het bedrijfje eromheen op te zetten. Elke taak staat bij één van vier sporen en is gemarkeerd:
 
 - **[Claude]**: kan Claude in een thread doen (code, teksten, ontwerp, onderzoek).
 - **[Kees]**: moet Kees zelf doen (accounts, betalen, ondertekenen, inschrijven, beslissen).
@@ -18,7 +18,7 @@ Wat een App Store-lancering bij de start (17-11-2026) tegenhield; de stand per p
 4. **Inloggen en privacy voldoen nog niet aan Apple.** Wie Google-login aanbiedt, moet ook Inloggen met Apple (of gelijkwaardig) aanbieden (4.8). Een account moet in de app te verwijderen zijn (5.1.1). Hartslag is een gezondheidsgegeven: daar is uitdrukkelijke toestemming en een privacybeleid voor nodig. *Deels: account verwijderen en inloggen met Apple en Google zijn er, op het web en in de iOS-app (PR #20; in de app nog in te stellen en te testen, zie `docs/ios-inloggen.md`); privacymanifest is er; privacybeleid en toestemming volgen.*
 5. **Niet offline.** three.js komt van een CDN, de lettertypes van Google Fonts, en er is geen service worker. In een app moet alles meegeleverd worden (ook netter voor de AVG). *Grotendeels opgelost (04-12-2026): three.js, Firebase, MapLibre en de lettertypes staan in `lib/`. Alleen de kaarttegels van OpenFreeMap komen nog van internet. Een service worker voor de webversie volgt.*
 6. **Geen verdienmodel in de code.** Geen abonnement, geen proefperiode, geen betaalscherm.
-7. **Kleine losse eindjes.** Strava staat uit (`CONFIG.strava: null`), en dan geldt Strava's API-limiet (nieuwe apps eerst één atleet, daarna aanvragen). `docs/onderbouwing.md` staat nu in de repo. De app is alleen in het Nederlands.
+7. **Kleine losse eindjes.** Strava staat uit (`CONFIG.strava: null`), en dan geldt Strava's API-limiet (nieuwe apps eerst één atleet, daarna aanvragen). `docs/onderbouwing.md` staat nu in de repo. De app is in het Nederlands, Engels en Spaans (zie spoor 1).
 
 ## Besloten
 
@@ -46,7 +46,7 @@ Wat een App Store-lancering bij de start (17-11-2026) tegenhield; de stand per p
 - [Kees] Google in de app aanzetten: iOS-app toevoegen in Firebase en het CLIENT_ID doorgeven (5 minuten, stappen in `docs/ios-inloggen.md`).
 - [Kees] Op de iPhone testen: inloggen met Google, account verwijderen, tekstgrootte (Instellingen, Weergave, Tekstgrootte) en VoiceOver op Home en het rijscherm.
 
-**Grondige update (04-12-2026)**: eerst de webversie in Chrome helemaal laten werken, daarna pas iets aan de iOS-app. Deel 1 (alles nalopen in Chrome, controles bij elke PR) en deel 2 (meeleveren, fouten opvangen) in één PR, ✓ samengevoegd 17-12-2026 (PR #16). Deel 3 (17-12-2026, PR #20): Capacitor 9 (iOS 16 of nieuwer, start via SwiftUI, Capacitor wordt uit `node_modules` meegebouwd), privacymanifest (`PrivacyInfo.xcprivacy`), inloggen met Apple en Google in de app, en toegankelijkheid (contrast van de oranje knoppen in donker, namen voor VoiceOver met een vaste controle in `tools/app-test`, de app zoomt mee met de tekstgrootte van iOS tot 120%). Ook opgelost: de eigen plugins (Gezondheid) werden in de app niet aangemeld, omdat de app niet via `MainViewController` startte. Let op: Capacitor 9 vraagt Xcode 27, en dat draait alleen op een Mac met Apple-chip (M1 of nieuwer) met macOS 26.6 of nieuwer. Vanaf april 2027 eist Apple dat ook voor elke upload naar de App Store.
+**Grondige update (04-12-2026)**: eerst de webversie in Chrome helemaal laten werken, daarna pas iets aan de iOS-app. Deel 1 (alles nalopen in Chrome, controles bij elke PR) en deel 2 (meeleveren, fouten opvangen) in één PR, ✓ samengevoegd 17-12-2026 (PR #16). Deel 3 (PR #20, ✓ samengevoegd 18-12-2026): Capacitor 9 (iOS 16 of nieuwer, start via SwiftUI, Capacitor wordt uit `node_modules` meegebouwd), privacymanifest (`PrivacyInfo.xcprivacy`), inloggen met Apple en Google in de app, en toegankelijkheid (contrast van de oranje knoppen in donker, namen voor VoiceOver met een vaste controle in `tools/app-test`, de app zoomt mee met de tekstgrootte van iOS tot 120%). Ook opgelost: de eigen plugins (Gezondheid) werden in de app niet aangemeld, omdat de app niet via `MainViewController` startte. Let op: Capacitor 9 vraagt Xcode 27, en dat draait alleen op een Mac met Apple-chip (M1 of nieuwer) met macOS 26.6 of nieuwer. Vanaf april 2027 eist Apple dat ook voor elke upload naar de App Store.
 
 **Fase B: klaar voor vreemden**
 
@@ -63,6 +63,9 @@ Wat een App Store-lancering bij de start (17-11-2026) tegenhield; de stand per p
 - [samen] ✓ Voorstellen 2, 5 en 6 uit `docs/onderbouwing.md` doorgevoerd op 04-12-2026 (besluit Kees): het FTP-doel stijgt pas bij 10 W voorsprong, een korte duurrit blijft staan, en een hoge hartslag alleen maakt niets lichter (de melding bij de rit blijft). Elk met een controle in `tools/planner-test/checks.js`.
 - [Claude] ✓ Hartslag: de lijn komt alleen uit trainerritten, contactloze waarden en geschat Strava-vermogen tellen niet mee (PR #18, samengevoegd 17-12-2026).
 - [Claude] ✓ De app-test zocht Vrij rijden op Vandaag, waar die knop alleen op een rustdag staat; hij zoekt nu in Trainingen (PR #19).
+- [Claude] ✓ Meerdere talen: Nederlands, Engels en Spaans (besluit Kees, 17-12-2026). De app volgt de taal van het apparaat (onbekende taal: Engels), en in Profiel kies je zelf. iOS kent de drie talen, ook de toestemmingsvragen, zodat de App Store ze toont. ✓ Samengevoegd 18-12-2026 (PR #21), samen met PR #20; ook de nieuwe teksten voor inloggen in de iOS-app zijn vertaald. Een volgende taal is een woordenboek erbij.
+- [Kees] De Engelse en Spaanse teksten (door Claude vertaald) laten nalezen door iemand die de taal als moedertaal spreekt, vóór de lancering.
+- [Claude] App Store-listing, screenshots, privacybeleid en voorwaarden ook in het Engels en Spaans.
 
 - [Claude] ✓ Eigen trainingen maken, bewaren, aanpassen en rijden in Trainingen (PR #10, samengevoegd 02-12-2026). Later te overwegen: een eigen training op een dag in het schema zetten.
 
@@ -73,7 +76,6 @@ Wat een App Store-lancering bij de start (17-11-2026) tegenhield; de stand per p
 
 **Later (na de lancering)**
 
-- [Claude] Engelse versie (de Nederlandse markt is klein; Engels vergroot het bereik flink).
 - [Claude] Android in de Play Store (op Android werkt Web Bluetooth al; met Capacitor is het vooral inpakken).
 - [Claude] Ritten naar Apple Gezondheid schrijven (lezen kan al); Apple Watch als hartslagmeter.
 - [Claude] ✓ Strava-koppeling twee kanten op, voor website en iPhone-app (PR #12, samengevoegd 02-12-2026). Staat pas aan na de stap hieronder.

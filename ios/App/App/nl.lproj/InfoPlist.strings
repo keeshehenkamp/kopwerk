@@ -1,0 +1,4 @@
+/* Teksten van de toestemmingsvragen in iOS. Gelijk houden met Info.plist. */
+"NSBluetoothAlwaysUsageDescription" = "Kopwerk verbindt via Bluetooth met je smart trainer en hartslagmeter om je training aan te sturen en te meten.";
+"NSHealthShareUsageDescription" = "Kopwerk leest je fietsritten uit Gezondheid (duur, afstand, hartslag, vermogen en cadans), zodat je ze kunt importeren en je schema erop wordt bijgestuurd.";
+"NSHealthUpdateUsageDescription" = "Kopwerk zet niets in Gezondheid zonder dat je dat zelf aanzet.";

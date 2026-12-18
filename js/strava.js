@@ -39,18 +39,18 @@ async function stravaCallback(){
 }
 async function stravaFinish(q){
   let n=null;try{n=localStorage.getItem('kw-strava-state');localStorage.removeItem('kw-strava-state')}catch(e){}
-  if(q.get('error')||!/activity:read/.test(q.get('scope')||''))return toast('Strava is niet gekoppeld. Geef toegang tot je activiteiten om ritten op te halen.');
-  if(!n||q.get('state')!==n)return toast('Koppelen met Strava lukte niet. Probeer het opnieuw.');
+  if(q.get('error')||!/activity:read/.test(q.get('scope')||''))return toast($t('Strava is niet gekoppeld. Geef toegang tot je activiteiten om ritten op te halen.'));
+  if(!n||q.get('state')!==n)return toast($t('Koppelen met Strava lukte niet. Probeer het opnieuw.'));
   try{
     const t=await stravaTokenCall({code:q.get('code')});
     state.strava={write:/activity:write/.test(q.get('scope')||''),access:t.access_token,refresh:t.refresh_token,exp:t.expires_at,name:t.athlete?[t.athlete.firstname,t.athlete.lastname].filter(Boolean).join(' '):'',since:Math.floor(Date.now()/1000)-60*86400};
-    save();render();toast('Strava is gekoppeld. Je ritten van de laatste twee maanden worden opgehaald.');
+    save();render();toast($t('Strava is gekoppeld. Je ritten van de laatste twee maanden worden opgehaald.'));
     stravaFetch(true);
-  }catch(e){toast('Koppelen met Strava lukte niet. Probeer het opnieuw.')}
+  }catch(e){toast($t('Koppelen met Strava lukte niet. Probeer het opnieuw.'))}
 }
 /* ontkoppelen: ook bij Strava de toegang intrekken; lukt dat niet (geen verbinding), dan toch hier los */
 function stravaOff(){
-  const s=state.strava;delete state.strava;save();render();toast('Strava is ontkoppeld.');
+  const s=state.strava;delete state.strava;save();render();toast($t('Strava is ontkoppeld.'));
   if(s&&s.access&&stravaReady())fetch(CONFIG.strava.worker+'/revoke',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:s.access})}).catch(()=>{});
 }
 async function stravaToken(){
@@ -85,8 +85,8 @@ async function stravaFetch(manual){
       if(!res.hasP){const IF=EFFORT[1][0];ride.IF=IF;ride.tss=Math.round(ride.dur/3600*IF*IF*100);ride.noPower=true;ride.best={};ride.zones=[0,0,0,0,0,0,0]}
       if(res.rec&&res.rec.p&&res.rec.p.some(x=>x>0))matchPlan(ride,res.rec);markRecords(ride);state.rides.push(ride);await idb.put('s:'+id,res.rec);n++;
     }
-    if(n)toast(`${n} ${n===1?'rit':'ritten'} van Strava opgehaald.`);else if(manual)toast('Geen nieuwe ritten op Strava.');
-  }catch(e){if(manual)toast('Ophalen van Strava lukte niet. Probeer het later opnieuw.')}
+    if(n)toast($t('{ritten} van Strava opgehaald.',{ritten:ritTxt(n)}));else if(manual)toast($t('Geen nieuwe ritten op Strava.'));
+  }catch(e){if(manual)toast($t('Ophalen van Strava lukte niet. Probeer het later opnieuw.'))}
   state.strava.checked=Date.now();save();stravaBusy=false;if(!P)render();
 }
 
@@ -114,9 +114,9 @@ async function stravaPush(ride,rec){
     f.append('data_type','tcx');f.append('trainer','1');f.append('name',ride.name||'Kopwerk');f.append('external_id',ext);
     const r=await fetch(CONFIG.strava.worker+'/upload',{method:'POST',headers:{Authorization:'Bearer '+await stravaToken()},body:f});
     const u=await r.json().catch(()=>({}));if(!r.ok||!u.id)throw new Error('upload');
-    ride.up={id:u.id,ext};save(false);toast('Rit staat ook op Strava.');
+    ride.up={id:u.id,ext};save(false);toast($t('Rit staat ook op Strava.'));
     stravaUpCheck(ride,[4e3,15e3,6e4]);
-  }catch(e){toast('Naar Strava sturen lukte niet. Hij gaat mee met de volgende rit.');ride.upRetry=1;save(false)}
+  }catch(e){toast($t('Naar Strava sturen lukte niet. Hij gaat mee met de volgende rit.'));ride.upRetry=1;save(false)}
 }
 /* Strava verwerkt een upload in een paar seconden tot een minuut: daarna staat de activiteit-id klaar */
 async function stravaUpCheck(ride,waits){

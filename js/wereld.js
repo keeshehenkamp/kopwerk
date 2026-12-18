@@ -32,9 +32,9 @@ const gameResult=g=>g&&g.on&&g.stars.length?{pts:g.pts,stars:g.stars.reduce((a,b
 
 /* ---------- productdemo: twee minuten langs alle landschappen ---------- */
 function demoWorkout(){
-  const segs=[S(150,.5,.65,'Warming-up','warmup'),S(120,.75,null,'Tempo','steady'),S(150,1.0,null,'Klim op drempel','work'),S(60,.55,null,'Herstel','rest'),
-    S(110,1.12,null,'Bergop, lage cadans','work',70),S(50,.5,null,'Herstel','rest'),S(30,1.45,null,'Sprint naar de finish','work',105),S(100,.5,null,'Uitrijden','cooldown')];
-  const sec=segs.reduce((x,s)=>x+s.d,0);return {id:'demo',type:'demo',name:'Kopwerk demo',desc:'',segs,sec,minutes:Math.round(sec/60),IF:.8,tss:0,lvl:null};
+  const segs=[S(150,.5,.65,$t('Warming-up'),'warmup'),S(120,.75,null,$t('Tempo'),'steady'),S(150,1.0,null,$t('Klim op drempel'),'work'),S(60,.55,null,$t('Herstel'),'rest'),
+    S(110,1.12,null,$t('Bergop, lage cadans'),'work',70),S(50,.5,null,$t('Herstel'),'rest'),S(30,1.45,null,$t('Sprint naar de finish'),'work',105),S(100,.5,null,$t('Uitrijden'),'cooldown')];
+  const sec=segs.reduce((x,s)=>x+s.d,0);return {id:'demo',type:'demo',name:$t('Kopwerk demo'),desc:'',segs,sec,minutes:Math.round(sec/60),IF:.8,tss:0,lvl:null};
 }
 function startDemo(){setView3d(true);openPlayer(demoWorkout())}
 /* ---------- route ---------- */
@@ -763,11 +763,11 @@ function shirtSVG(o){
     <g clip-path="url(#${id})"><rect width="44" height="40" fill="${o.base}"/>${pat}<rect x="0" y="0" width="44" height="3" fill="${o.acc}"/></g></svg>`;
 }
 function kitHTML(){
-  const p=kitPick(),sw=(k,list)=>list.map(v=>`<button class="kitsw${p[k]===v?' on':''}" data-act="kitSet" data-k="${k}" data-v="${v}" style="background:${v}" aria-label="${k==='skin'?'Huidskleur':'Haarkleur'} ${v}" aria-pressed="${p[k]===v}"></button>`).join('');
+  const p=kitPick(),sw=(k,list)=>list.map(v=>`<button class="kitsw${p[k]===v?' on':''}" data-act="kitSet" data-k="${k}" data-v="${v}" style="background:${v}" aria-label="${k==='skin'?$t('Huidskleur'):$t('Haarkleur')} ${v}" aria-pressed="${p[k]===v}"></button>`).join('');
   return `<div class="zkit stack">
-    <div class="kitrow"><span>Outfit</span><div class="kitout">${OUTFITS.map(o=>`<button class="kito${p.o===o.id?' on':''}" data-act="kitSet" data-k="o" data-v="${o.id}" aria-pressed="${p.o===o.id}">${shirtSVG(o)}<span>${o.name}</span></button>`).join('')}</div></div>
-    <div class="kitrow"><span>Huidskleur</span><div>${sw('skin',KIT_OPT.skin)}</div></div>
-    <div class="kitrow"><span>Haar</span><div>${sw('hair',KIT_OPT.hair)}</div></div>
+    <div class="kitrow"><span>${$t('Outfit')}</span><div class="kitout">${OUTFITS.map(o=>`<button class="kito${p.o===o.id?' on':''}" data-act="kitSet" data-k="o" data-v="${o.id}" aria-pressed="${p.o===o.id}">${shirtSVG(o)}<span>${o.name}</span></button>`).join('')}</div></div>
+    <div class="kitrow"><span>${$t('Huidskleur')}</span><div>${sw('skin',KIT_OPT.skin)}</div></div>
+    <div class="kitrow"><span>${$t('Haar')}</span><div>${sw('hair',KIT_OPT.hair)}</div></div>
   </div>`;
 }
 /* matrix voor een buis van a naar b */
@@ -908,7 +908,7 @@ function worldFail(tok,e){
   const cur=W===tok;worldDrop(tok);if(!cur)return;
   W=null;setView3d(false);
   const why=String(e&&e.message||e||'').slice(0,80);
-  toast(`3D lukt niet op dit toestel${why?` (${why})`:''}. Verder met cijfers.`);
+  toast($t('3D lukt niet op dit toestel{why}. Verder met cijfers.',{why:why?` (${why})`:''}));
   if(P)renderPlayer();
 }
 /* alles van een (half) geladen wereld vrijgeven; mag vaker worden aangeroepen */
@@ -1809,10 +1809,10 @@ function drawProfile(d){
   const len=m=>m>=1000?nl((m/1000).toFixed(1))+' km':Math.round(m/10)*10+' m',pc=g=>nl((Math.round(g*2)/2).toFixed(1))+'%';
   const lab=document.getElementById('p-proft');if(lab){
     const gNu=(roadAt(C,d+25).y-roadAt(C,d-25).y)/50*100,cl=climbAt(C,d);let t='';
-    if(cl&&cl.a<=d)t=`klim ${len(cl.b-cl.a)} · nog ${len(cl.b-d)}`;
-    else if(cl&&cl.a-d<1500)t=`klim over ${len(cl.a-d)} · ${len(cl.b-cl.a)} · gem. ${pc(cl.g)}`;
+    if(cl&&cl.a<=d)t=$t('klim {a} · nog {b}',{a:len(cl.b-cl.a),b:len(cl.b-d)});
+    else if(cl&&cl.a-d<1500)t=$t('klim over {a} · {b} · gem. {g}',{a:len(cl.a-d),b:len(cl.b-cl.a),g:pc(cl.g)});
     else{let e1=-1;for(let dd=d;dd<d+3000;dd+=20){if((roadAt(C,dd+20).y-roadAt(C,dd).y)/20*100<-1.5)e1=dd+20;else if(dd-Math.max(e1,d)>60)break}
-      if(e1>d+40&&roadAt(C,d).y-roadAt(C,e1).y>3)t=`afdaling nog ${len(e1-d)}`}
+      if(e1>d+40&&roadAt(C,d).y-roadAt(C,e1).y>3)t=$t('afdaling nog {a}',{a:len(e1-d)})}
     const h=`<b>${pc(gNu)}</b>${t?`<i>${t}</i>`:''}`;if(lab.innerHTML!==h)lab.innerHTML=h}
 }
 /* De klimmen van een ronde, elk als geheel: een klim loopt door tot de top, ook als er een vlak stuk of een korte afdaling

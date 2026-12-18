@@ -100,7 +100,7 @@ function importedRide(r,id){
   else matchPlan(ride,r.rec);
   return ride;
 }
-const EFFORT=[[.55,'Rustig, praattempo'],[.68,'Gemiddeld, stevig doorgereden'],[.8,'Zwaar, veel tempo of klimmen'],[.9,'Zeer zwaar, koers of alles gegeven']];
+const EFFORT=[[.55,$t('Rustig, praattempo')],[.68,$t('Gemiddeld, stevig doorgereden')],[.8,$t('Zwaar, veel tempo of klimmen')],[.9,$t('Zeer zwaar, koers of alles gegeven')]];
 
 /* ================= export ================= */
 function toZwo(wo){
@@ -140,12 +140,12 @@ function zip(files){
 /* ================= downloads ================= */
 let toastT=0;
 /* Een melding onderin. Staat undoArm klaar (de stand van voor de actie, zie acties.js), dan krijgt de melding
-   een knop 'Ongedaan maken' en blijft ze langer staan. Is er daarna nog iets veranderd, dan kan het niet meer. */
+   een knop $t('Ongedaan maken') en blijft ze langer staan. Is er daarna nog iets veranderd, dan kan het niet meer. */
 let undoArm=null;
 function toast(msg){let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}
   const before=undoArm;undoArm=null;t.textContent=msg;
-  if(before){const after=JSON.stringify(state),u=document.createElement('button');u.className='tundo';u.textContent='Ongedaan maken';
-    u.onclick=()=>{if(JSON.stringify(state)!==after)return toast('Ongedaan maken kan niet meer.');state=JSON.parse(before);save();render();toast('Teruggezet.')};t.appendChild(u)}
+  if(before){const after=JSON.stringify(state),u=document.createElement('button');u.className='tundo';u.textContent=$t('Ongedaan maken');
+    u.onclick=()=>{if(JSON.stringify(state)!==after)return toast($t('Ongedaan maken kan niet meer.'));state=JSON.parse(before);save();render();toast($t('Teruggezet.'))};t.appendChild(u)}
   t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},before?8000:3800)}
 function saveFile(filename,data){
   const blob=data instanceof Blob?data:new Blob([data]);

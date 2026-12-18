@@ -192,7 +192,7 @@ function matchFeel(r){
     r.cmp={t:wo.type,name:wo.name,sec:wo.sec,feel:true};r.planned=wo.sec;
   }
   const c=r.cmp,s=feelScore(c.t,r.dur,c.sec,r.rpe),ok=s>=75;
-  c.score=s;r.score=s;r.type=ok?c.t:'buiten';r.name=ok?c.name:'Buitenrit';r.outdoor=true;
+  c.score=s;r.score=s;r.type=ok?c.t:'buiten';r.name=ok?c.name:$t('Buitenrit');r.outdoor=true;
 }
 /* Jouw eigen lijn: belasting per uur bij elk gevoelscijfer, uit je ritten met vermogen. Pas vanaf vijf ritten met drie verschillende cijfers;
    anders de algemene tabel. Duur maal gevoel volgt de belasting goed (Haddad 2017, Vermeire 2023), de ijking is eigen afleiding. Snelheid telt niet mee: wind en zog overheersen. */
@@ -230,7 +230,7 @@ function planDiff(a,r){
     const x=a[k],y=b[k];
     if(!x&&!y)continue;
     if(x&&y&&x.y===y.y&&x.m===y.m&&Math.abs(x.t-y.t)<3)continue;
-    out.push({iso:k,from:x?x.n:'Rust',to:y?y.n:'Rust',m:y?y.m:0,dir:(y?y.t:0)>(x?x.t:0)?1:-1});
+    out.push({iso:k,from:x?x.n:$t('Rust'),to:y?y.n:$t('Rust'),m:y?y.m:0,dir:(y?y.t:0)>(x?x.t:0)?1:-1});
   }
   return out;
 }
@@ -347,62 +347,62 @@ function longJump(min,k,st){
 function verdict(r,ftp){
   const out=[];
   if(isFtpTest(r.type)){
-    if(r.sim){out.push('Dit was een demo. Een FTP volgt alleen uit een test die je echt op de trainer rijdt.');return out}
+    if(r.sim){out.push($t('Dit was een demo. Een FTP volgt alleen uit een test die je echt op de trainer rijdt.'));return out}
     const e=ftpEstimate(r);
     if(r.type==='test20'){
-      out.push(e?`Je beste 20 minuten waren ${r.best[1200]} W. Daaruit volgt een FTP van ${e} W, marge ±${ftpMargin(e)} W.`:'De test was te kort. Je moet de twintig minuten uitrijden.');
-      if(r.std){if(e&&!r.ftpSet&&Math.abs(e-(r.ftp||ftp))<5)out.push('Verschil kleiner dan 5 W: je FTP blijft staan.')}else if(r.cal)out.push(Math.round(r.cal*100)===75?'Je eigen verhouding is ook 75% van je beste minuut.':`Je ramptest rekent nu met ${Math.round(r.cal*100)}% van je beste minuut in plaats van 75%.`);else if(e)out.push('Te ver onder je ramptest om je verhouding op te baseren.');
+      out.push(e?$t('Je beste 20 minuten waren {b} W. Daaruit volgt een FTP van {f} W, marge ±{m} W.',{b:r.best[1200],f:e,m:ftpMargin(e)}):$t('De test was te kort. Je moet de twintig minuten uitrijden.'));
+      if(r.std){if(e&&!r.ftpSet&&Math.abs(e-(r.ftp||ftp))<5)out.push($t('Verschil kleiner dan 5 W: je FTP blijft staan.'))}else if(r.cal)out.push(Math.round(r.cal*100)===75?$t('Je eigen verhouding is ook 75% van je beste minuut.'):$t('Je ramptest rekent nu met {p}% van je beste minuut in plaats van 75%.',{p:Math.round(r.cal*100)}));else if(e)out.push($t('Te ver onder je ramptest om je verhouding op te baseren.'));
       return out;
     }
-    out.push(e?`Je beste minuut was ${r.best[60]} W. Daaruit volgt een FTP van ${e} W, marge ±${ftpMargin(e)} W.`:'De test was te kort om een FTP uit af te leiden. Rijd door tot je de cadans echt niet meer vasthoudt.');
-    if(e&&!r.ftpSet&&Math.abs(e-(r.ftp||ftp))<5)out.push('Verschil kleiner dan 5 W: je FTP blijft staan.');
+    out.push(e?$t('Je beste minuut was {b} W. Daaruit volgt een FTP van {f} W, marge ±{m} W.',{b:r.best[60],f:e,m:ftpMargin(e)}):$t('De test was te kort om een FTP uit af te leiden. Rijd door tot je de cadans echt niet meer vasthoudt.'));
+    if(e&&!r.ftpSet&&Math.abs(e-(r.ftp||ftp))<5)out.push($t('Verschil kleiner dan 5 W: je FTP blijft staan.'));
     return out;
   }
   /* zonder vermogen: vergeleken op tijd en gevoel */
   if(r.cmp&&r.cmp.feel){
     const c=r.cmp,e=rpeExp(c.t),off=r.rpe-e,short=r.dur<c.sec*.85;
-    out.push(r.score>=75?`Telt als ${c.name}.`:`Telt niet als ${c.name}: ${short?'te kort':off>0?'zwaarder dan bedoeld':'lichter dan bedoeld'}.`);
-    out.push(`${Math.round(r.dur/60)} van ${Math.round(c.sec/60)} min · gevoel ${r.rpe}, verwacht ${e}`);
+    out.push(r.score>=75?$t('Telt als {naam}.',{naam:$td(c.name)}):$t('Telt niet als {naam}: {waarom}.',{naam:$td(c.name),waarom:short?$t('te kort'):off>0?$t('zwaarder dan bedoeld'):$t('lichter dan bedoeld')}));
+    out.push($t('{m} van {n} min · gevoel {g}, verwacht {e}',{m:Math.round(r.dur/60),n:Math.round(c.sec/60),g:r.rpe,e}));
     return out;
   }
   /* buiten gereden en vergeleken met de training van die dag */
   if(r.cmp){
-    const c=r.cmp,w=c.n?`${c.hit} van ${c.n} ${c.n===1?'blok':'blokken'} gehaald`:c.score>=75?'lang genoeg en rustig genoeg':'te kort of te hard voor een rustige rit';
-    out.push(`Vergeleken met ${c.name}: ${w}.`);
-    if(TYPES[r.type]){if(r.rpe!=null&&r.lvl&&LADDER[r.type]){const st=progStep(r);out.push(st<0?'Volgende keer iets lichter.':st===0?'Volgende keer even zwaar.':'Volgende keer zwaarder.')}}
-    else if(r.as)out.push(`Deze rit telt als ${TYPES[r.as].name.toLowerCase()}. De training zelf komt later terug als dat past.`);
+    const c=r.cmp,w=c.n?(c.n===1?$t('{h} van 1 blok gehaald',{h:c.hit}):$t('{h} van {n} blokken gehaald',{h:c.hit,n:c.n})):c.score>=75?$t('lang genoeg en rustig genoeg'):$t('te kort of te hard voor een rustige rit');
+    out.push($t('Vergeleken met {naam}: {w}.',{naam:$td(c.name),w}));
+    if(TYPES[r.type]){if(r.rpe!=null&&r.lvl&&LADDER[r.type]){const st=progStep(r);out.push(st<0?$t('Volgende keer iets lichter.'):st===0?$t('Volgende keer even zwaar.'):$t('Volgende keer zwaarder.'))}}
+    else if(r.as)out.push($t('Deze rit telt als {naam}. De training zelf komt later terug als dat past.',{naam:TYPES[r.as].name.toLowerCase()}));
     return out;
   }
-  if(r.type==='vrij'){out.push(r.dist>200?`Vrij gereden: ${nl((r.dist/1000).toFixed(1))} km in ${clock(r.dur)}, gemiddeld ${r.avgP} W.`:`Vrij gereden: ${clock(r.dur)}, gemiddeld ${r.avgP} W.`);return out}
-  if(r.type==='hardlopen'&&r.dist){const L=runLoad(r.dist/1000,r.dur/60);out.push(`${L.pace} per km, ${nl(L.kmh.toFixed(1))} km/u.`,`${r.instead?`In plaats van ${r.instead}. `:''}Telt mee in je vermoeidheid, niet in je FTP.`);return out}
-  if(r.manual||r.noPower){out.push(r.type==='buiten'?(r.ownLine?'Belasting geschat uit tijd en gevoel, geijkt op je trainerritten.':'Belasting geschat uit tijd en gevoel.'):'Telt mee in je vermoeidheid, niet in je FTP.');if(r.instead)out.push(`In plaats van ${r.instead}.`);return out}
+  if(r.type==='vrij'){out.push(r.dist>200?$t('Vrij gereden: {km} km in {t}, gemiddeld {w} W.',{km:nl((r.dist/1000).toFixed(1)),t:clock(r.dur),w:r.avgP}):$t('Vrij gereden: {t}, gemiddeld {w} W.',{t:clock(r.dur),w:r.avgP}));return out}
+  if(r.type==='hardlopen'&&r.dist){const L=runLoad(r.dist/1000,r.dur/60);out.push($t('{p} per km, {v} km/u.',{p:L.pace,v:nl(L.kmh.toFixed(1))}),(r.instead?$t('In plaats van {naam}.',{naam:$td(r.instead)})+' ':'')+$t('Telt mee in je vermoeidheid, niet in je FTP.'));return out}
+  if(r.manual||r.noPower){out.push(r.type==='buiten'?(r.ownLine?$t('Belasting geschat uit tijd en gevoel, geijkt op je trainerritten.'):$t('Belasting geschat uit tijd en gevoel.')):$t('Telt mee in je vermoeidheid, niet in je FTP.'));if(r.instead)out.push($t('In plaats van {naam}.',{naam:$td(r.instead)}));return out}
   const done=r.dur/Math.max(1,r.planned);
-  if(r.score!=null)out.push(r.score>=90?'Strak uitgevoerd.':r.score>=75?'Grotendeels volgens plan.':done<.9?'Eerder gestopt, dus de training telt maar gedeeltelijk mee.':'Het doelvermogen was vandaag te hoog gegrepen.');
+  if(r.score!=null)out.push(r.score>=90?$t('Strak uitgevoerd.'):r.score>=75?$t('Grotendeels volgens plan.'):done<.9?$t('Eerder gestopt, dus de training telt maar gedeeltelijk mee.'):$t('Het doelvermogen was vandaag te hoog gegrepen.'));
   if(r.rpe!=null&&!r.sim){
-    if(r.lvl&&LADDER[r.type]){const st=progStep(r);out.push(st<0?'Volgende keer iets lichter.':st===0?'Volgende keer even zwaar.':st<1?'Volgende keer iets zwaarder.':'Volgende keer zwaarder.')}
-    else if((r.type==='herstel'||r.type==='duur')&&r.rpe>rpeExp(r.type))out.push('Volgende keer rustiger, het doel is hier juist rustig blijven.');
+    if(r.lvl&&LADDER[r.type]){const st=progStep(r);out.push(st<0?$t('Volgende keer iets lichter.'):st===0?$t('Volgende keer even zwaar.'):st<1?$t('Volgende keer iets zwaarder.'):$t('Volgende keer zwaarder.'))}
+    else if((r.type==='herstel'||r.type==='duur')&&r.rpe>rpeExp(r.type))out.push($t('Volgende keer rustiger, het doel is hier juist rustig blijven.'));
   }
-  if(rpeHeavy(r))out.push('Zwaarder dan verwacht: je volgende zware training wordt iets lichter.');
-  else if(r.hrOff>=6&&!r.sim)out.push('Hartslag hoger dan normaal. Voelt het ook zwaar, dan wordt je volgende zware training iets lichter.');
-  if(r.hrOff<=-6&&!r.sim)out.push('Hartslag lager dan normaal: hetzelfde werk kost je minder.');
+  if(rpeHeavy(r))out.push($t('Zwaarder dan verwacht: je volgende zware training wordt iets lichter.'));
+  else if(r.hrOff>=6&&!r.sim)out.push($t('Hartslag hoger dan normaal. Voelt het ook zwaar, dan wordt je volgende zware training iets lichter.'));
+  if(r.hrOff<=-6&&!r.sim)out.push($t('Hartslag lager dan normaal: hetzelfde werk kost je minder.'));
   const e=ftpEstimate(r);
-  if(e>=ftp+5)out.push(`Deze rit wijst op een FTP van ongeveer ${e} W.`);
-  const lj=!r.sim&&longJump(r.dur/60,r.date,state);if(lj)out.push(`Veel langer dan je langste rit van de afgelopen 30 dagen (${durTxt(lj)}). Neem de dag erna rustig.`);
+  if(e>=ftp+5)out.push($t('Deze rit wijst op een FTP van ongeveer {w} W.',{w:e}));
+  const lj=!r.sim&&longJump(r.dur/60,r.date,state);if(lj)out.push($t('Veel langer dan je langste rit van de afgelopen 30 dagen ({t}). Neem de dag erna rustig.',{t:durTxt(lj)}));
   return out;
 }
 /* de uitleg achter de conclusie: onder Meer cijfers */
 function verdictMore(r){
   const out=[];if(r.sim||r.manual||isFtpTest(r.type)||r.type==='vrij')return out;
   const m=r.miss,done=r.dur/Math.max(1,r.planned);
-  if(m&&m.n)out.push(`In ${m.n} van de ${m.N} ${m.N===1?'blok':'blokken'} zat je meer dan 6% ${m.low*2>=m.n?'onder':'boven'} het doel.`);
-  if(done<.95)out.push(`Je reed ${Math.round(r.dur/60)} van de ${Math.round(r.planned/60)} geplande minuten.`);
+  if(m&&m.n){const o={n:m.n,N:m.N};out.push(m.low*2>=m.n?(m.N===1?$t('In {n} van de 1 blok zat je meer dan 6% onder het doel.',o):$t('In {n} van de {N} blokken zat je meer dan 6% onder het doel.',o)):(m.N===1?$t('In {n} van de 1 blok zat je meer dan 6% boven het doel.',o):$t('In {n} van de {N} blokken zat je meer dan 6% boven het doel.',o)))}
+  if(done<.95)out.push($t('Je reed {m} van de {n} geplande minuten.',{m:Math.round(r.dur/60),n:Math.round(r.planned/60)}));
   if(r.decoup!=null){
-    if(r.decoup>5)out.push(`In de tweede helft leverde je ${nl(r.decoup)}% minder vermogen per hartslag dan in de eerste. Dat wijst op vermoeidheid, warmte of te weinig drinken.`);
-    else if(r.decoup>-5)out.push('Je hartslag bleef in verhouding tot je vermogen stabiel.');
+    if(r.decoup>5)out.push($t('In de tweede helft leverde je {p}% minder vermogen per hartslag dan in de eerste. Dat wijst op vermoeidheid, warmte of te weinig drinken.',{p:nl(r.decoup)}));
+    else if(r.decoup>-5)out.push($t('Je hartslag bleef in verhouding tot je vermogen stabiel.'));
   }
   if(r.hrOff!=null){
-    if(r.hrOff>=6)out.push(`Je hartslag lag gemiddeld ${r.hrOff} slagen hoger dan normaal bij dit vermogen. Warmte, weinig slaap, stress of een opkomende verkoudheid kunnen meespelen.`);
-    else if(r.hrOff<=-6)out.push(`Je hartslag lag gemiddeld ${-r.hrOff} slagen lager dan normaal bij dit vermogen.`);
+    if(r.hrOff>=6)out.push($t('Je hartslag lag gemiddeld {n} slagen hoger dan normaal bij dit vermogen. Warmte, weinig slaap, stress of een opkomende verkoudheid kunnen meespelen.',{n:r.hrOff}));
+    else if(r.hrOff<=-6)out.push($t('Je hartslag lag gemiddeld {n} slagen lager dan normaal bij dit vermogen.',{n:-r.hrOff}));
   }
   return out;
 }
@@ -412,7 +412,7 @@ function records(rides){
   for(const r of rides){if(r.sim||!r.best)continue;for(const[w]of BESTS){const v=r.best[w]||0;if(v&&(!out[w]||v>out[w].w))out[w]={w:v,date:r.date,id:r.id}}}
   return out;
 }
-const HZN=['Z1 herstel','Z2 duur','Z3 tempo','Z4 drempel','Z5 maximaal'];
+const HZN=[$t('Z1 herstel'),$t('Z2 duur'),$t('Z3 tempo'),$t('Z4 drempel'),$t('Z5 maximaal')];
 function hrZones(hr,max){
   const z=[0,0,0,0,0];
   for(const h of hr){if(!h)continue;const f=h/max;z[f<.6?0:f<.7?1:f<.8?2:f<.9?3:4]++}

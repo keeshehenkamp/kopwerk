@@ -15,7 +15,7 @@ async function fbInit(){
   const app=A.initializeApp(CONFIG.firebase);
   /* in de iOS-app geen pop-ups of doorverwijzingen: getAuth laadt daarvoor een verborgen venster dat in de app blijft hangen */
   fb={U,F,auth:NATIVE?U.initializeAuth(app,{persistence:U.indexedDBLocalPersistence}):U.getAuth(app),db:F.getFirestore(app)};
-  fb.auth.languageCode='nl';
+  fb.auth.languageCode=LANG;
   /* terug van een doorverwijzing (als de pop-up geblokkeerd was): alleen een fout tonen, het inloggen zelf meldt onAuthStateChanged */
   if(!NATIVE)U.getRedirectResult(fb.auth).catch(e=>{if(typeof acctErr==='function'){acct.err=acctErr(e);if(!P)render()}});
   U.onAuthStateChanged(fb.auth,u=>{
@@ -54,7 +54,7 @@ async function syncPull(){
     if(JSON.stringify(state)!==before){saveLocal();if(!P)render()}
     await syncPush();
     syncInfo.err='';
-  }catch(e){syncInfo.err='Synchroniseren lukte niet.'}
+  }catch(e){syncInfo.err=$t('Synchroniseren lukte niet.')}
   syncInfo.busy=false;syncInfo.at=Date.now();
   /* na de eerste keer ophalen weet de app of je al een schema had (zie acctGate) */
   const first=!syncInfo.pulled;syncInfo.pulled=true;
