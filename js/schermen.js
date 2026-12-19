@@ -7,55 +7,59 @@ const watts=f=>Math.round(f*state.profile.ftp);
 const rideName=r=>$td(r.name);
 const rideOn=k=>{const l=state.rides.filter(r=>r.date===k&&!r.sim&&r.type!=='vrij');return l.length?l[l.length-1]:null};
 const weekSum=p=>{let m=0,t=0;for(const d of p.days)if(d.wo){m+=d.wo.minutes;t+=d.wo.tss}return{m,t}};
-const logo='<svg width="26" height="20" viewBox="0 0 26 20" aria-hidden="true"><rect x="0" y="12" width="5" height="8" rx="1" fill="var(--z2)"/><rect x="7" y="7" width="5" height="13" rx="1" fill="var(--z3)"/><rect x="14" y="0" width="5" height="20" rx="1" fill="var(--z5)"/><rect x="21" y="9" width="5" height="11" rx="1" fill="var(--z1)"/></svg>';
-/* één iconenset: Lucide (lucide.dev, ISC-licentie). Lijnen van 2 px in de kleur van de tekst. */
-const ic=p=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+/* logo: de Kop-K, een schuine K met een pijl naar voren (december 2026). Oranje accent, zwart of wit eromheen via currentColor */
+const logo='<svg class="logo" width="26" height="26" viewBox="0 0 100 100" aria-hidden="true"><g transform="skewX(-10) translate(9 0)" fill="var(--acc-fill,#FF5000)"><rect x="20" y="20" width="17" height="60"/><polygon points="42,50 66,20 86,20 62,50 86,80 66,80"/></g></svg>';
+/* eigen iconen van Kopwerk: 24x24, lijn 2.2 met rechte uiteinden en scherpe hoeken (geen Lucide meer) */
+const ic=p=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="butt" stroke-linejoin="miter" aria-hidden="true">${p}</svg>`;
+/* oude ronde stijl, alleen nog voor de gezichtjes en het wolkje die verdwijnen */
+const icr=p=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const I={
-  l:ic('<path d="m15 18-6-6 6-6"/>'),r:ic('<path d="m9 18 6-6-6-6"/>'),
-  up:ic('<path d="m18 15-6-6-6 6"/>'),down:ic('<path d="m6 9 6 6 6-6"/>'),
-  x:ic('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'),calplus:ic('<path d="M8 2v4"/><path d="M16 2v4"/><path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8"/><path d="M3 10h18"/><path d="M16 19h6"/><path d="M19 16v6"/>'),check:ic('<path d="M20 6 9 17l-5-5"/>'),
-  clock:ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
-  zap:ic('<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>'),
-  route:ic('<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>'),
-  target:ic('<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>'),
-  play:ic('<polygon points="6 3 20 12 6 21 6 3" fill="currentColor"/>'),
-  swap:ic('<path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/>'),
-  ban:ic('<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>'),
-  upload:ic('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>'),
-  pencil:ic('<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>'),
-  run:ic('<path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/>'),
-  gym:ic('<path d="M14.4 14.4 9.6 9.6"/><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"/><path d="m21.5 21.5-1.4-1.4"/><path d="M3.9 3.9 2.5 2.5"/><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"/>'),
-  other:ic('<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>'),
-  plus:ic('<path d="M5 12h14"/><path d="M12 5v14"/>'),
-  filter:ic('<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>'),
-  flag:ic('<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/>'),
-  link:ic('<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>'),
-  data:ic('<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/>'),
-  sun:ic('<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>'),
-  smile:ic('<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/>'),
-  meh:ic('<circle cx="12" cy="12" r="10"/><line x1="8" x2="16" y1="15" y2="15"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/>'),
-  frown:ic('<circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/>'),
-  say:ic('<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>'),
-  aup:ic('<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>'),adown:ic('<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>'),
-  done:ic('<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/>'),
-  heart:ic('<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>'),
-  user:ic('<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>')
+  l:ic('<path d="M15 5 8 12l7 7"/>'),r:ic('<path d="M9 5l7 7-7 7"/>'),
+  up:ic('<path d="M5 15l7-7 7 7"/>'),down:ic('<path d="M5 9l7 7 7-7"/>'),
+  x:ic('<path d="M6 6l12 12M18 6 6 18"/>'),
+  calplus:ic('<path d="M21 12V4.5H3v16h9"/><path d="M3 9h18"/><path d="M18 14v7M14.5 17.5h7"/>'),
+  clock:ic('<circle cx="12" cy="13.5" r="7.5"/><path d="M12 6V3M9.5 3h5M12 13.5l3.2-3.2M18.5 6.5l1.5-1.5"/>'),
+  zap:ic('<path d="M13.5 2.5 5 14h6l-1 7.5L19 10h-6z"/>'),
+  route:ic('<circle cx="5.5" cy="18.5" r="2.5"/><path d="M8 18.5h8.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H21"/><path d="M18.5 2v5"/>'),
+  target:ic('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 11v2" stroke-width="2.6"/>'),
+  play:ic('<path d="M7 4v16l13-8z" fill="currentColor"/>'),
+  swap:ic('<path d="M3 8h16M15 4l4 4-4 4"/><path d="M21 16H5M9 12l-4 4 4 4"/>'),
+  ban:ic('<path d="M6 6l12 12M18 6 6 18"/>'),
+  upload:ic('<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 15v5.5h16V15"/>'),
+  pencil:ic('<path d="M4 20l1-4.5L16 4.5 19.5 8 8.5 19z"/><path d="M13.5 7l3.5 3.5"/>'),
+  run:ic('<path d="M2.5 17.5V12l5-1 3-4 3.5 2.5c1.5 2.5 5 3.5 7 5v3z"/><path d="M2.5 20.5h19"/><path d="M9.5 11.5l1.5 1.5M12 10l1.5 1.5"/>'),
+  gym:ic('<path d="M7.5 12h9"/><path d="M4.5 7.5h3v9h-3zM16.5 7.5h3v9h-3z"/><path d="M2 10v4M22 10v4"/>'),
+  other:ic('<path d="M2 12h4l2.5-6 4 12 2.5-6H22"/>'),
+  plus:ic('<path d="M5 12h14M12 5v14"/>'),
+  filter:ic('<path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/>'),
+  flag:ic('<path d="M5 22V3"/><path d="M5 3.5h14v10H5z"/><path d="M5 8.5h14M12 3.5v10M8.5 3.5v5M15.5 3.5v5M8.5 8.5v5M15.5 8.5v5" stroke-width="1.2"/>'),
+  link:ic('<path d="M10 13.5a4.5 4.5 0 0 0 6.4.4l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.5 1.5"/><path d="M14 10.5a4.5 4.5 0 0 0-6.4-.4l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.5-1.5"/>'),
+  data:ic('<ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>'),
+  sun:ic('<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>'),
+  smile:icr('<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/>'),
+  meh:ic('<circle cx="12" cy="12" r="9"/><path d="M8 15.5h8M9 8.5v2.5M15 8.5v2.5"/>'),
+  frown:icr('<circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/>'),
+  say:icr('<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>'),
+  aup:ic('<path d="M12 20V5M6 11l6-6 6 6"/>'),adown:ic('<path d="M12 4v15M6 13l6 6 6-6"/>'),
+  done:ic('<path d="M4 12.5 9.5 18 20 6"/>'),
+  heart:ic('<path d="M12 20.5S3 15 3 9a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 6-9 11.5-9 11.5z"/><path d="M6 12h3l1.5-2.5 2.5 5 1.5-2.5H18"/>'),
+  user:ic('<circle cx="12" cy="7.5" r="3.5"/><path d="M4.5 21v-1.5a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5V21"/>')
 };
 /* cijfer of feit met een icoon ervoor */
 const iv=(i,t)=>`<span class="iv">${i}${t}</span>`;
 /* kop van een onderdeel: icoon en titel in de kleur van dat onderdeel */
 const sech=(c,i,t,h='h2')=>`<${h} class="sech ${c}">${i}${t}</${h}>`;
+/* tabs: zon boven de weg, weekschema, intervalblokken, klim met vlag, helm */
 const ICON={
-  vandaag:ic('<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
-  schema:ic('<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>'),
-  ritten:ic('<path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/>'),
-  lib:ic('<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>'),
-  profiel:ic('<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>')
+  vandaag:ic('<path d="M2 11h5.2M16.8 11H22"/><path d="M7.5 11a4.5 4.5 0 0 1 9 0"/><path d="M4 21 9.5 14M20 21l-5.5-7"/><path d="M12 15.5v1.8M12 19.3V21"/>'),
+  schema:ic('<rect x="3" y="4.5" width="18" height="16"/><path d="M3 9h18"/><path d="M7.5 18v-3M12 18v-6M16.5 18v-4"/>'),
+  lib:ic('<path d="M2.5 20h19"/><path d="M3.5 20v-5h3.5v-6h3v6h3V5.5h3V15h5v5"/>'),
+  ritten:ic('<path d="M2 20.5 8 13l3 3 6-9.5 5 14z"/><path d="M17 6.5V2l4 1.6-4 1.6"/>'),
+  profiel:ic('<path d="M2.5 16.5 4 12c1.5-4.2 5-6.5 10-6.5 4.6 0 7.5 2.8 7.5 6.5v2.6c0 1-.8 1.9-1.9 1.9z"/><path d="M8.5 8.5l2.5 3.3M13.5 6.5l1.5 4.2M18 7.3l.6 3.6"/><path d="M15 16.5l-2 4"/>')
 };
 /* vijf tabs: Trainingen heeft een eigen plek; Prestaties is een onderdeel van Voortgang (wissel bovenaan dat scherm) */
 const TABS=[['vandaag',$t('Home')],['kalender',$t('Kalender')],['lib',$t('Trainingen')],['voortgang',$t('Voortgang')],['profiel',$t('Profiel')]];
 ICON.kalender=ICON.schema;ICON.voortgang=ICON.ritten;
-ICON.lib=ic('<circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/>');
 /* wissel tussen de twee schermen onder de tab Voortgang */
 const vtabs=()=>`<div class="vtabs" role="group" aria-label="${$t('Onderdeel')}">${[['voortgang',$t('Fitheid')],['prestaties',$t('Prestaties')]].map(([v,t])=>`<button data-act="nav" data-v="${v}" aria-pressed="${ui.view===v}">${t}</button>`).join('')}</div>`;
 const TAB_OF={ride:'kalender',schema:'kalender',ritten:'kalender',prestaties:'voortgang',analyse:'voortgang',settings:'profiel'};
