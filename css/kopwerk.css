@@ -531,10 +531,6 @@ div.f{font-size:13.5px;color:var(--muted);margin-bottom:6px}
 }
 
 /* wissel tussen onderdelen van één tab (Voortgang: Fitheid en Prestaties) */
-.vtabs{display:inline-flex;gap:2px;background:var(--sunk);border-radius:10px;padding:3px}
-.vtabs button{border:0;background:none;border-radius:8px;padding:7px 14px;font-size:14.5px;font-weight:500;color:var(--muted);transition:background-color .15s,color .15s}
-.vtabs button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.14)}
-@media (pointer:coarse){.vtabs button{padding:10px 16px}}
 /* filter in de trainingenbibliotheek */
 .libbar{display:flex;align-items:center;gap:12px;margin:0 0 12px}
 .libfil{display:grid;gap:14px;margin:0 0 18px}
@@ -717,7 +713,6 @@ h2.sech{font-size:26px}h3.sech{font-size:21px;line-height:1.15}
 .btn{font-weight:600;border-color:var(--hover)}.btn:hover{border-color:var(--ink)}
 .btn.lab{justify-content:center}.btn.lab .ic{width:17px;height:17px}.btn.ink{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .btn.pri{font-weight:700}
-.vtabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg);box-shadow:none;font-weight:600}
 .tabs button{color:var(--muted)}.tabs button[aria-current="page"] svg{stroke-width:2.6}
 @media (min-width:960px){.tabs button[aria-current="page"]{background:var(--acc-soft);color:var(--ink);font-weight:600}.tabs button[aria-current="page"] svg{color:var(--acc)}.side{border-right-width:2px}}
 .iv{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.iv .ic{width:15px;height:15px;opacity:.85}
@@ -914,3 +909,7 @@ select,input[type=number],input[type=text],input[type=date],input[type=password]
 .feel .btn{background:var(--sunk);padding:9px 8px}
 .feel .btn .ic{display:none}
 .tabs button[aria-current="page"]{color:var(--ink)}.tabs button[aria-current="page"] svg{color:var(--acc)}
+/* de week in het kort bovenaan Deze week */
+.wksum{margin:0 2px 12px}.wksum .prog{margin:6px 0 6px}.wksum .why{margin-top:4px}
+.coachl{margin-top:2px;font-weight:500}
+.recs{margin-top:10px}.recs .wkh{flex-wrap:wrap;gap:8px}

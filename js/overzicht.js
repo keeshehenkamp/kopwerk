@@ -97,7 +97,7 @@ function kalenderView(){
       return [`<button data-act="openDay" data-iso="${d.iso}">${calWhen(d.date)}<span class="dot" style="background:var(--z${woZone(d.wo)})"></span><span class="w"><b>${esc(d.wo.name)}</b><span>${durTxt(d.wo.minutes)}</span></span><span class="r">${d.wo.tss} TSS</span></button>`]});
     const open=ui.calEdit===k;
     return `<div class="wkh">${sech(k===iso(mon)?'tblue':'tpurple',ICON.schema,title)}${edit?`<button class="ibtn${open?' on':''}" data-act="calEdit" data-k="${k}" aria-pressed="${open}" aria-label="${$t('Tijd per dag')}, ${title.toLowerCase()}" title="${$t('Tijd per dag')}">${ICO.tijd}</button>`:''}</div>
-      ${open?`<div class="card" style="margin-bottom:8px">${availEditor(k)}</div>`:''}
+      ${k===iso(mon)?weekSummary(today):''}${open?`<div class="card" style="margin-bottom:8px">${availEditor(k)}</div>`:''}
       <div class="card tl">${rows.length?`<div class="list">${rows.join('')}</div>`:`<p class="muted" style="padding:10px 0">${$t('Geen trainingen.')}</p>`}</div>`};
   /* geweest: alleen wat je echt deed, per week ingeklapt; een tik op de week klapt hem open */
   const weeks=new Map();
@@ -121,10 +121,10 @@ function kalenderView(){
 
 /* ---------- Prestaties: vermogenscurve, vermogen na werk en records ---------- */
 const PERIODS=[[42,$t('6 weken')],[91,$t('3 maanden')],[365,$t('1 jaar')],[0,$t('Alles')]];
-function prestatiesView(){
-  if(!state.setup)return setupView();
-  const head=`<div class="head"><div><h1>${$t('Prestaties')}</h1></div>${vtabs()}</div>`,real=state.rides.filter(r=>!r.sim);
-  if(!real.length)return `${head}<div class="card"><p class="muted">${$t('Nog geen ritten.')}</p></div>`;
+/* records: onderaan Voortgang, in dezelfde lijst (geen tabbladen) */
+function recordsHTML(){
+  const real=state.rides.filter(r=>!r.sim);
+  if(!real.length)return '';
   const per=ui.perf??91,cut=per?iso(addDays(new Date(),-per)):'',sel=real.filter(r=>!cut||r.date>=cut);
   const chips=`<div class="seg plain" role="group" aria-label="${$t('Periode')}">${PERIODS.map(([v,t])=>`<button class="btn small" data-act="perf" data-p="${v}" aria-pressed="${v===per}">${t}</button>`).join('')}</div>`;
   /* word je sterker? je beste 1, 5 en 20 minuten met wat dat per kilo is, en het verschil met de periode ervoor */
@@ -137,11 +137,7 @@ function prestatiesView(){
   /* de langste drie: daar zit de vooruitgang die telt */
   const prs=[...best.values()].sort((a,b)=>b.x.d-a.x.d).slice(0,3).reverse();
   const prHTML=prs.length?`<div class="prnew">${I.flag}<span><b>${prs.length>1?$t('Nieuwe records'):$t('Nieuw record')}</b> ${prs.map(({x,r})=>`<button class="link" data-act="openRide" data-id="${r.id}">${x.t} ${x.w} W <em>+${x.w-x.old}</em></button>`).join(' · ')}</span></div>`:'';
-  /* wat je reed in deze periode: afstand, hoogtemeters, tijd en ritten (alleen fietsen) */
-  const bike=sel.filter(r=>r.type!=='hardlopen'&&(!r.manual||r.type==='buiten'));
-  const km=Math.round(bike.reduce((a,r)=>a+(r.dist||0),0)/1000),hm=bike.reduce((a,r)=>a+(r.elev||0),0),uur=Math.round(bike.reduce((a,r)=>a+r.dur,0)/3600);
-  const tot=bike.length?`<div class="nrow sm tots">${[[km.toLocaleString(LOCALE),'km'],[Math.round(hm).toLocaleString(LOCALE),$t('hoogtemeters')],[uur,$t('uur')],[bike.length,bike.length===1?$t('rit'):$t('ritten')]].map(([v,k])=>`<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>`:'';
-  return `${head}<div class="stack">${chips}${prHTML}<div class="nrow prow">${nums}</div>${tot}${curveChart(now,prev,per)}${monthTable(real)}</div>`;
+  return `<div class="recs"><div class="wkh"><h2 class="sech">${$t('Records')}</h2>${chips}</div><div class="stack">${prHTML}<div class="nrow prow">${nums}</div>${curveChart(now,prev,per)}${monthTable(real)}</div></div>`;
 }
 /* per maand en per jaar: ritten, km, hoogtemeters en uren, nieuwste eerst, als één doorlopende lijst (alleen fietsen) */
 function monthTable(real){
@@ -177,7 +173,7 @@ function curveChart(now,prev,per){
 /* ---------- Voortgang: fitheid, vermoeidheid, vorm, eFTP en niveau door de tijd ---------- */
 function voortgangView(){
   if(!state.setup)return setupView();
-  const today=new Date(),head=`<div class="head"><div><h1>${$t('Voortgang')}</h1></div>${vtabs()}</div>`;
+  const today=new Date(),head=`<div class="head"><div><h1>${$t('Voortgang')}</h1></div></div>`;
   if(!state.rides.some(r=>!r.sim))return `${head}<div class="card"><p class="muted">${$t('Nog geen ritten.')}</p></div>`;
   const path=fitnessPath(today,horizonDays(today)),f=path.now;
   const pc=progressCard()||{ftpCard:''};
@@ -188,7 +184,7 @@ function voortgangView(){
   for(let w=7;w>=0;w--){const m=addDays(mon,-7*w),s=iso(m),en=iso(addDays(m,6));
     const done=state.rides.filter(r=>!r.sim&&r.date>=s&&r.date<=en).reduce((a,r)=>a+r.tss,0),pl=s>=state.planStart?weekSum(planWeek(state,m)).t:0;
     mx=Math.max(mx,done,pl);bars.push({m,done,pl})}
-  const load=`<div class="card"><div style="margin-bottom:14px">${sech('tgreen',I.zap,$t('Belasting per week'),'h3')}</div><div class="bars">${bars.map(b=>`<div class="b"><span class="num">${b.done||''}</span><div class="col" style="height:${Math.max(2,Math.max(b.pl,b.done)/mx*100)}%${b.pl?'':';border-color:transparent'}"><i style="height:${Math.round(b.done/Math.max(1,Math.max(b.pl,b.done))*100)}%"></i></div><span>${$t('wk {n}',{n:weekNo(b.m)})}</span></div>`).join('')}</div>
+  const load=`<div class="card"><div style="margin-bottom:14px"><h3 class="sech">${$t('Belasting per week')}</h3></div><div class="bars">${bars.map(b=>`<div class="b"><span class="num">${b.done||''}</span><div class="col" style="height:${Math.max(2,Math.max(b.pl,b.done)/mx*100)}%${b.pl?'':';border-color:transparent'}"><i style="height:${Math.round(b.done/Math.max(1,Math.max(b.pl,b.done))*100)}%"></i></div><span>${$t('wk {n}',{n:weekNo(b.m)})}</span></div>`).join('')}</div>
     <div class="legend"><span><i style="background:var(--t-green)"></i>${$t('Gereden')}</span><span><i class="box"></i>${$t('Gepland')}</span></div></div>`;
-  return `${head}<div class="stack"><div class="cols">${pc.ftpCard}${fit}</div>${load}</div>`;
+  return `${head}<div class="stack"><div class="cols">${pc.ftpCard}${fit}</div>${load}${recordsHTML()}</div>`;
 }
