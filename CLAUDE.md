@@ -10,11 +10,11 @@ Elk scherm moet in één blik te lezen zijn. Loop deze lijst na vóór je een sc
 2. **Cijfers voorop, weinig tekst.** Geen uitlegzinnen als het cijfer of de kop genoeg zegt. Koppen zijn kort ("Wisselen", niet "Andere training, zelfde idee").
 3. **Geen vakken om cijfers.** Geen kaders, tegels of gekleurde zijbalkjes. Scheiden doe je met ruimte. Een kaart alleen waar hij echt iets bij elkaar houdt.
 4. **Eén geheel.** Bij elkaar horende getallen staan dicht bij elkaar op één lijn, de uitleg direct onder het cijfer ("watt · doel 155"). Geen losse labels ver boven het getal.
-5. **Veel contrast, kleur klein.** Cijfers en koppen zijn zwart (in donker wit). Kleur staat alleen in kleine accenten: een blokje bij het label, een icoon, een stip, lijnen en balken in grafieken. Gebruik de tinten van het logo en de zones (`--z*`, `--acc`), geen eigen gemengde tinten. Vast per onderdeel: FTP en records oranjerood, fitheid blauw, vermoeidheid paars, goed en gereden groen. Op het rijscherm blijft groen, oranje of rood voor "zit ik goed", samen met een pijl de kant op die je moet.
+5. **Veel contrast, kleur klein.** Cijfers en koppen zijn zwart (in donker wit). Kleur staat alleen in kleine accenten: een blokje bij het label, een stip, lijnen en balken in grafieken. Gebruik de tinten van het logo en de zones (`--z*`, `--acc`), geen eigen gemengde tinten. Vast per onderdeel: FTP en records oranjerood, fitheid blauw, vermoeidheid paars, goed en gereden groen. Op het rijscherm blijft groen, oranje of rood voor "zit ik goed", samen met een pijl de kant op die je moet.
 6. **Bijzaken klein.** Hartslag, snelheid en afstand zijn leuk om te zien, niet belangrijk. Gebruik een icoontje waar dat een woord kan vervangen (`I`, Lucide). Uitleg alleen achter uitklappen, en dan alleen als het echt iets toevoegt.
 7. **Een hoofdknop per scherm.** Andere acties zijn rustig of klein.
 8. **Scrollen in plaats van tikken.** Geen pijltjes voor weken of maanden als een doorlopende lijst ook kan.
-9. **Geen gegenereerde look.** Geen standaard kaartjes-met-randje-en-grijze-zin. Huisstijl Koers: Barlow Condensed voor koppen en cijfers, Inter voor tekst, oranjerood (`--acc`) als accent.
+9. **Geen gegenereerde look.** Geen standaard kaartjes-met-randje-en-grijze-zin, geen standaardkleuren van Tailwind of shadcn (zinkgrijs, green-700 en zo), geen Inter, geen rijen van gelijke omlijnde knoppen, geen icoon voor een kop, geen smileys. Huisstijl Koers: Barlow Condensed voor koppen en cijfers, Barlow voor tekst, fel koersoranje (`--acc-fill`) met zwarte tekst erop (`--on-acc`) als accent. Vlakken scheiden zich door hun tint, niet door een rand; knoppen zijn gevuld, niet omlijnd. Kies kleuren uit de tokens bovenin `css/kopwerk.css`, nooit een eigen grijs.
 
 ## Coach en planning
 

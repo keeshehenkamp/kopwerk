@@ -32,9 +32,7 @@ const I={
   link:ic('<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>'),
   data:ic('<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/>'),
   sun:ic('<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>'),
-  smile:ic('<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/>'),
   meh:ic('<circle cx="12" cy="12" r="10"/><line x1="8" x2="16" y1="15" y2="15"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/>'),
-  frown:ic('<circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/>'),
   say:ic('<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>'),
   aup:ic('<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>'),adown:ic('<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>'),
   done:ic('<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/>'),
@@ -205,7 +203,7 @@ function feelHTML(plan,today,H){
   const k=iso(today),d=plan.days.find(x=>x.iso===k);
   if(H||!d||!d.wo||d.event||realOn(k)||(state.missed||{})[k])return '';
   const v=(state.feel||{})[k];
-  return `<div class="feel" role="group" aria-label="${$t('Hoe voel je je vandaag')}">${[['goed',$t('Goed'),I.smile],['moe',$t('Moe'),I.meh],['slecht',$t('Slecht'),I.frown]].map(([x,t,i])=>`<button class="btn small lab fe-${x}" data-act="feel" data-v="${x}" aria-pressed="${v===x}">${i}${t}</button>`).join('')}</div>${v==='moe'?`<div class="feel zin" role="group" aria-label="${$t('Zin om te trainen')}"><span class="small muted">${$t('Zin om te trainen?')}</span>${[['ja',$t('Ja'),'goed'],['nee',$t('Nee'),'moe']].map(([x,t,c])=>`<button class="btn small fe-${c}" data-act="zin" data-v="${x}" aria-pressed="${(state.zin||{})[k]===x}">${t}</button>`).join('')}</div>`:''}`;
+  return `<div class="feel" role="group" aria-label="${$t('Hoe voel je je vandaag')}">${[['goed',$t('Goed')],['moe',$t('Moe')],['slecht',$t('Slecht')]].map(([x,t])=>`<button class="btn small lab fe-${x}" data-act="feel" data-v="${x}" aria-pressed="${v===x}">${t}</button>`).join('')}</div>${v==='moe'?`<div class="feel zin" role="group" aria-label="${$t('Zin om te trainen')}"><span class="small muted">${$t('Zin om te trainen?')}</span>${[['ja',$t('Ja'),'goed'],['nee',$t('Nee'),'moe']].map(([x,t,c])=>`<button class="btn small fe-${c}" data-act="zin" data-v="${x}" aria-pressed="${(state.zin||{})[k]===x}">${t}</button>`).join('')}</div>`:''}`;
 }
 /* de coach zegt één ding tegelijk: wat hij zag en wat er daardoor verandert; meer tijd vragen doet hij zelden */
 function coachLine(plan,today,rd){

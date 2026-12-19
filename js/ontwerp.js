@@ -1092,9 +1092,9 @@ function dzGeos(){
 function dzKmSign(name,rest,pct,alt){
   const TH=T3,g=new TH.Group();
   const tex=canvasTex(160,256,(c,w,h)=>{c.fillStyle='#f4f2ec';c.fillRect(0,0,w,h);c.fillStyle='#f2c230';c.fillRect(0,0,w,64);c.fillStyle='#1b1b1b';c.textAlign='center';c.textBaseline='middle';
-    c.font='800 17px Inter, system-ui, sans-serif';const words=name.toUpperCase().split(' ');c.fillText(words.slice(0,2).join(' '),w/2,22);c.fillText(words.slice(2).join(' '),w/2,44);
-    c.font='700 18px Inter, system-ui, sans-serif';c.fillText('Sommet',w/2,92);c.font='900 54px Inter, system-ui, sans-serif';c.fillText(rest,w/2,140);c.font='700 18px Inter, system-ui, sans-serif';c.fillText('km',w/2,176);
-    c.fillStyle='#d62828';c.fillRect(18,196,w-36,30);c.fillStyle='#fff';c.font='800 20px Inter, system-ui, sans-serif';c.fillText(pct+' %',w/2,212);c.fillStyle='#555';c.font='600 14px Inter, system-ui, sans-serif';c.fillText('alt. '+alt+' m',w/2,242)});
+    c.font='800 17px Barlow, system-ui, sans-serif';const words=name.toUpperCase().split(' ');c.fillText(words.slice(0,2).join(' '),w/2,22);c.fillText(words.slice(2).join(' '),w/2,44);
+    c.font='700 18px Barlow, system-ui, sans-serif';c.fillText('Sommet',w/2,92);c.font='900 54px Barlow, system-ui, sans-serif';c.fillText(rest,w/2,140);c.font='700 18px Barlow, system-ui, sans-serif';c.fillText('km',w/2,176);
+    c.fillStyle='#d62828';c.fillRect(18,196,w-36,30);c.fillStyle='#fff';c.font='800 20px Barlow, system-ui, sans-serif';c.fillText(pct+' %',w/2,212);c.fillStyle='#555';c.font='600 14px Barlow, system-ui, sans-serif';c.fillText('alt. '+alt+' m',w/2,242)});
   const body=new TH.Mesh(new TH.BoxGeometry(.5,1.05,.22),[0,0,0,0,0,0].map((_,i)=>i===4?new TH.MeshLambertMaterial({map:tex}):new TH.MeshLambertMaterial({color:'#f4f2ec'})));body.position.y=.53;body.castShadow=true;g.add(body);
   return g;
 }
@@ -1102,7 +1102,7 @@ function dzKmSign(name,rest,pct,alt){
 function dzClimbSign(name,len,pct){
   const TH=T3,g=new TH.Group(),post=new TH.Mesh(new TH.CylinderGeometry(.05,.05,2.4,6),new TH.MeshLambertMaterial({color:'#9aa0a6'}));post.position.y=1.2;g.add(post);
   const tex=canvasTex(256,160,(c,w,h)=>{c.fillStyle='#ffffff';c.fillRect(0,0,w,h);c.strokeStyle='#1d4f9c';c.lineWidth=8;c.strokeRect(5,5,w-10,h-10);c.fillStyle='#16191f';c.textAlign='center';c.textBaseline='middle';
-    c.font='800 38px Inter, system-ui, sans-serif';c.fillText(name,w/2,52);c.font='700 30px Inter, system-ui, sans-serif';c.fillText(`${nl((len/1000).toFixed(1))} km · ${nl(pct.toFixed(1))}%`,w/2,108)});
+    c.font='800 38px Barlow, system-ui, sans-serif';c.fillText(name,w/2,52);c.font='700 30px Barlow, system-ui, sans-serif';c.fillText(`${nl((len/1000).toFixed(1))} km · ${nl(pct.toFixed(1))}%`,w/2,108)});
   const b=new TH.Mesh(new TH.PlaneGeometry(1.4,.88),new TH.MeshBasicMaterial({map:tex,side:TH.DoubleSide}));b.position.y=2.3;g.add(b);return g;
 }
 /* gele wegwijzer op een paal, met pijl */
@@ -1110,7 +1110,7 @@ function dzDirSign(lines,nl){
   const TH=T3,g=new TH.Group(),post=new TH.Mesh(new TH.CylinderGeometry(.05,.05,2.6,6),new TH.MeshLambertMaterial({color:nl?'#f4f4f4':'#9aa0a6'}));post.position.y=1.3;g.add(post);
   /* Frans: geel met zwart; Nederlands: wit fietsbord met rode letters en rode rand */
   lines.forEach(([txt,dir],i)=>{const tex=canvasTex(320,64,(c,w,h)=>{c.fillStyle=nl?'#ffffff':'#f2c230';c.beginPath();if(dir<0){c.moveTo(0,h/2);c.lineTo(28,0);c.lineTo(w,0);c.lineTo(w,h);c.lineTo(28,h)}else{c.moveTo(w,h/2);c.lineTo(w-28,0);c.lineTo(0,0);c.lineTo(0,h);c.lineTo(w-28,h)}c.closePath();c.fill();if(nl){c.strokeStyle='#d62828';c.lineWidth=5;c.stroke()}
-      c.fillStyle=nl?'#d62828':'#1b1b1b';c.font='800 26px Inter, system-ui, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,w/2+(dir<0?10:-10),h/2+1)});
+      c.fillStyle=nl?'#d62828':'#1b1b1b';c.font='800 26px Barlow, system-ui, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,w/2+(dir<0?10:-10),h/2+1)});
     const b=new TH.Mesh(new TH.PlaneGeometry(1.7,.34),new TH.MeshBasicMaterial({map:tex,transparent:true,side:TH.DoubleSide}));b.position.set(dir<0?-.75:.75,2.35-i*.42,0);g.add(b)});
   return g;
 }
@@ -1120,8 +1120,8 @@ function dzPassSign(name,alt){
   for(const x of[-1.5,1.5]){const p=new TH.Mesh(new TH.BoxGeometry(.18,3.4,.18),wood);p.position.set(x,1.7,0);p.castShadow=true;g.add(p)}
   const tex=canvasTex(512,256,(c,w,h)=>{c.fillStyle='#5b3f27';c.fillRect(0,0,w,h);for(let i=0;i<9;i++){c.fillStyle=i%2?'rgba(0,0,0,.08)':'rgba(255,255,255,.04)';c.fillRect(0,i*29,w,29)}
     c.strokeStyle='#e9dfc8';c.lineWidth=6;c.strokeRect(14,14,w-28,h-28);c.fillStyle='#f4ead2';c.textAlign='center';c.textBaseline='middle';
-    const words=name.toUpperCase().split(' ');c.font='800 34px Inter, system-ui, sans-serif';c.fillText(words.slice(0,-1).join(' '),w/2,70);c.font='900 60px Inter, system-ui, sans-serif';c.fillText(words[words.length-1],w/2,128);
-    c.font='700 30px Inter, system-ui, sans-serif';c.fillText('Altitude '+alt+' m',w/2,196)});
+    const words=name.toUpperCase().split(' ');c.font='800 34px Barlow, system-ui, sans-serif';c.fillText(words.slice(0,-1).join(' '),w/2,70);c.font='900 60px Barlow, system-ui, sans-serif';c.fillText(words[words.length-1],w/2,128);
+    c.font='700 30px Barlow, system-ui, sans-serif';c.fillText('Altitude '+alt+' m',w/2,196)});
   const b=new TH.Mesh(new TH.BoxGeometry(3.6,1.8,.12),[0,0,0,0,1,1].map(i=>i?new TH.MeshLambertMaterial({map:tex}):wood));b.position.y=2.6;b.castShadow=true;g.add(b);return g;
 }
 /* driehoek met een symbool (rotonde of voorrang verlenen) */

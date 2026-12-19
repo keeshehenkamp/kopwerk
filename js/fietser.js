@@ -28,12 +28,12 @@ function drawAtlas(c,k){
   /* kraag, rits voor, achterzakken en naam op de rug */
   c.fillStyle=k.acc;c.fillRect(0,0,512,5);c.fillStyle=sh(k.base,-.12);c.fillRect(0,0,2,yb);c.fillRect(510,0,2,yb);
   c.strokeStyle=sh(k.base,-.12);c.lineWidth=2;for(const i of[-1,0,1])c.strokeRect(512*(.5+i*.07)-14,yb-40,28,34);
-  if(k.logo){c.fillStyle=k.pat==='band'?k.acc2:k.acc;c.font='800 21px Inter, system-ui, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(k.logo,256,256*.6)}
+  if(k.logo){c.fillStyle=k.pat==='band'?k.acc2:k.acc;c.font='800 21px Barlow, system-ui, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(k.logo,256,256*.6)}
   /* broek: zwart */
   c.fillStyle='#16191f';c.fillRect(0,yb,512,256-yb);
   /* onderbuis: opschrift, rechts (boven) van trapas naar balhoofd, links (onder) andersom; beide gewoon leesbaar */
   c.fillStyle=k.frame[0];c.fillRect(256,256,256,128);
-  c.fillStyle=k.frame[0]==='#f2f2f2'||k.frame[0]==='#ffffff'?k.frame[1]:'#ffffff';c.font='800 30px Inter, system-ui, sans-serif';c.textAlign='center';c.textBaseline='middle';
+  c.fillStyle=k.frame[0]==='#f2f2f2'||k.frame[0]==='#ffffff'?k.frame[1]:'#ffffff';c.font='800 30px Barlow, system-ui, sans-serif';c.textAlign='center';c.textBaseline='middle';
   c.fillText('KOPWERK',384,290);c.fillText('KOPWERK',384,354);
   /* vakjes met één kleur: 16 per rij, 32 x 32, vanaf y 384 */
   const pc=patchColors(k);
