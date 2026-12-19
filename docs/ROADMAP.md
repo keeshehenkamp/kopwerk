@@ -110,6 +110,7 @@ Wat een App Store-lancering bij de start (17-11-2026) tegenhield; de stand per p
 
 ## Spoor 4: Merk, website en marketing
 
+- [Claude] Nieuw logo en app-icoon: de Kop-K, een schuine zwarte K met een pijl naar voren op koersoranje (keuze Kees uit vier varianten, 19-12-2026), en eigen lijniconen in plaats van Lucide (tabs: zon boven de weg, weekschema, intervalblokken, klim met vlag, helm). In een pull request.
 - [Claude] Merkgids op één pagina: logo, kleuren (`--acc`, zones), lettertypes (Barlow Condensed, Inter), toon (kort en nuchter).
 - [Kees] Domeinnaam kopen (bijvoorbeeld kopwerk.app of kopwerk.nl, wat vrij is) en een e-mailadres op dat domein voor support.
 - [Claude] Website: een landingspagina met wat Kopwerk is, beelden uit de app, een wachtlijst of TestFlight-aanmelding, plus de pagina's voor privacy, voorwaarden en support (die heeft Apple nodig). De webapp zelf kan op een subdomein blijven.

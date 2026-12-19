@@ -796,7 +796,7 @@ h2.sech{font-size:26px}h3.sech{font-size:21px;line-height:1.15}
 .lmain{padding:calc(24px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(30px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px))}
 .login{max-width:380px;margin:0 auto;padding-top:min(12vh,90px);display:flex;flex-direction:column;gap:18px}
 .lbrand{display:flex;align-items:center;gap:10px;font-family:var(--cond);font-weight:600;font-size:26px}
-.lbrand svg{width:34px;height:26px}
+.lbrand svg{width:32px;height:32px}
 .lsplash{justify-content:center;padding-top:20vh;opacity:.9}
 .lbtns{display:flex;flex-direction:column;gap:10px}
 .lbtns .btn,.lform .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px}
