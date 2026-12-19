@@ -1,22 +1,23 @@
 :root{
   box-sizing:border-box;color-scheme:light;
   /* neutrale tinten met één primaire kleur; de zonekleuren tonen alleen hoe zwaar iets is */
-  --bg:#FAFAFA;--surface:#FFFFFF;--sunk:#EFEFF1;--ink:#111113;--muted:#56565F;--line:#D4D4D8;--edge:#D4D4D8;--hover:#A1A1AA;
-  --acc:#CF4419;--acc-soft:#FCEEE9;--acc-fill:var(--acc);--ok:#15803D;--bad:#DC2626;--hr:#BE185D;
+  /* eigen tinten (december 2026), geen standaardset: koel grijs als nat asfalt, een fel koersoranje met zwarte tekst erop */
+  --bg:#F2F3F0;--surface:#FFFFFF;--sunk:#E4E6E1;--ink:#0D1014;--muted:#4D545E;--line:#CFD3CC;--edge:transparent;--hover:#959C95;
+  --acc:#D94000;--acc-soft:#FFE4D6;--acc-fill:#FF5000;--on-acc:#0D1014;--ok:#11804A;--bad:#C8231B;--hr:#B3195B;
   /* de kleuren van Kopwerk: de tinten van het logo en de zones, alleen voor kleine accenten; cijfers en koppen blijven zwart */
   --t-blue:var(--z2);--t-green:var(--z3);--t-purple:var(--z7);--t-yellow:var(--z4);--t-orange:var(--z5);--t-red:var(--z6);
   --z1:#8C98A6;--z2:#3D8BD4;--z3:#2EAA6E;--z4:#DDAE00;--z5:#F08A24;--z6:#E04848;--z7:#9B5DE5;
-  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--cond:"Barlow Condensed","Arial Narrow",var(--body);
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;--cond:"Barlow Condensed","Arial Narrow",var(--body);
   --r:10px;--shadow:none;
   --side:232px;--tabbar:66px;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  color-scheme:dark;--bg:#09090B;--surface:#18181B;--sunk:#26262B;--ink:#FFFFFF;--muted:#B8B8C2;--line:#3A3A40;--edge:#3A3A40;--hover:#5A5A63;
-  --acc:#F0653A;--acc-soft:rgba(240,101,58,.2);--acc-fill:#CF4419;--ok:#22C55E;--bad:#F87171;--hr:#F472B6;
+  color-scheme:dark;--bg:#0B0E12;--surface:#151A20;--sunk:#212830;--ink:#FFFFFF;--muted:#A9B1BB;--line:#2E3640;--edge:transparent;--hover:#566270;
+  --acc:#FF6A26;--acc-soft:rgba(255,80,0,.2);--acc-fill:#FF5000;--on-acc:#0D1014;--ok:#34C27A;--bad:#FF6B5E;--hr:#FF6FA8;
 }}
 :root[data-theme="dark"]{
-  color-scheme:dark;--bg:#09090B;--surface:#18181B;--sunk:#26262B;--ink:#FFFFFF;--muted:#B8B8C2;--line:#3A3A40;--edge:#3A3A40;--hover:#5A5A63;
-  --acc:#F0653A;--acc-soft:rgba(240,101,58,.2);--acc-fill:#CF4419;--ok:#22C55E;--bad:#F87171;--hr:#F472B6;
+  color-scheme:dark;--bg:#0B0E12;--surface:#151A20;--sunk:#212830;--ink:#FFFFFF;--muted:#A9B1BB;--line:#2E3640;--edge:transparent;--hover:#566270;
+  --acc:#FF6A26;--acc-soft:rgba(255,80,0,.2);--acc-fill:#FF5000;--on-acc:#0D1014;--ok:#34C27A;--bad:#FF6B5E;--hr:#FF6FA8;
 }
 *,*::before,*::after{box-sizing:inherit}
 /* alleen voor VoiceOver */
@@ -426,17 +427,17 @@ div.f{font-size:13.5px;color:var(--muted);margin-bottom:6px}
 .w3 .zgauge .ok{position:absolute;left:43.75%;width:12.5%;top:0;bottom:0;background:#7ee0a6;border-radius:4px;opacity:.8}
 .w3 .zgauge .mid{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:#fff}
 .w3 .zgauge .dot{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;border:2px solid var(--acc);left:50%;transition:left .5s}
-.w3 .zbar{position:absolute;left:50%;transform:translateX(-50%);top:16px;background:rgba(255,255,255,.96);color:#18181B;border-radius:10px;padding:8px 18px 8px;min-width:540px;box-shadow:0 4px 18px rgba(0,0,0,.2)}
+.w3 .zbar{position:absolute;left:50%;transform:translateX(-50%);top:16px;background:rgba(255,255,255,.96);color:#0D1014;border-radius:10px;padding:8px 18px 8px;min-width:540px;box-shadow:0 4px 18px rgba(0,0,0,.2)}
 .w3 .zb1{display:flex;gap:26px;justify-content:space-between}.w3 .zb1 b{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;color:#151922}.w3 .zb1 span:last-child b{font-size:30px}
 .w3 .zgame em{font-style:normal;font-family:var(--cond);font-weight:700;font-size:22px;color:#f2b705;margin-left:10px}.w3 .zgame small{font-size:12px;font-weight:600;color:#6b7280;margin-left:6px}.w3 .zgame small:empty{display:none}.w3 .zb1 i{color:#6b7280}
 .w3 .zprog{height:7px;background:#e3e6ea;border-radius:4px;margin:6px 0;overflow:hidden}.w3 .zprog i{display:block;height:100%;width:0;background:var(--acc);transition:width .5s}
 .w3 .zb2{display:flex;align-items:center;gap:10px;font-size:13px;color:#4b5563}.w3 .zb2 .zname{font-weight:800;color:#151922}.w3 .zb2 .muted{color:#4b5563}.w3 .zbtns{margin-left:auto;display:flex;gap:6px}
 .w3 .zb2 .badge{background:#eef0f3;color:#4b5563}.w3 .zb2 .btn{background:#151922;color:#fff;border-color:#151922}
-.w3 .zlist{position:absolute;left:16px;top:178px;width:260px;background:rgba(255,255,255,.96);color:#18181B;border-radius:10px;overflow:hidden;font-size:13px;box-shadow:0 4px 18px rgba(0,0,0,.2)}
+.w3 .zlist{position:absolute;left:16px;top:178px;width:260px;background:rgba(255,255,255,.96);color:#0D1014;border-radius:10px;overflow:hidden;font-size:13px;box-shadow:0 4px 18px rgba(0,0,0,.2)}
 .w3 .zlh{display:flex;justify-content:space-between;padding:8px 12px;font-size:13px;color:#4b5563}.w3 .zlh b{color:#151922}
 .w3 .zrow{display:grid;grid-template-columns:5px 1fr auto auto;gap:8px;align-items:center;padding:5px 12px 5px 8px;font-variant-numeric:tabular-nums}
 .w3 .zrow i{align-self:stretch;border-radius:3px}.w3 .zrow span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.w3 .zrow b{font-weight:700;color:#4b5563}
-.w3 .zrow.done{opacity:.5}.w3 .zrow.on{background:#FCEEE9;font-weight:700}.w3 .zrow.on b{color:#151922}.w3 .zrow em{font-style:normal;color:#f2b705;margin-right:4px}
+.w3 .zrow.done{opacity:.5}.w3 .zrow.on{background:#FFE4D6;font-weight:700}.w3 .zrow.on b{color:#151922}.w3 .zrow em{font-style:normal;color:#f2b705;margin-right:4px}
 .w3 .zcur{background:#151922;color:#fff;padding:10px 12px}.w3 .zcur #p-seg{display:block;font-size:13px;font-weight:700;opacity:.85}
 .w3 .zct{display:flex;justify-content:space-between;align-items:baseline}.w3 .zct b{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}
 .w3 .znext{display:block;font-size:12px;opacity:.7;margin-top:2px}
@@ -483,8 +484,8 @@ div.f{font-size:13.5px;color:var(--muted);margin-bottom:6px}
 /* melding tijdens de rit: hartslag hoger dan normaal */
 .phint{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 26px 10px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);font-size:15px}
 .phint[hidden]{display:none}
-.w3 .phint{position:absolute;left:50%;transform:translateX(-50%);bottom:132px;margin:0;width:min(620px,92vw);background:rgba(255,255,255,.96);color:#18181B;border-color:#E4E4E7}
-.w3 .phint .btn{background:#fff;color:#18181B;border-color:#E4E4E7}.w3 .phint /* wit op --acc-fill: in donker de logokleur zelf, want wit op het lichtere oranje is te weinig contrast */
+.w3 .phint{position:absolute;left:50%;transform:translateX(-50%);bottom:132px;margin:0;width:min(620px,92vw);background:rgba(255,255,255,.96);color:#0D1014;border-color:#E4E6E1}
+.w3 .phint .btn{background:#fff;color:#0D1014;border-color:#E4E6E1}.w3 .phint /* wit op --acc-fill: in donker de logokleur zelf, want wit op het lichtere oranje is te weinig contrast */
 .btn.pri{background:var(--acc-fill);color:#fff;border-color:var(--acc-fill)}
 /* Home: gereedheid, tijd deze week */
 /* status als stip met label, daaronder de cijfers groot */
@@ -530,10 +531,6 @@ div.f{font-size:13.5px;color:var(--muted);margin-bottom:6px}
 }
 
 /* wissel tussen onderdelen van één tab (Voortgang: Fitheid en Prestaties) */
-.vtabs{display:inline-flex;gap:2px;background:var(--sunk);border-radius:10px;padding:3px}
-.vtabs button{border:0;background:none;border-radius:8px;padding:7px 14px;font-size:14.5px;font-weight:500;color:var(--muted);transition:background-color .15s,color .15s}
-.vtabs button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.14)}
-@media (pointer:coarse){.vtabs button{padding:10px 16px}}
 /* filter in de trainingenbibliotheek */
 .libbar{display:flex;align-items:center;gap:12px;margin:0 0 12px}
 .libfil{display:grid;gap:14px;margin:0 0 18px}
@@ -577,7 +574,7 @@ div.f{font-size:13.5px;color:var(--muted);margin-bottom:6px}
 .samencd{font-size:22px;font-variant-numeric:tabular-nums}
 .w3 .vrow{display:flex;justify-content:space-between;gap:10px;padding:6px 12px;font-variant-numeric:tabular-nums}
 .w3 .vrow span{color:#4b5563;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.w3 .vrow b{color:#151922;white-space:nowrap}
-.w3 .vrow.vdraft{border-top:1px solid #e4e4e7}.w3 .vrow.vdraft.on{background:#FCEEE9}.w3 .vrow.vdraft.on b{color:#CF4419}
+.w3 .vrow.vdraft{border-top:1px solid #E4E6E1}.w3 .vrow.vdraft.on{background:#FFE4D6}.w3 .vrow.vdraft.on b{color:#D94000}
 @media (max-width:760px){.w3.vrij #p-list{display:block}}
 /* startscherm in 3D: paneel links (op de telefoon onderin), je fietser in het vrije deel; de cijfers verschijnen pas bij de start */
 .w3.start{touch-action:none;cursor:grab}.w3.start:active{cursor:grabbing}
@@ -621,7 +618,7 @@ div.f{font-size:13.5px;color:var(--muted);margin-bottom:6px}
 .pctl .gears{display:inline-flex;align-items:center;gap:6px}
 .pctl .gears .num{font-size:20px;min-width:74px;text-align:center;white-space:nowrap}
 .pctl .gears .num i{font-style:normal;font-size:12px;font-weight:600;opacity:.7}
-/* ---------- huisstijl Koers: smal sportlettertype voor koppen en cijfers, zoals een rugnummer; de tekst blijft Inter ---------- */
+/* ---------- huisstijl Koers: smal sportlettertype voor koppen en cijfers, zoals een rugnummer; de tekst is Barlow, dezelfde familie op gewone breedte ---------- */
 h1,h2,.brand,.wcard h3,.num,.nums b,.bignum b,.keys b,.stats b,.kv b,.mini4 b,.nrow b,.grade b,.pnum b,.pclock,.ptop h2,.pseg,.phud b,.pcd,.samencd,.zp1 b,.zp2 b,.zhr b,.zb1 b,.zct b,.zstart h2,.zend h2{font-family:var(--cond);font-weight:600;letter-spacing:.005em}
 h1{font-size:36px;line-height:1.05}h2{font-size:24px}.wcard h3{font-size:23px;line-height:1.1}.brand{font-size:24px}
 .nums b{font-size:38px;line-height:1;letter-spacing:0}.bignum b{font-size:46px;line-height:1;letter-spacing:0}.trio .bignum b{font-size:36px}
@@ -716,7 +713,6 @@ h2.sech{font-size:26px}h3.sech{font-size:21px;line-height:1.15}
 .btn{font-weight:600;border-color:var(--hover)}.btn:hover{border-color:var(--ink)}
 .btn.lab{justify-content:center}.btn.lab .ic{width:17px;height:17px}.btn.ink{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .btn.pri{font-weight:700}
-.vtabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg);box-shadow:none;font-weight:600}
 .tabs button{color:var(--muted)}.tabs button[aria-current="page"] svg{stroke-width:2.6}
 @media (min-width:960px){.tabs button[aria-current="page"]{background:var(--acc-soft);color:var(--ink);font-weight:600}.tabs button[aria-current="page"] svg{color:var(--acc)}.side{border-right-width:2px}}
 .iv{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.iv .ic{width:15px;height:15px;opacity:.85}
@@ -756,14 +752,14 @@ h2.sech{font-size:26px}h3.sech{font-size:21px;line-height:1.15}
 .list>button,.list>.li{border-bottom-width:1px}.list .w b{font-family:var(--cond);font-size:20px;line-height:1.15;font-weight:600}.list .when b{font-family:var(--cond);font-size:19px}.list .r{font-weight:500;color:var(--ink)}
 .list .w span{color:var(--muted)}.list>.li>.ic{color:var(--acc)}
 .rpev{display:inline-grid;place-items:center;flex:none;min-width:26px;height:26px;padding:0 5px;border-radius:7px;font-family:var(--cond);font-size:18px;font-weight:700;color:#fff}
-.rpev.r1,.rpev.r2{background:var(--z2)}.rpev.r3,.rpev.r4{background:var(--z3)}.rpev.r5,.rpev.r6{background:var(--z4);color:#18181B}.rpev.r7,.rpev.r8{background:var(--z5);color:#18181B}.rpev.r9,.rpev.r10{background:var(--z6)}
+.rpev.r1,.rpev.r2{background:var(--z2)}.rpev.r3,.rpev.r4{background:var(--z3)}.rpev.r5,.rpev.r6{background:var(--z4);color:#0D1014}.rpev.r7,.rpev.r8{background:var(--z5);color:#0D1014}.rpev.r9,.rpev.r10{background:var(--z6)}
 .wkl span:first-child{color:var(--ink);font-family:var(--cond);font-size:18px}
 .month{font-family:var(--cond);font-size:21px}
 /* hoe zwaar: neutrale knoppen met een streepje in de kleur van de zwaarte; je keuze wordt helemaal die kleur */
 .rpe button{--r:var(--z2);border:0;background:var(--sunk);color:var(--ink);font-family:var(--cond);font-size:21px;box-shadow:inset 0 -4px 0 var(--r);transition:transform .1s}
 .rpe button:nth-child(n+3):nth-child(-n+4){--r:var(--z3)}.rpe button:nth-child(n+5):nth-child(-n+6){--r:var(--z4)}.rpe button:nth-child(n+7):nth-child(-n+8){--r:var(--z5)}.rpe button:nth-child(n+9){--r:var(--z6)}
 .rpe button[aria-pressed="true"]{background:var(--r);color:#fff;box-shadow:none;outline:3px solid var(--ink);outline-offset:1px}
-.rpe button:nth-child(n+5):nth-child(-n+8)[aria-pressed="true"]{color:#18181B}
+.rpe button:nth-child(n+5):nth-child(-n+8)[aria-pressed="true"]{color:#0D1014}
 /* rit: cijfer zwart met een blokje dat zegt hoe goed het ging; wat er in je schema verandert */
 .grade span::before{content:'';display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:1px;background:var(--hover)}.grade.hi span::before{background:var(--z3)}.grade.mid span::before{background:var(--z5)}.grade.lo span::before{background:var(--z6)}
 .ncol>div>span::before{content:'';display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:1px;background:var(--z2)}.ncol>div:nth-child(1)>span::before{background:var(--acc)}.ncol>div:nth-child(3)>span::before{background:var(--z3)}.ncol>div:nth-child(4)>span::before{background:var(--z7)}
@@ -883,3 +879,37 @@ h2.sech{font-size:26px}h3.sech{font-size:21px;line-height:1.15}
 .player:not(.w3):not(.isready):not(.end):has(.plist) #p-seg{display:none}
 @media (min-width:901px){.w3 .zcur #p-seg{display:none}}
 @media (max-width:900px){.w3 .zgame i,.w3 .zgame small{display:none}}
+
+/* ---------- eigen basis (december 2026): weg van de standaardlook van AI-bouwtools ----------
+   Geen grijze randjes om vakken (vlakken scheiden zich door hun tint), knoppen gevuld in plaats van omlijnd,
+   kleinere en strakkere hoeken, zwarte tekst op fel oranje, geen icoon voor koppen, gevoel in woorden. */
+:root{--r:6px}
+body{font-size:16.5px;letter-spacing:.005em}
+.btn{border:0;background:var(--sunk);border-radius:4px;font-weight:600;padding:10px 16px}
+.btn:hover{border:0;background:color-mix(in srgb,var(--sunk) 82%,var(--ink))}
+.btn.pri,.rpe button[aria-pressed="true"]{background:var(--acc-fill);color:var(--on-acc);border:0}
+.btn.pri:hover{background:var(--acc-fill);filter:brightness(1.06)}
+.btn.pri .ic{color:var(--on-acc)}
+.btn.big{font-family:var(--cond);font-size:21px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;padding:12px 22px}
+.btn.danger{border:0}.btn.ink{border:0}
+.w3 .zpow,.w3 .zpow .padv{color:var(--on-acc)}.w3 .zgauge{background:rgba(13,16,20,.2)}.w3 .zgauge .mid{background:var(--on-acc)}
+select,input[type=number],input[type=text],input[type=date],input[type=password],input[type=email]{border-radius:4px;border-color:transparent;background:var(--sunk)}
+:is(select,input):focus{border-color:var(--ink)}
+.badge{border-radius:3px}
+.ibtn{border:0;background:var(--sunk)}
+.wcard,.wcard:hover{border:0}
+.wcard:hover{background:color-mix(in srgb,var(--surface) 94%,var(--ink))}
+.sech .ic{display:none}
+/* rijen naast de hoofdknop: rustige tekstknoppen, niet drie gelijke vakken */
+.dacts{gap:4px 22px;justify-content:flex-start}
+.dacts .btn{flex:none;background:none;padding:8px 0;color:var(--muted);font-weight:600}
+.dacts .btn:hover{background:none;color:var(--ink)}
+.dacts .btn .ic{width:16px;height:16px}
+/* gevoel: drie woorden naast elkaar, gekozen = gevuld in de kleur */
+.feel .btn{background:var(--sunk);padding:9px 8px}
+.feel .btn .ic{display:none}
+.tabs button[aria-current="page"]{color:var(--ink)}.tabs button[aria-current="page"] svg{color:var(--acc)}
+/* de week in het kort bovenaan Deze week */
+.wksum{margin:0 2px 12px}.wksum .prog{margin:6px 0 6px}.wksum .why{margin-top:4px}
+.coachl{margin-top:2px;font-weight:500}
+.recs{margin-top:10px}.recs .wkh{flex-wrap:wrap;gap:8px}

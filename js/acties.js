@@ -296,7 +296,6 @@ const actions={
   theme(d,el){setTheme(el.value);render()},
   /* taal: de app laadt opnieuw, zodat ook vaste lijsten (dagen, soorten training) meegaan */
   lang(d,el){setLang(el.value)},
-  themeToggle(){setTheme(isDark()?'light':'dark');render()},
   setFtp(d){state.profile.ftp=+d.w;logFtp(+d.w);save();render();toast($t('FTP is nu {w} W. Alle trainingen zijn daarop aangepast.',{w:d.w}))},
   /* een rit uit Kopwerk als .tcx, voor wie Strava niet gekoppeld heeft: delen (telefoon) of downloaden, daarna op strava.com/upload */
   async rideFile(){

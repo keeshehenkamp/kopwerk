@@ -32,9 +32,7 @@ const I={
   link:ic('<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>'),
   data:ic('<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/>'),
   sun:ic('<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>'),
-  smile:ic('<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/>'),
   meh:ic('<circle cx="12" cy="12" r="10"/><line x1="8" x2="16" y1="15" y2="15"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/>'),
-  frown:ic('<circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/>'),
   say:ic('<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>'),
   aup:ic('<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>'),adown:ic('<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>'),
   done:ic('<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/>'),
@@ -57,7 +55,6 @@ const TABS=[['vandaag',$t('Home')],['kalender',$t('Kalender')],['lib',$t('Traini
 ICON.kalender=ICON.schema;ICON.voortgang=ICON.ritten;
 ICON.lib=ic('<circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/>');
 /* wissel tussen de twee schermen onder de tab Voortgang */
-const vtabs=()=>`<div class="vtabs" role="group" aria-label="${$t('Onderdeel')}">${[['voortgang',$t('Fitheid')],['prestaties',$t('Prestaties')]].map(([v,t])=>`<button data-act="nav" data-v="${v}" aria-pressed="${ui.view===v}">${t}</button>`).join('')}</div>`;
 const TAB_OF={ride:'kalender',schema:'kalender',ritten:'kalender',prestaties:'voortgang',analyse:'voortgang',settings:'profiel'};
 const tabOf=v=>v==='training'?TAB_OF[(ui.detail&&ui.detail.from)||'vandaag']||(ui.detail&&ui.detail.from)||'vandaag':v==='ride'?ui.rideFrom||'kalender':TAB_OF[v]||v;
 const dayShort=d=>`${DAYS[dow(d)]} ${d.getDate()} ${MONTHS[d.getMonth()].slice(0,3)}`;
@@ -73,7 +70,7 @@ function shell(body){
   const cur=tabOf(ui.view);
   return `<aside class="side${state.setup?'':' off'}"><div class="brand">${logo}Kopwerk</div>
     <nav class="tabs" aria-label="${$t('Hoofdmenu')}">${TABS.map(([k,t])=>`<button data-act="nav" data-v="${k}"${cur===k?' aria-current="page"':''}>${ICON[k]}<span>${t}</span></button>`).join('')}</nav>
-    <div class="ftp"><div>FTP <b>${state.profile.ftp}</b> W</div><button class="link small" data-act="themeToggle" style="margin-top:10px">${isDark()?$t('Lichte weergave'):$t('Donkere weergave')}</button></div></aside>
+</aside>
     <main class="main${enterMain?' enter':''}">${ui.saveFail?`<p class="notice small" style="margin-bottom:14px">${$t('Opslaan lukt niet in deze browser. Je gegevens blijven staan tot je de pagina sluit; maak een back-up via Profiel.')}</p>`:''}${body}</main>`;
 }
 
@@ -139,10 +136,10 @@ function settingsForm(first){
   const niv=p.niveau||'',nivNow=NIVEAU[(ui.draft&&ui.draft['s-niv'])||niv||(first?'recreant':'')];
   return `<div class="stack">
     <div class="card stack"${hid(0)}>${sech('tacc',I.target,$t('Wat wil je bereiken?'))}
-      <div class="form"><div><label class="f" for="s-goal">${$t('Doel')}</label>${sel('id="s-goal"',goals,p.goal||'fit')}</div></div>${first?'':blockLine()}${event}</div>
+      <div class="form"><div><label class="f" for="s-goal">${$t('Doel')}</label>${sel('id="s-goal"',goals,p.goal||'fit')}</div></div>${event}</div>
     <div class="card stack"${hid(1)}>${sech('tblue',I.user,first?$t('Over jou'):$t('Jij'))}
       <div class="form">
-        <div class="wide"><label class="f" for="s-niv">${$t('Niveau')}</label>${sel('id="s-niv"',(niv||first?[]:[['',$t('Nog niet gekozen')]]).concat(NIV_KEYS.map(k=>[k,NIVEAU[k].name])),niv||(first?'recreant':''))}${nivNow?`<p class="small muted" style="margin-top:6px">${nivNow.desc}</p>`:''}</div>
+        <div class="wide"><label class="f" for="s-niv">${$t('Niveau')}</label>${sel('id="s-niv"',(niv||first?[]:[['',$t('Nog niet gekozen')]]).concat(NIV_KEYS.map(k=>[k,NIVEAU[k].name])),niv||(first?'recreant':''))}${nivNow&&first?`<p class="small muted" style="margin-top:6px">${nivNow.desc}</p>`:''}</div>
         <div><label class="f" for="s-ftp">${$t('FTP in watt')}</label><input type="number" id="s-ftp" min="60" max="600" value="${first&&!state.setup?'':p.ftp}" placeholder="${$t('weet ik niet')}"></div>
         <div><label class="f" for="s-w">${$t('Gewicht in kg')}</label><input type="number" id="s-w" min="35" max="200" value="${p.weight}"></div>
  ${first?'':`<div><label class="f" for="s-mhr">${$t('Maximale hartslag')}</label><input type="number" id="s-mhr" min="120" max="230" value="${p.maxHr||''}" placeholder="${$t('optioneel')}"></div>
@@ -205,7 +202,7 @@ function feelHTML(plan,today,H){
   const k=iso(today),d=plan.days.find(x=>x.iso===k);
   if(H||!d||!d.wo||d.event||realOn(k)||(state.missed||{})[k])return '';
   const v=(state.feel||{})[k];
-  return `<div class="feel" role="group" aria-label="${$t('Hoe voel je je vandaag')}">${[['goed',$t('Goed'),I.smile],['moe',$t('Moe'),I.meh],['slecht',$t('Slecht'),I.frown]].map(([x,t,i])=>`<button class="btn small lab fe-${x}" data-act="feel" data-v="${x}" aria-pressed="${v===x}">${i}${t}</button>`).join('')}</div>${v==='moe'?`<div class="feel zin" role="group" aria-label="${$t('Zin om te trainen')}"><span class="small muted">${$t('Zin om te trainen?')}</span>${[['ja',$t('Ja'),'goed'],['nee',$t('Nee'),'moe']].map(([x,t,c])=>`<button class="btn small fe-${c}" data-act="zin" data-v="${x}" aria-pressed="${(state.zin||{})[k]===x}">${t}</button>`).join('')}</div>`:''}`;
+  return `<div class="feel" role="group" aria-label="${$t('Hoe voel je je vandaag')}">${[['goed',$t('Goed')],['moe',$t('Moe')],['slecht',$t('Slecht')]].map(([x,t])=>`<button class="btn small lab fe-${x}" data-act="feel" data-v="${x}" aria-pressed="${v===x}">${t}</button>`).join('')}</div>${v==='moe'?`<div class="feel zin" role="group" aria-label="${$t('Zin om te trainen')}"><span class="small muted">${$t('Zin om te trainen?')}</span>${[['ja',$t('Ja'),'goed'],['nee',$t('Nee'),'moe']].map(([x,t,c])=>`<button class="btn small fe-${c}" data-act="zin" data-v="${x}" aria-pressed="${(state.zin||{})[k]===x}">${t}</button>`).join('')}</div>`:''}`;
 }
 /* de coach zegt één ding tegelijk: wat hij zag en wat er daardoor verandert; meer tijd vragen doet hij zelden */
 function coachLine(plan,today,rd){
@@ -238,7 +235,6 @@ function coachLine(plan,today,rd){
   /* eigen ritten deze week: de coach zegt dat de week eromheen staat */
   const own=plan.days.filter(d=>d.own&&d.wo&&d.iso>=tk&&!d.done&&(d.key||d.long));
   if(own.length)return {t:(o=>own.length>1?$t('{dagen} je eigen ritten: de week staat eromheen.',o):$t('{dagen} je eigen rit: de week staat eromheen.',o))({dagen:own.map(d=>d.iso===tk?$t('vandaag'):DAYS_L[d.i]).join(' '+$t('en')+' ')}).replace(/^./,c=>c.toUpperCase())};
-  const from=iso(addDays(today,-14));
   if(R&&R.k==='gegroeid')return {t:$t('Lichter gevoel, lagere hartslag: je wordt sterker. Trainingen gaan omhoog.')+(test?' '+$t('Met FTP-test.'):'')};
   if(R&&R.k==='kanmeer'){
     const d=!(state.coachNo||{})[k]&&plan.days.find(x=>x.long&&x.wo&&x.iso>=tk&&!x.logged&&plan.coach.longT>x.minutes&&x.wo.minutes>=x.minutes-5);
@@ -246,18 +242,14 @@ function coachLine(plan,today,rd){
   }
   /* echt te weinig tijd: eens in de vier weken noemen, niet elke week */
   const tip=weekNo(plan.monday)%4===0?moreTimeTip(plan):'';if(tip)return {t:tip};
-  if(rd.lvl==='ok'&&state.rides.filter(r=>!r.sim&&r.date>=from).length>=2)return {t:$t('Lekker bezig. Zo doorgaan.')};
   return null;
 }
 function statusCard(plan,today){
   const rd=readiness(today),f=rd.f,e=eftpAt(today),ftp=state.profile.ftp,H=state.health,fat=plan.fat,hs=H?null:healthOn(state,iso(today));
   const coach=H?null:coachLine(plan,today,rd);
   const why=H?`${$t('Sinds {datum}',{datum:dateLong(parseISO(H.from))})} · ${HEALTH[H.kind].cap?$t('alleen korte, rustige ritjes'):$t('niet trainen')}`:rd.lvl==='ok'?'':rd.why;
-  /* cijfers voorop: vorm, fitheid en FTP; bij een ziekmelding alleen de melding */
-  const sg=n=>n>0?'+'+n:n<0?'−'+(-n):'0';
-  const nums=H?'':`<div class="nums"><div class="${f.tsb<-25?'tred':f.tsb<-8?'torange':'tgreen'}"><span>${$t('Vorm')}</span><b>${sg(f.tsb)}</b></div><div class="tblue"><span>${$t('Fitheid')}</span><b>${f.ctl}</b></div><div class="tacc"><span>FTP</span><b>${ftp}<i>W ±${ftpMargin(ftp)}</i></b></div></div>`;
-  return `<div class="card"><div class="sthead"><div><p class="stat ${rd.lvl}"><i></i>${rd.label}</p>${why?`<p class="small muted" style="margin-top:6px">${why}</p>`:''}${coach?`<p class="small coachl">${I.say}<span>${coach.t}</span></p>${coach.btn?`<div class="row coachb">${coach.btn}</div>`:''}`:''}</div>
-      ${H?'':`<button class="ibtn" data-act="openHealth" aria-label="${$t('Ziek of geblesseerd melden')}" title="${$t('Ziek of geblesseerd')}">${ICO.ziek}</button>`}</div>${nums}
+  const top=`${rd.lvl==='ok'&&!H?'':`<p class="stat ${rd.lvl}"><i></i>${rd.label}</p>`}${why?`<p class="small muted" style="margin-top:6px">${why}</p>`:''}${coach?`<p class="coachl"><span>${coach.t}</span></p>${coach.btn?`<div class="row coachb">${coach.btn}</div>`:''}`:''}`;
+  return `<div class="card status">${top?`<div class="sthead"><div>${top}</div></div>`:''}
     ${H?`<div class="hbtns"><button class="btn small pri" data-act="healthBetter">${$t('Ik ben weer beter')}</button><button class="btn small" data-act="openHealth">${$t('Aanpassen')}</button><button class="btn small" data-act="healthDrop">${$t('Intrekken')}</button></div>`
       :hs&&hs.ret?`<div class="row" style="margin-top:12px"><button class="btn small" data-act="healthUndo" data-from="${hs.h.from}">${$t('Melding intrekken')}</button></div>`:''}
     ${feelHTML(plan,today,H)}
@@ -350,16 +342,16 @@ function moreTimeTip(plan){
   return plan.days.some(d=>d.minutes>=90)?$t('Meer tijd helpt: ongeveer {t} per week.',{t:durTxt(ideal)}):$t('Meer tijd helpt: één rit van anderhalf uur.');
 }
 /* de week in het kort: fase, voortgang en waarom. De dagen en je tijd per dag staan in de Kalender */
-function weekCard(today){
+/* de week in het kort, bovenaan Deze week in Kalender: fase, voortgang en waarom (niet ook nog op Home) */
+function weekSummary(today){
   const mon=mondayOf(today),k=iso(mon),plan=planWeek(state,mon,today),sum=weekSum(plan);
   const planned=plan.days.filter(d=>d.wo),wk=state.rides.filter(r=>!r.sim&&r.date>=k&&r.date<=iso(addDays(mon,6))),doneM=Math.round(wk.reduce((a,r)=>a+r.dur,0)/60);
   const ev=state.event,evDate=ev&&ev.date?parseISO(ev.date):null,toEv=evDate?dayDiff(today,evDate):-1,sub=[esc(plan.label)];
   if(toEv>=0)sub.push(toEv===1?$t('{ev} over 1 dag',{ev:esc(ev.name)}):$t('{ev} over {n} dagen',{ev:esc(ev.name),n:toEv}));
   else if(state.block&&state.block.target)sub.push($t('doel {doel} op {datum}',{doel:blockGoal(state.block),datum:dtShort(parseISO(state.block.end))}));
-  return `<div class="card wk"><div class="wkhead"><div>${sech('tblue',ICON.schema,$t('Week {n}',{n:weekNo(mon)}))}<p class="small muted">${sub.join(' · ')}</p></div></div>
+  return `<div class="wksum"><div class="kvl"><span><b>${Math.min(wk.length,planned.length)}/${planned.length}</b> ${$t('trainingen')}</span><span><b>${durTxt(doneM)}</b> ${$t('van {t}',{t:durTxt(sum.m)})}</span></div>
     <div class="prog"><i style="width:${sum.m?Math.min(100,Math.round(doneM/sum.m*100)):0}%"></i></div>
-    <div class="kvl"><span><b>${Math.min(wk.length,planned.length)}/${planned.length}</b> ${$t('trainingen')}</span><span><b>${durTxt(doneM)}</b> ${$t('van {t}',{t:durTxt(sum.m)})}</span></div>
-    <div style="margin-top:6px">${whyHTML(plan)}</div></div>`;
+    <p class="small muted">${sub.join(' · ')}</p>${whyHTML(plan)}</div>`;
 }
 function vandaagView(){
   if(!state.setup)return setupView();
@@ -367,8 +359,9 @@ function vandaagView(){
   logPlan(plan,today);
   const td=plan.days.find(d=>d.iso===tk);
   const pend=ui.pending?`<div class="notice row spread"><span>${$t('Onderbroken training: {naam}, {tijd}',{naam:esc(ui.pending.wo.name),tijd:clock(ui.pending.rec.p.length)})}</span><span class="row"><button class="btn small" data-act="pendSave">${$t('Opslaan')}</button><button class="btn small" data-act="pendDrop">${$t('Weggooien')}</button></span></div>`:'';
-  return `<div class="head"><div><h1>${$t('Vandaag')}</h1><p>${dateLong(today).replace(/^./,c=>c.toUpperCase())}</p></div></div>
-    <div class="home"><div class="stack">${pend}${statusCard(plan,today)}${checkCard(today)}${weekAskCard(today)}<div class="dayw">${dayCard(td,tk)}</div>${weekCard(today)}</div></div>`;
+  const ziek=state.health?'':`<button class="ibtn" data-act="openHealth" aria-label="${$t('Ziek of geblesseerd melden')}" title="${$t('Ziek of geblesseerd')}">${ICO.ziek}</button>`;
+  return `<div class="head"><div><h1>${$t('Vandaag')}</h1><p>${dateLong(today).replace(/^./,c=>c.toUpperCase())}</p></div>${ziek}</div>
+    <div class="home"><div class="stack">${pend}${statusCard(plan,today)}${weekAskCard(today)}<div class="dayw">${dayCard(td,tk)}</div>${checkCard(today)}</div></div>`;
 }
 
 /* ---------- schema ---------- */
@@ -424,8 +417,10 @@ function trainingView(){
       <div class="nrow sm"><div class="tacc"><b>${durTxt(w.minutes)}</b><span>${$t('duur')}</span></div><div class="tblue"><b>${w.tss}</b><span>TSS</span></div></div>
       ${woScroll(w)}
       ${day&&day.iso<iso(new Date())&&!rideOn(day.iso)?`<div class="card">${sech('tacc',I.done,$t('Hoe ging deze training?'))}${checkBtns(day.iso)}</div>`
-      :canRide()?`<div class="cta"><button class="btn pri big lab" data-act="startModal">${I.play}${$t('Start training')}</button>${swapBtn(day)}<button class="btn" data-act="zwoModal">Zwift</button></div>`:`<div class="noride">${swapBtn(day)}</div>`}
-      <div class="card stack"><p>${esc(w.desc)}</p>${['duur','duurgolf','duuropbouw'].includes(w.type)&&state.profile.maxHr?`<p class="small muted">♥ ${$t('onder {n} bpm',{n:Math.round(state.profile.maxHr*.7)})}</p>`:''}${why?`<details class="why"><summary>${$t('Waarom deze training?')}</summary><p class="small muted" style="margin-top:8px">${esc(why)}</p></details>`:''}${!day&&!isFtpTest(w.type)?`<p><button class="link small" data-act="eigenCopy">${$t('Zelf aanpassen')}</button></p>`:''}</div>
+      :canRide()?`<div class="cta"><button class="btn pri big lab" data-act="startModal">${I.play}${$t('Start training')}</button>${swapBtn(day)}</div>`:`<div class="noride">${swapBtn(day)}</div>`}
+      ${['duur','duurgolf','duuropbouw'].includes(w.type)&&state.profile.maxHr?`<p class="small muted">♥ ${$t('onder {n} bpm',{n:Math.round(state.profile.maxHr*.7)})}</p>`:''}
+      <details class="why"><summary>${$t('Waarom deze training?')}</summary><p class="small muted" style="margin-top:8px">${esc(w.desc)}${why?' '+esc(why):''}</p></details>
+      <div class="row dlinks">${canRide()?`<button class="link small" data-act="zwoModal">${$t('Naar Zwift')}</button>`:''}${!day&&!isFtpTest(w.type)?`<button class="link small" data-act="eigenCopy">${$t('Zelf aanpassen')}</button>`:''}</div>
       ${adjust}</div>`;
 }
 
@@ -770,7 +765,7 @@ function render(){
   if(W)worldClose();
   /* zonder account geen app: inloggen eerst (js/account.js) */
   {const g=acctGate();if(g){app.innerHTML=g;document.getElementById('modal').innerHTML='';lastScreen='';return}}
-  const views={vandaag:vandaagView,kalender:kalenderView,schema:kalenderView,ritten:kalenderView,prestaties:prestatiesView,voortgang:voortgangView,analyse:voortgangView,ride:rideView,lib:libView,profiel:profielView,settings:profielView,training:trainingView,maak:maakView};
+  const views={vandaag:vandaagView,kalender:kalenderView,schema:kalenderView,ritten:kalenderView,prestaties:voortgangView,voortgang:voortgangView,analyse:voortgangView,ride:rideView,lib:libView,profiel:profielView,settings:profielView,training:trainingView,maak:maakView};
   const v=views[ui.view]||vandaagView,fe=document.activeElement,fid=fe&&fe.id&&/^(INPUT|SELECT|TEXTAREA)$/.test(fe.tagName)?fe.id:'';
   const body=v(),scr=typeof routeOf==='function'?routeOf():ui.view;
   enterMain=!!lastScreen&&scr!==lastScreen;lastScreen=scr;

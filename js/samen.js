@@ -147,7 +147,7 @@ function samenRiders(C,d,dt,run,lane,slope){
 }
 function nameTag(n){
   const T=T3,cv=document.createElement('canvas');cv.width=256;cv.height=64;const c=cv.getContext('2d');
-  c.font='600 34px Inter,system-ui,sans-serif';const w=Math.min(240,c.measureText(n).width+28);
+  c.font='600 34px Barlow,system-ui,sans-serif';const w=Math.min(240,c.measureText(n).width+28);
   c.fillStyle='rgba(16,20,28,.78)';c.beginPath();c.roundRect((256-w)/2,8,w,48,10);c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(n,128,33);
   const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;
   const s=new T.Sprite(new T.SpriteMaterial({map:tex,depthTest:false,transparent:true}));s.scale.set(1.5,.375,1);s.position.y=2.25;s.renderOrder=10;return s;

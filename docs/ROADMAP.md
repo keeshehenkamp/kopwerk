@@ -66,6 +66,7 @@ Wat een App Store-lancering bij de start (17-11-2026) tegenhield; de stand per p
 - [Claude] ✓ Meerdere talen: Nederlands, Engels en Spaans (besluit Kees, 17-12-2026). De app volgt de taal van het apparaat (onbekende taal: Engels), en in Profiel kies je zelf. iOS kent de drie talen, ook de toestemmingsvragen, zodat de App Store ze toont. ✓ Samengevoegd 18-12-2026 (PR #21), samen met PR #20; ook de nieuwe teksten voor inloggen in de iOS-app zijn vertaald. Een volgende taal is een woordenboek erbij.
 - [Kees] De Engelse en Spaanse teksten (door Claude vertaald) laten nalezen door iemand die de taal als moedertaal spreekt, vóór de lancering.
 - [Claude] App Store-listing, screenshots, privacybeleid en voorwaarden ook in het Engels en Spaans.
+- [Claude] Uitstraling: de app oogde als een AI-gebouwde app (onderzoek 19-12-2026). Besluit Kees: eerst de basis vervangen, dan een eigen handtekening. Stap 1 (PR #22, open): eigen kleuren in plaats van Tailwind, fel koersoranje met zwarte tekst, Barlow in plaats van Inter, gevulde knoppen zonder randen, geen icoon voor koppen en geen smileys. Stap 2 volgt: de getekende wereld naar Home en een nieuw app-icoon.
 
 - [Claude] ✓ Eigen trainingen maken, bewaren, aanpassen en rijden in Trainingen (PR #10, samengevoegd 02-12-2026). Later te overwegen: een eigen training op een dag in het schema zetten.
 
