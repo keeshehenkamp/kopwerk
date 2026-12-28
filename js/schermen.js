@@ -7,8 +7,7 @@ const watts=f=>Math.round(f*state.profile.ftp);
 const rideName=r=>$td(r.name);
 const rideOn=k=>{const l=state.rides.filter(r=>r.date===k&&!r.sim&&r.type!=='vrij');return l.length?l[l.length-1]:null};
 const weekSum=p=>{let m=0,t=0;for(const d of p.days)if(d.wo){m+=d.wo.minutes;t+=d.wo.tss}return{m,t}};
-/* logo: de Kop-K, een schuine K met een pijl naar voren (december 2026). Oranje accent, zwart of wit eromheen via currentColor */
-const logo='<svg class="logo" width="26" height="26" viewBox="0 0 100 100" aria-hidden="true"><g transform="skewX(-10) translate(9 0)" fill="var(--acc-fill,#FF5000)"><rect x="20" y="20" width="17" height="60"/><polygon points="42,50 66,20 86,20 62,50 86,80 66,80"/></g></svg>';
+const logo='<svg width="26" height="20" viewBox="0 0 26 20" aria-hidden="true"><rect x="0" y="12" width="5" height="8" rx="1" fill="var(--z2)"/><rect x="7" y="7" width="5" height="13" rx="1" fill="var(--z3)"/><rect x="14" y="0" width="5" height="20" rx="1" fill="var(--z5)"/><rect x="21" y="9" width="5" height="11" rx="1" fill="var(--z1)"/></svg>';
 /* eigen iconen van Kopwerk: 24x24, lijn 2.2 met rechte uiteinden en scherpe hoeken (geen Lucide meer) */
 const ic=p=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="butt" stroke-linejoin="miter" aria-hidden="true">${p}</svg>`;
 /* oude ronde stijl, alleen nog voor de gezichtjes en het wolkje die verdwijnen */
