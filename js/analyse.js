@@ -318,14 +318,29 @@ const hrIndoor=type=>type!=='buiten';
 function learnHr(rec,ftp,type){
   if(!hrIndoor(type)||!rec||!rec.hr||!rec.hr.some(x=>x>0))return;
   const pr=hrPairs(rec,ftp);if(pr.length<5)return;
+  /* nog een oude lijn: die wordt eerst opnieuw opgebouwd (hrRebuild), met deze rit erbij */
+  if(state.hrm&&state.hrm.v!==2)return;
   const m=state.hrm||(state.hrm={sx:0,sy:0,sxx:0,sxy:0,n:0,rides:0,lo:1e9,hi:0,v:2});
   for(const k of['sx','sy','sxx','sxy','n'])m[k]*=.85;
   for(const [x,y] of pr){m.sx+=x;m.sy+=y;m.sxx+=x*x;m.sxy+=x*y;m.n++;m.lo=Math.min(m.lo,x);m.hi=Math.max(m.hi,x)}
   m.rides++;
 }
+/* Je hartslaglijn opnieuw opbouwen uit alleen je trainerritten (tot december 2026 telden buitenritten mee). Tot dat gelukt is
+   telt de oude lijn nergens mee. Ontbreken er metingen op dit apparaat, dan halen we ze na de synchronisatie op (last);
+   een rit waarvan ze nergens staan slaan we over. Oudere ritten dan de laatste veertig tellen toch niet meer mee (0,85 per rit). */
+let hrBusy=false;
+async function hrRebuild(last){
+  if(hrBusy||!state.hrm||state.hrm.v===2)return;hrBusy=true;
+  try{
+    const l=state.rides.filter(r=>!r.sim&&!r.manual&&!r.noPower&&hrIndoor(r.type)).sort((a,b)=>(a.ts||0)-(b.ts||0)).slice(-40),recs=[];let mis=false;
+    for(const r of l){const s=await idb.get('s:'+r.id)||(last?await syncGetStream(r.id):null);if(s)recs.push([s,r.ftp,r.type]);else mis=true}
+    if(mis&&!last)return;
+    state.hrm=null;for(const[s,f,t]of recs)learnHr(s,f,t);save(false);
+  }catch(e){}finally{hrBusy=false}
+}
 /* normale hartslag bij vermogen w; null zolang er te weinig ritten zijn of w buiten wat je al reed valt */
 function hrExpect(w){
-  const m=state.hrm;if(!m||m.rides<3||m.n<20||w<m.lo*.9||w>m.hi*1.1)return null;
+  const m=state.hrm;if(!m||m.v!==2||m.rides<3||m.n<20||w<m.lo*.9||w>m.hi*1.1)return null;
   const d=m.n*m.sxx-m.sx*m.sx;if(d<=0)return null;
   const b=(m.n*m.sxy-m.sx*m.sy)/d,a=(m.sy-b*m.sx)/m.n;
   return b>0&&b<1?a+b*w:null;

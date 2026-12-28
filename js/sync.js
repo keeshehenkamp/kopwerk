@@ -56,6 +56,7 @@ async function syncPull(){
     syncInfo.err='';
   }catch(e){syncInfo.err=$t('Synchroniseren lukte niet.')}
   syncInfo.busy=false;syncInfo.at=Date.now();
+  if(!syncInfo.err)hrRebuild(true);
   /* na de eerste keer ophalen weet de app of je al een schema had (zie acctGate) */
   const first=!syncInfo.pulled;syncInfo.pulled=true;
   if(!P&&(first||ui.view==='profiel'))render();

@@ -274,13 +274,13 @@ function dayCard(d,tk){
     const note=d.adj?`<div class="note moved">${esc(d.adj)}</div>`:d.missed?`<div class="note late">${d.movedTo!=null?$t('{x}, verplaatst naar {dag}',{x:miss,dag:DAYS_L[d.movedTo]}):d.why==='moe'?miss+'. '+$t('De dagen erna zijn lichter.'):miss}</div>`:d.movedFrom!=null?`<div class="note moved">${$t('Verplaatst van {dag}',{dag:DAYS_L[d.movedFrom]})}</div>`:'';
     const lukt=`<button class="btn lab" data-act="openMissed" data-iso="${d.iso}">${I.ban}${$t('Lukt niet')}</button>`;
     const act=d.iso>tk?'':d.missed&&d.why?`<div class="row" style="margin-top:8px"><button class="link small" data-act="undoMissed" data-iso="${d.iso}">${$t('Melding intrekken')}</button></div>${logBtn(d)}`
-      :d.iso===tk&&!d.missed&&!d.own?(canRide()?`<button class="btn pri big lab dstart" data-act="startDay" data-iso="${d.iso}">${I.play}${$t('Start training')}</button>`:'')+`<div class="dacts">${logBtn(d)}${swapBtn(d)}${lukt}</div>`
+      :d.iso===tk&&!d.missed&&!d.own?(canRide()?`<button class="btn pri big lab dstart" data-act="startDay" data-iso="${d.iso}">${I.play}${$t('Start training')}</button>`:noRide())+`<div class="dacts">${logBtn(d)}${swapBtn(d)}${lukt}</div>`
       :`<div class="dacts">${logBtn(d)}${lukt}</div>`;
     return `<button class="wcard day" data-act="openDay" data-iso="${d.iso}"><div class="t"><div><h3>${esc(d.wo.name)}</h3><div class="m">${metaOf(d.wo)}</div>${note}</div><span class="chev">${I.r}</span></div>${profileSVG(d.wo.segs)}</button>
       ${act}`;
   }
   const m=d.health&&d.health.during?(healthWord(d.health.h)==='ziek'?$t('Ziek gemeld'):$t('Geblesseerd gemeld')):d.o.skip?$t('Overgeslagen'):'';
-  return `<div class="wcard day"><h3>${$t('Rustdag')}</h3>${m?`<div class="m">${m}</div>`:''}</div><div class="dacts">${canRide()?`<button class="btn" data-act="vrij">${$t('Vrij rijden')}</button>`:''}</div><div class="row dlinks">${d.iso===tk&&!(d.health&&d.health.during)?`<button class="link small" data-act="openLog" data-iso="${d.iso}">${$t('Al gedaan')}</button>`:''}<button class="link small" data-act="openDay" data-iso="${d.iso}">${$t('Toch trainen')}</button></div>`;
+  return `<div class="wcard day"><h3>${$t('Rustdag')}</h3>${m?`<div class="m">${m}</div>`:''}</div><div class="dacts">${canRide()?`<button class="btn" data-act="vrij">${$t('Vrij rijden')}</button>`:noRide()}</div><div class="row dlinks">${d.iso===tk&&!(d.health&&d.health.during)?`<button class="link small" data-act="openLog" data-iso="${d.iso}">${$t('Al gedaan')}</button>`:''}<button class="link small" data-act="openDay" data-iso="${d.iso}">${$t('Toch trainen')}</button></div>`;
 }
 /* na een geplande training die voorbij is en waarvan de app niets weet: buiten gereden, iets anders gedaan, of niet gedaan.
    Geen vraag als je die dag reed, als je dezelfde training die week op een andere dag deed, of als hij is doorgeschoven.
@@ -417,14 +417,14 @@ function trainingView(){
     <div class="stack">
       <div class="nrow sm"><div class="tacc"><b>${durTxt(w.minutes)}</b><span>${$t('duur')}</span></div><div class="tblue"><b>${w.tss}</b><span>TSS</span></div></div>
       ${woScroll(w)}
-      ${canRide()?`<div class="cta"><button class="btn pri big lab" data-act="startModal">${I.play}${$t('Start training')}</button>${more}</div>`:`<div class="row">${more}</div>`}</div>`}
+      ${canRide()?`<div class="cta"><button class="btn pri big lab" data-act="startModal">${I.play}${$t('Start training')}</button>${more}</div>`:`<div class="row">${more}</div>${noRide()}`}</div>`}
   const why=whyOn(day?day.date:new Date(),w.type);
   return `${back}<div class="head"><div><h1>${esc(w.name)}</h1><p>${title}</p></div></div>
     <div class="stack">
       <div class="nrow sm"><div class="tacc"><b>${durTxt(w.minutes)}</b><span>${$t('duur')}</span></div><div class="tblue"><b>${w.tss}</b><span>TSS</span></div></div>
       ${woScroll(w)}
       ${day&&day.iso<iso(new Date())&&!rideOn(day.iso)?`<div class="card">${sech('tacc',I.done,$t('Hoe ging deze training?'))}${checkBtns(day.iso)}</div>`
-      :canRide()?`<div class="cta"><button class="btn pri big lab" data-act="startModal">${I.play}${$t('Start training')}</button>${swapBtn(day)}<button class="btn" data-act="zwoModal">Zwift</button></div>`:`<div class="noride">${swapBtn(day)}</div>`}
+      :canRide()?`<div class="cta"><button class="btn pri big lab" data-act="startModal">${I.play}${$t('Start training')}</button>${swapBtn(day)}<button class="btn" data-act="zwoModal">Zwift</button></div>`:`<div class="noride">${swapBtn(day)}</div>${noRide()}`}
       <div class="card stack"><p>${esc(w.desc)}</p>${['duur','duurgolf','duuropbouw'].includes(w.type)&&state.profile.maxHr?`<p class="small muted">♥ ${$t('onder {n} bpm',{n:Math.round(state.profile.maxHr*.7)})}</p>`:''}${why?`<details class="why"><summary>${$t('Waarom deze training?')}</summary><p class="small muted" style="margin-top:8px">${esc(why)}</p></details>`:''}${!day&&!isFtpTest(w.type)?`<p><button class="link small" data-act="eigenCopy">${$t('Zelf aanpassen')}</button></p>`:''}</div>
       ${adjust}</div>`;
 }
