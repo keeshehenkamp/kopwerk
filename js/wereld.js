@@ -1556,17 +1556,35 @@ function worldFrame(t){
   /* één fout beeld mag de rit niet stilzetten; blijft het misgaan, dan verder met de cijfers */
   const w=W;try{worldStep(t);w.errs=0}catch(e){console.error(e);w.errs=(w.errs||0)+1;if(w.errs>=10)worldFail(w,e)}
 }
+const slopeAt=(C,d)=>(roadAt(C,d+6).y-roadAt(C,d).y)/6*100;
+/* de route ligt vast: je snelheid volgt uit je vermogen, je gewicht en de helling (met wat traagheid, zoals op een echte fiets) */
+function worldMove(C,dt,run){
+  {const d0=W.dist||0,sl0=(roadAt(C,d0+8).y-roadAt(C,d0).y)/8*100,vt=run?speedFor(dispPower()||0,sl0,W.draft||0):0;
+    W.v=(W.v||0)+(vt-(W.v||0))*Math.min(1,dt*(vt<(W.v||0)?.5:.8));W.dist=d0+W.v*dt*(P.sim?P.speed:1);
+    /* hoogtemeters: wat je op de route omhoog bent gereden */
+    const y=roadAt(C,W.dist).y;if(W.ly!=null&&y>W.ly&&y-W.ly<20)W.climb=(W.climb||0)+y-W.ly;W.ly=y}
+}
+/* zonder ERG, of vrij rijden na de training, voelt de trainer de helling van de route;
+   in windschaduw krijgt hij ook minder windweerstand */
+function worldGrade(C,d,run){
+  if(ble.cp&&!P.sim&&run&&(P.free||!P.erg)){const g=clamp(Math.round(slopeAt(C,d)*2)/2,-10,20),cw=Math.round(51*(1-(W.draft||0))/3)*3;
+    if((g!==W.gs||cw!==W.gcw||P.gear!==W.gg)&&now()-(W.gt||0)>1000){setGrade(g,cw,P.gear);W.gs=g;W.gcw=cw;W.gg=P.gear;W.gt=now()}}
+}
+/* tabblad verborgen (js/player.js, tick): geen beeld, wel afstand, helling en finish */
+function worldHidden(dt){
+  if(!W||!W.C||W.loading||W.el.hidden)return;
+  const C=W.C;for(let r=dt;r>0;r-=.25)worldMove(C,Math.min(r,.25),true);
+  worldGrade(C,W.dist,true);
+  if(P.vrij&&P.wo.laps&&W.dist-12>=P.wo.laps*C.L)return finishRide();
+  finishWatch(C,W.dist);
+}
 function worldStep(t){
   if(W.C.route.id!==routeId()){if(!dzHoogteKlaar(routeId())){dzLoadHoogte(dzHoogteVan(routeId()));return}worldBuild()}
   const dt=clamp((t-W.last)/1000,0,.1);W.last=t;const C=W.C,T=T3;
   /* haalt de laptop geen ~42 beelden per seconde, dan iets minder scherp tekenen */
   if(!W.lite&&dt>0&&dt<.1){const f=W.perf||(W.perf={n:0,s:0});f.n++;f.s+=dt;if(f.n>=150){const pr=W.ren.getPixelRatio();if(f.s/f.n>1/42&&pr>1){const np=Math.max(1,pr-.25);W.ren.setPixelRatio(np);if(W.comp)W.comp.setPixelRatio(np);W.fit()}f.n=0;f.s=0}}
   const run=P.mode==='run'&&!P.auto,rate=run?(P.sim?P.speed:1):0;
-  /* de route ligt vast: je snelheid volgt uit je vermogen, je gewicht en de helling (met wat traagheid, zoals op een echte fiets) */
-  {const d0=W.dist||0,sl0=(roadAt(C,d0+8).y-roadAt(C,d0).y)/8*100,vt=run?speedFor(dispPower()||0,sl0,W.draft||0):0;
-    W.v=(W.v||0)+(vt-(W.v||0))*Math.min(1,dt*(vt<(W.v||0)?.5:.8));W.dist=d0+W.v*dt*(P.sim?P.speed:1);
-    /* hoogtemeters: wat je op de route omhoog bent gereden */
-    const y=roadAt(C,W.dist).y;if(W.ly!=null&&y>W.ly&&y-W.ly<20)W.climb=(W.climb||0)+y-W.ly;W.ly=y}
+  worldMove(C,dt,run);
   const d=W.dist,p=roadAt(C,d);
   const pos=Math.min(P.pos,P.total-1),tgt=P.free?0:tgtAt(pos),pw=dispPower();
   /* De tempomaker trekt rustig op: in de eerste acht seconden van een blok telt een achterstand maar geleidelijk mee
@@ -1575,16 +1593,13 @@ function worldStep(t){
   let dev=pw==null||!tgt?0:clamp(pw/tgt-1,-.3,.3);if(dev<0)dev*=clamp(into/8,0,1);
   const want=P.mode==='ready'?4:clamp(2-dev*150,-2.5,45);
   {const st=(want-W.gap)*Math.min(1,dt*.5*tsG);W.gap+=clamp(st,-1.6*dt*tsG,.85*dt*tsG)}
-  const slope=dd=>(roadAt(C,dd+6).y-roadAt(C,dd).y)/6*100;
+  const slope=dd=>slopeAt(C,dd);
   const lane=(R,dd,off,cad,spd,stand)=>{const q=roadAt(C,dd);R.g.position.set(q.x+Math.cos(q.h)*off,q.y,q.z+Math.sin(q.h)*off);R.g.rotation.y=-q.h;
     const q2=roadAt(C,dd+3);R.g.rotation.x=Math.atan2(q2.y-q.y,3);R.g.rotation.z=clamp(-q.k*spd*spd*.012,-.25,.25);poseRider(R,dt,cad,spd,stand,clamp(-roadAt(C,dd+14).k*14,-.45,.45),spd/(P.sim?Math.max(1,Math.min(P.speed,3)):1)*3.6)};
   const spd=W.v*(P.sim?Math.min(P.speed,3):1);
   /* in een versnelde demo (10x, 60x) moet alles wat 'met traagheid volgt' even zoveel sneller volgen, anders blijft het achter */
   const tS=P.sim&&run?Math.max(1,P.speed):1,step=W.lastD!=null&&Math.abs(d-W.lastD)<80?d-W.lastD:0;
-  /* zonder ERG, of vrij rijden na de training, voelt de trainer de helling van de route */
-  /* in windschaduw krijgt de trainer ook minder windweerstand */
-  if(ble.cp&&!P.sim&&run&&(P.free||!P.erg)){const g=clamp(Math.round(slope(d)*2)/2,-10,20),cw=Math.round(51*(1-(W.draft||0))/3)*3;
-    if((g!==W.gs||cw!==W.gcw||P.gear!==W.gg)&&now()-(W.gt||0)>1000){setGrade(g,cw,P.gear);W.gs=g;W.gcw=cw;W.gg=P.gear;W.gt=now()}}
+  worldGrade(C,d,run);
   if(P.vrij&&run&&P.wo.laps&&d-12>=P.wo.laps*C.L){finishRide();return}
   const cad=now()-live.tP<3000&&live.cad?live.cad:0,seg=P.wo.segs[segAt(pos)];
   /* uit het zadel bij steile stukken en harde inspanningen */

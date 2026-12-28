@@ -139,6 +139,8 @@ function tick(){
       let guard=0;
       while(P&&P.mode==='run'&&P.rec.p.length<Math.floor(P.clock)&&guard++<600)stepSecond();
       if(!P||P.mode!=='run')return;
+      /* 3D tekent niets in een verborgen tabblad: daar rijdt de fietser hier verder */
+      if(document.hidden&&typeof worldHidden==='function'){worldHidden(dt);if(!P||P.mode!=='run')return}
       if(ble.cp&&!P.sim){
         if(P.erg&&!P.free){const w=tgtAt(Math.min(P.pos,P.total-1));if(w!==P.sent){setPower(w);P.sent=w}}
       }
@@ -239,7 +241,7 @@ function playerHTML(){
     return `<polygon${x1-x0<8?' class="n"':''} points="${x0.toFixed(1)},100 ${x0.toFixed(1)},${y0.toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)} ${x1.toFixed(1)},100" fill="var(--z${zoneOf((s.a+s.b)/2*B)})"/>`}).join('');
   /* de hele training als balk; wat je al reed iets lichter */
   const chartIn=`<svg viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="${$t('Verloop van de training')}">${polys}<rect id="p-past" x="0" y="0" width="0" height="100"/><polyline id="p-trace" points=""/><line id="p-cur" x1="0" x2="0" y1="0" y2="100"/></svg>`;
-  const tr=ble.on?`<span class="dotst on"></span>${esc(ble.name)}`:`<span class="dotst"></span>${$t('Geen trainer gekoppeld')}`;
+  const tr=ble.on?`<span class="dotst on"></span>${esc(ble.name)}`:ble.lost?`<span class="dotst"></span>${$t('{naam} verbinden…',{naam:esc(ble.name)})}`:`<span class="dotst"></span>${$t('Geen trainer gekoppeld')}`;
   const hr=ble.hrOn?`<span class="dotst on"></span>${esc(ble.hrName)}`:ble.hrBusy?`<span class="dotst"></span>${$t('{naam} verbinden…',{naam:esc(ble.hrName)})}`:'';
   const status=P.sim?(/demo/i.test(w.name)?'':`<span class="badge">${$t('Demo')}</span>`):!navigator.bluetooth&&!ble.on?'':`<span class="small muted">${tr}${hr?' &nbsp; '+hr:''}</span>`;
   /* voor de start: weergave, route, vrij/samen rijden, trainer koppelen en starten */
@@ -275,6 +277,7 @@ function playerHTML(){
       </div>
       <div class="row">
         ${P.auto?`<span class="badge">${$t('Gepauzeerd: begin met trappen')}</span>`:''}
+        ${navigator.bluetooth&&!P.sim&&!ble.on?`<button class="btn" data-act="connect">${$t('Trainer koppelen')}</button>`:''}
         ${navigator.bluetooth&&!P.sim&&!ble.hrOn?pib('connectHr','hart',$t('Hartslagmeter koppelen')):''}
         ${gearOn()?`<span class="gears">${pib('shift','licht',$t('Lichter schakelen (pijl omlaag)'),' data-d="-1"')}<span class="num" title="${$t('Versnelling, 1 is de lichtste')}"><i>${$t('Versn.')}</i> <b class="pgear">${P.gear}</b></span>${pib('shift','zwaar',$t('Zwaarder schakelen (pijl omhoog)'),' data-d="1"')}</span>`:''}
         ${P.free?'':`${plb('repeat','herhaal',$t('Herhalen'),$t('Dit blok herhalen'),' id="p-repeat" hidden')}${plb('blockMore','','+30 s',$t('Dit blok 30 seconden langer'),' data-s="30"')}${plb('blockMore','',$t('+1 min'),$t('Dit blok een minuut langer'),' data-s="60"')}`}

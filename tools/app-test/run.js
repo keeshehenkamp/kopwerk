@@ -38,13 +38,15 @@ const TXT={nl:{welkom:/Welkom bij Kopwerk/,vandaag:/Vandaag/,kalender:/Deze week
   en:{welkom:/Welcome to Kopwerk/,vandaag:/Today/,kalender:/This week/,lib:/Workouts/,voortgang:/Progress/,profiel:/Profile/,gestopt:/Ride stopped/},
   es:{welkom:/bienvenida a Kopwerk/,vandaag:/Hoy/,kalender:/Esta semana/,lib:/Entrenamientos/,voortgang:/Progreso/,profiel:/Perfil/,gestopt:/Salida detenida/}};
 const LOC={nl:'nl-NL',en:'en-GB',es:'es-ES'};
-async function nieuw(browser,soort,thema,taal='nl'){
+async function nieuw(browser,soort,thema,taal='nl',bt='leeg'){
   const tel=soort==='telefoon',locale=LOC[taal];
   const ctx=await browser.newContext(tel?{viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,colorScheme:thema,locale,timezoneId:'Europe/Amsterdam'}
     :{viewport:{width:1366,height:850},colorScheme:thema,acceptDownloads:true,locale:'nl-NL',timezoneId:'Europe/Amsterdam'});
   const tag=`${soort}, ${thema}${taal==='nl'?'':', '+taal}`,log=[];
   /* Chrome op Android en op de laptop heeft Web Bluetooth; headless Chromium niet. Zonder trainer koppelen we niets, dus een lege stand-in is genoeg. */
-  await ctx.addInitScript(()=>{if(!navigator.bluetooth)Object.defineProperty(navigator,'bluetooth',{value:{requestDevice:()=>Promise.reject(new DOMException('test','NotFoundError')),getAvailability:()=>Promise.resolve(true)}})});
+  if(bt==='nep')await ctx.addInitScript(nepTrainer);
+  else if(bt==='geen')await ctx.addInitScript(()=>{try{delete Navigator.prototype.bluetooth}catch(e){}});
+  else await ctx.addInitScript(()=>{if(!navigator.bluetooth)Object.defineProperty(navigator,'bluetooth',{value:{requestDevice:()=>Promise.reject(new DOMException('test','NotFoundError')),getAvailability:()=>Promise.resolve(true)}})});
   await ctx.route('**/*',async r=>{const u=new URL(r.request().url());
     if(u.origin+'/'!==BASE){if(!ALLOW_EXT.test(u.href))log.push('verzoek naar buiten: '+u.href.slice(0,90));return r.abort()}
     let f=path.join(ROOT,decodeURIComponent(u.pathname));if(f.endsWith(path.sep))f+='index.html';
@@ -56,6 +58,21 @@ async function nieuw(browser,soort,thema,taal='nl'){
   p.on('dialog',d=>{log.push('venster: '+d.message());d.dismiss()});
   await p.goto(BASE+'index.html?test'+(taal==='nl'?'':'&taal='+taal));await p.waitForTimeout(800);
   return {ctx,p,log,tag,tel,taal};
+}
+/* Een nagebootste trainer (FTMS) die vermogen stuurt en op commando wegvalt (NEP.weg) en terugkomt (NEP.terug). */
+function nepTrainer(){
+  const N=window.NEP={ok:true,w:150,ctl:[],ibd:null};
+  class Kar extends EventTarget{
+    constructor(k){super();this.k=k}
+    async startNotifications(){if(this.k===0x2ad2)N.ibd=this}
+    async writeValueWithResponse(v){N.ctl.push([...v])}
+  }
+  N.stuur=()=>{if(!N.ok||!N.ibd)return;const b=new DataView(new ArrayBuffer(8));b.setUint16(0,68,true);b.setUint16(4,176,true);b.setInt16(6,N.w,true);N.ibd.value=b;N.ibd.dispatchEvent(new Event('characteristicvaluechanged'))};
+  setInterval(()=>{if(!N.stil)N.stuur()},250);
+  const dev=new EventTarget(),srv={getPrimaryService:async()=>({getCharacteristic:async k=>new Kar(k)})};
+  dev.name='Neptrainer';dev.gatt={connect:async()=>{if(!N.ok)throw new Error('buiten bereik');return srv},disconnect(){}};
+  N.weg=()=>{N.ok=false;dev.dispatchEvent(new Event('gattserverdisconnected'))};N.terug=()=>{N.ok=true};
+  Object.defineProperty(navigator,'bluetooth',{configurable:true,value:{requestDevice:async()=>dev}});
 }
 const klik=async(p,sel,wacht=500)=>{const ok=await p.evaluate(s=>{const e=document.querySelector(s);if(!e)return false;e.click();return true},sel);if(!ok)throw new Error('niet gevonden: '+sel);await p.waitForTimeout(wacht)};
 const heeft=(p,s)=>p.evaluate(s=>!!document.querySelector(s),s);
@@ -207,6 +224,74 @@ async function profiel(S){
   if(!S.tel){const [dl]=await Promise.all([p.waitForEvent('download',{timeout:5000}).catch(()=>null),klik(p,'[data-act=backup]',600)]);if(!dl)throw new Error('back-up downloaden geeft geen bestand')}
 }
 
+/* rijden met de nagebootste trainer, in cijfers of in 3D */
+async function rijMetTrainer(p,drieD){
+  await p.evaluate(d=>{setView3d(d);openPlayer(eigenWo({id:'t',name:'Test',items:[{k:'blok',s:3600,p:65,q:0,c:0}]}))},drieD);
+  if(drieD&&!await wachtOp(p,()=>typeof W!=='undefined'&&W&&W.C&&W.ready,40000))throw new Error('3D-wereld laadt niet');
+  await p.evaluate(()=>connectTrainer());await p.evaluate(()=>startRide(false));
+  if(!await wachtOp(p,()=>P.mode==='run'&&P.rec.p.length>=2,40000))throw new Error('rit met trainer start niet: '+JSON.stringify(await p.evaluate(()=>({m:P.mode,auto:P.auto,n:P.rec.p.length,zero:P.zero,on:ble.on,tp:now()-live.tP,msg:ui.bleMsg}))));
+}
+async function trainerWeg(S){
+  const {p}=S;await rijMetTrainer(p,false);
+  await p.evaluate(()=>NEP.weg());await p.waitForTimeout(500);
+  if(await p.evaluate(()=>P.mode)!=='pause')throw new Error('rit pauzeert niet als de trainer wegvalt');
+  if(!await heeft(p,'[data-act=connect]'))throw new Error('geen knop om de trainer tijdens de rit weer te koppelen');
+  await beeld(S,'23 trainer weg');
+  /* langer weg dan de twaalf seconden waarna de app het vroeger opgaf */
+  await p.waitForTimeout(16000);await p.evaluate(()=>{NEP.ctl=[];NEP.terug()});
+  if(!await wachtOp(p,()=>ble.on,9000))throw new Error('trainer die na 16 seconden terugkomt wordt niet opnieuw verbonden');
+  if(!await wachtOp(p,()=>P.mode==='run'&&NEP.ctl.some(c=>c[0]===5),3000))throw new Error('rit gaat niet vanzelf verder na opnieuw verbinden');
+  /* zelf gepauzeerd blijft gepauzeerd */
+  await p.evaluate(()=>{actions.pause();NEP.weg();NEP.terug()});
+  if(!await wachtOp(p,()=>ble.on,9000))throw new Error('trainer niet opnieuw verbonden tijdens een pauze');
+  await p.waitForTimeout(400);if(await p.evaluate(()=>P.mode)!=='pause')throw new Error('een eigen pauze wordt opgeheven door opnieuw verbinden');
+  /* zelf koppelen tijdens het wachten */
+  await p.evaluate(()=>{actions.pause();NEP.weg()});await p.evaluate(()=>{NEP.terug();return connectTrainer()});
+  if(!await p.evaluate(()=>ble.on&&P.mode==='run'))throw new Error('zelf opnieuw koppelen tijdens de rit werkt niet');
+}
+/* Verborgen tabblad: Chrome laat de klok nog maar één keer per minuut lopen, de trainer blijft wel sturen. Tien minuten versneld. */
+async function achtergrond(S){
+  const {p}=S;
+  for(const drieD of [false,true]){
+    await rijMetTrainer(p,drieD);
+    const r=await p.evaluate(()=>{
+      Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});
+      clearInterval(P.timer);NEP.stil=true;const echt=performance.now.bind(performance),n0=P.rec.p.length,d0=W&&W.dist||0,p0=P.dist||0;let plus=0;performance.now=()=>echt()+plus;
+      for(let i=1;i<=2400;i++){plus+=250;NEP.stuur();if(i%240===0)tick()}
+      const uit={sec:P.rec.p.length-n0,wereld:(W&&W.dist||0)-d0,vlak:(P.dist||0)-p0};
+      delete performance.now;delete document.hidden;NEP.stil=false;P.last=now();return uit});
+    if(r.sec<595||r.sec>605)throw new Error(`${drieD?'3D':'cijfers'}: van 600 seconden op de achtergrond ${r.sec} geteld`);
+    if(drieD&&!(r.wereld>500))throw new Error('3D: de fietser staat stil op de achtergrond ('+Math.round(r.wereld)+' m)');
+    if(drieD){await p.waitForTimeout(1500);if(!await p.evaluate(()=>W&&W.C&&!W.errs))throw new Error('3D hapert na terugkomst')}
+    await p.evaluate(()=>{clearInterval(P.timer);P=null;render()});await p.waitForTimeout(300);
+  }
+}
+/* De oude hartslaglijn (met buitenritten erin) mag nooit meer tellen, ook niet als van een rit de meetgegevens ontbreken */
+async function hartslaglijn(S){
+  const {p}=S;
+  await p.evaluate(async()=>{
+    for(let i=1;i<=6;i++){const d=addDays(new Date(),-i*2),id='h'+i;state.rides.push({id,date:iso(d),ts:d.getTime(),name:'Duur',type:'duur',dur:2400,planned:2400,ftp:200,avgP:130,np:130,IF:.65,tss:30,avgHr:130,zones:[0,2400,0,0,0,0,0],best:{3600:0},laps:[],rpe:4,adj:true});
+      /* van de eerste rit ontbreken de metingen */
+      if(i>1){const q=[...Array(2400)].map((_,s)=>s<1200?120:140);await idb.put('s:'+id,{p:q,hr:q.map(w=>w*.5+75),cad:q.map(()=>90),tgt:q})}}
+    /* oude lijn: 116 slagen bij 130 W */
+    state.hrm={sx:0,sy:0,sxx:0,sxy:0,n:0,rides:9,lo:100,hi:160};for(let w=100;w<=160;w++){const m=state.hrm,h=w*.5+51;m.n++;m.sx+=w;m.sy+=h;m.sxx+=w*w;m.sxy+=w*h}
+    save(false)});
+  if(await p.evaluate(()=>hrExpect(130))!=null)throw new Error('de oude hartslaglijn telt nog mee');
+  await p.reload();await p.waitForTimeout(1200);
+  const h=await p.evaluate(()=>({v:state.hrm&&state.hrm.v,e:hrExpect(130)}));
+  if(h.v!==2||!h.e||Math.abs(h.e-140)>4)throw new Error('hartslaglijn niet opnieuw opgebouwd: '+JSON.stringify(h));
+}
+/* iPhone-website: geen Bluetooth, dus geen startknop, maar wel waar je dan rijdt */
+async function zonderBluetooth(S){
+  const {p}=S;
+  if(await p.evaluate(()=>canRide()))throw new Error('de test heeft toch Bluetooth');
+  await klik(p,'[data-act=nav][data-v=vandaag]');if(!await heeft(p,'.norid'))throw new Error('Home zegt niet waar je kunt rijden');
+  await beeld(S,'24 zonder bluetooth');
+  await klik(p,'[data-act=nav][data-v=lib]');await klik(p,'[data-act=openWo]',600);if(!await heeft(p,'.norid'))throw new Error('training zegt niet waar je kunt rijden');
+}
+/* deze stappen vragen een eigen browser: soort, naam, stap, soort Bluetooth */
+const LOS=[['laptop','trainer valt weg',trainerWeg,'nep'],['laptop','op de achtergrond',achtergrond,'nep'],['laptop','hartslaglijn',hartslaglijn,'leeg'],['telefoon','zonder bluetooth',zonderBluetooth,'geen']];
+
 const STAPPEN=[['instellen',instellen],['schermen',schermen],['training bekijken',trainingBekijken],['demo in cijfers',S=>demoRit(S,false)],
   ['demo in 3D',S=>demoRit(S,true),{laptop:1}],['vrij rijden',vrijRijden],['afronden',afronden],['importeren',importeren],
   ['voortgang',voortgang],['eigen training',eigenTraining],['plannen',plannen],['profiel',profiel]];
@@ -222,6 +307,7 @@ async function vertaald(S){
   const browser=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   const runs=[['telefoon','light'],['laptop','light'],['telefoon','dark'],['laptop','dark'],['telefoon','light','en'],['laptop','dark','es']];
   for(const [soort,thema,taal='nl'] of runs){
+    if(only.length&&only.every(n=>LOS.some(l=>l[1]===n)))break;
     const S=await nieuw(browser,soort,thema,taal);
     const stappen=taal==='nl'?STAPPEN:STAPPEN.filter(([n])=>TAALSTAPPEN.includes(n)).concat([['vertaald',vertaald]]);
     for(const [naam,fn,o] of stappen){
@@ -236,6 +322,16 @@ async function vertaald(S){
     }
     await S.ctx.close();
   }
+  /* naast elkaar, behalve de stap met de 3D-wereld: die houdt de hele machine bezig */
+  const los=async([soort,naam,fn,bt])=>{
+    if(only.length&&!only.includes(naam))return;
+    const S=await nieuw(browser,soort,'light','nl',bt);
+    try{await instellen(S);await fn(S)}catch(e){fouten.push(`${S.tag} · ${naam}: ${e.message}`);await beeld(S,'FOUT '+naam)}
+    for(const l of S.log)fouten.push(`${S.tag} · ${naam}: ${l}`);
+    gedaan.push(`${S.tag} · ${naam}`);await S.ctx.close();
+  };
+  await Promise.all(LOS.filter(l=>l[2]!==achtergrond).map(los));
+  for(const l of LOS)if(l[2]===achtergrond)await los(l);
   await browser.close();
   console.log(fouten.length?`FOUT (${fouten.length})\n`+[...new Set(fouten)].join('\n'):'ALLES GOED');
   if(opmerkingen.length)console.log('\nOpmerkingen (geen fout):\n'+opmerkingen.join('\n'));

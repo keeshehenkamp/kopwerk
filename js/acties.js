@@ -369,7 +369,7 @@ const actions={
   samenLeave(){samenStop()},
   samenCopy(){samenCopy()},
   samenGo(){samenGo()},
-  pause(){if(!P||P.end)return;if(P.mode==='run')P.mode='pause';else if(P.mode==='pause'){P.mode='run';P.last=now();P.sent=-1}P.stopArm=false;renderPlayer()},
+  pause(){if(!P||P.end)return;if(P.mode==='run')P.mode='pause';else if(P.mode==='pause'){P.mode='run';P.last=now();P.sent=-1}P.lostPause=false;P.stopArm=false;renderPlayer()},
   /* hoe je je vandaag voelt: nog een keer tikken haalt het weg; oude dagen hoeven niet bewaard */
   feel(d){const k=iso(new Date()),f=state.feel=state.feel||{};for(const x of Object.keys(f))if(x<iso(addDays(new Date(),-14)))delete f[x];
     if(f[k]===d.v)delete f[k];else f[k]=d.v;save();render();const w=planWeek(state,mondayOf(new Date()),new Date()).days.find(x=>x.iso===k);if(w&&w.adj)toast(w.adj)},
@@ -382,7 +382,7 @@ const actions={
   endRpe(d){if(!P||!P.end)return;P.end.rpe=P.end.rpe===+d.n?null:+d.n;renderPlayer()},
   async endSave(d,el){if(!P||!P.end||P.mode==='done')return;const n=P.end.rpe,sim=P.sim;
     /* opslaan rekent het schema door en kan op een trage telefoon even duren: laten zien dat er iets gebeurt */
-    if(el){el.disabled=true;el.textContent='Opslaan…'}
+    if(el){el.disabled=true;el.textContent=$t('Opslaan…')}
     await finishRide();if(n&&!sim&&ui.view==='ride')actions.rpe({n})},
   endResume(){if(!P||!P.end)return;const e=P.end;P.end=null;P.endDone=P.endDone||e.why==='finish';
     if(e.why==='finish'&&!P.free)enterFree();P.mode='run';P.last=now();P.sent=-1;if(P.free&&ble.cp&&!P.sim)simResend();renderPlayer()},
@@ -457,15 +457,7 @@ window.addEventListener('beforeunload',e=>{if(P&&(P.mode==='run'||P.mode==='paus
     }
     if(ch){save(false);if(!P)render()}
   }catch(e){}
-  /* je hartslaglijn opnieuw opbouwen uit alleen je trainerritten (tot december 2026 telden buitenritten mee, zie learnHr);
-     staat een rit nog niet op dit apparaat, dan een volgende keer */
-  try{
-    if(state.hrm&&state.hrm.v!==2){
-      const l=state.rides.filter(r=>!r.sim&&!r.manual&&!r.noPower&&hrIndoor(r.type)).sort((a,b)=>(a.ts||0)-(b.ts||0)),recs=[];
-      for(const r of l){const s=await idb.get('s:'+r.id);if(!s)break;recs.push([s,r.ftp,r.type])}
-      if(recs.length===l.length){state.hrm=null;for(const[s,f,t]of recs)learnHr(s,f,t);save(false)}
-    }
-  }catch(e){}
+  await hrRebuild(!CONFIG.firebase);
   try{const a=await idb.get('active');if(a&&a.rec&&a.rec.p&&a.rec.p.length>=60&&a.wo){ui.pending=a;if(!P)render()}}catch(e){}
   checkVersion();
   hkInit();

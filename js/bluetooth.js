@@ -1,15 +1,21 @@
 'use strict';
 /* ================= bluetooth ================= */
 const live={power:null,cad:null,hr:null,tP:0,tH:0,hist:[]};
-const ble={dev:null,cp:null,queue:Promise.resolve(),name:'',on:false,hrDev:null,hrName:'',hrOn:false,hrBusy:false,hrTry:0,crank:null,busy:false};
+const ble={dev:null,cp:null,queue:Promise.resolve(),name:'',on:false,hrDev:null,hrName:'',hrOn:false,hrBusy:false,hrTry:0,crank:null,busy:false,lost:false,tTry:0};
 const now=()=>performance.now();
 const NO_BLE=$t('Deze browser ondersteunt geen Bluetooth. Open Kopwerk in Chrome of Edge op je laptop.');
 /* rijden kan alleen met Web Bluetooth; op een telefoon of tablet zonder Bluetooth tonen we geen startknoppen */
 const canRide=()=>!!navigator.bluetooth||!matchMedia('(pointer:coarse)').matches;
+/* in plaats van de startknop: waar je dan wel kunt rijden (elke browser op iPhone en iPad mist Bluetooth, ook Chrome) */
+const isIos=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1);
+const noRide=()=>canRide()?'':`<p class="small muted norid">${isIos()?$t('Rijden doe je in de Kopwerk-app, of in Chrome op je laptop.'):$t('Rijden doe je op je laptop, in Chrome of Edge.')}</p>`;
 function onPower(w,cad){
   const t=now();live.power=Math.max(0,w);live.tP=t;
   if(cad!=null)live.cad=cad;
   live.hist.push({t,p:live.power});while(live.hist.length&&t-live.hist[0].t>3000)live.hist.shift();
+  /* in een verborgen tabblad laat Chrome de klok van de player na vijf minuten nog maar één keer per minuut lopen;
+     de trainer blijft wel sturen, dus dan houdt die de rit aan de gang */
+  if(P&&P.mode==='run'&&!P.sim&&t-P.last>=900)tick();
 }
 function parseIBD(dv){
   try{
@@ -54,7 +60,8 @@ const gearK=n=>Math.pow(1.065,n-GEAR0);
 function setGrade(pct,cw=51,gear=GEAR0){const k=gearK(gear);pct=k*(pct+.4)-.4;cw*=k*k*k;
   const b=new DataView(new ArrayBuffer(7));b.setUint8(0,0x11);b.setInt16(1,0,true);b.setInt16(3,Math.round(clamp(pct,-40,40)*100),true);b.setUint8(5,40);b.setUint8(6,clamp(Math.round(cw),0,255));cpWrite(new Uint8Array(b.buffer))}
 async function setupTrainer(server){
-  ble.cp=null;ble.crank=null;let ok=false;
+  /* een opdracht die bij het wegvallen bleef hangen mag de nieuwe verbinding niet ophouden */
+  ble.cp=null;ble.crank=null;ble.queue=Promise.resolve();let ok=false;
   try{
     const ftms=await server.getPrimaryService(0x1826);
     const ibd=await ftms.getCharacteristic(0x2ad2);
@@ -90,25 +97,46 @@ async function connectTrainer(){
     const dev=await navigator.bluetooth.requestDevice({
       filters:[{services:[0x1826]},{services:[0x1818]},{namePrefix:'Zwift'},{namePrefix:'KICKR'},{namePrefix:'Wahoo'},{namePrefix:'Tacx'}],
       optionalServices:[0x1826,0x1818,0x180d]});
-    ble.dev=dev;ble.name=dev.name||'Trainer';
+    /* zelf gekozen: het automatisch opnieuw verbinden stopt, en een andere trainer laten we los */
+    ble.tTry++;ble.lost=false;
+    if(ble.dev&&ble.dev!==dev){ble.dev.removeEventListener('gattserverdisconnected',onTrainerLost);try{ble.dev.gatt.disconnect()}catch(_){}}
+    ble.on=false;ble.dev=dev;ble.name=dev.name||'Trainer';
     dev.addEventListener('gattserverdisconnected',onTrainerLost);
-    const server=await dev.gatt.connect();
-    await setupTrainer(server);
-    ble.on=true;
+    await linkTrainer(dev);
+    trainerBack();
     if(!ble.cp)ui.bleMsg=$t('Verbonden, maar deze trainer laat zich niet aansturen. Je ziet wel je vermogen; de weerstand regel je zelf.');
   }catch(e){ui.bleMsg=bleError(e);if(ble.dev&&!ble.on){try{ble.dev.gatt.disconnect()}catch(_){}}}
-  ble.busy=false;renderPlayer();
+  ble.busy=false;
+  /* de melding staat op het startscherm; tijdens de rit kort in beeld */
+  if(ui.bleMsg&&P&&P.mode!=='ready')toast(ui.bleMsg);
+  renderPlayer();
 }
+async function linkTrainer(dev){await inTime((async()=>setupTrainer(await dev.gatt.connect()))(),20000)}
+/* weer verbonden: doelvermogen of helling opnieuw sturen, en verder als de rit alleen door het wegvallen stilstond */
+function trainerBack(){
+  ble.on=true;ble.lost=false;if(!P)return;
+  P.sent=-1;if(P.mode==='pause'&&P.lostPause&&!P.end){P.mode='run';P.last=now();P.zero=0}
+  P.lostPause=false;
+  if(P.mode!=='ready'&&!P.end&&(P.free||!P.erg))simResend();
+}
+/* trainer weg: een paar minuten lang zelf opnieuw verbinden; ondertussen staat de knop om te koppelen op het rijscherm */
 async function onTrainerLost(){
   if(!ble.on)return;
-  ble.on=false;ble.cp=null;
-  if(P&&P.mode==='run'){P.mode='pause';toast($t('Verbinding met de trainer verbroken. De training is gepauzeerd.'))}
+  const dev=ble.dev,ctl=!!ble.cp,n=++ble.tTry;
+  ble.on=false;ble.cp=null;ble.lost=true;
+  if(P&&!P.sim&&P.mode==='run'){P.mode='pause';P.lostPause=true;toast($t('Verbinding met de trainer verbroken. De training is gepauzeerd.'))}
   renderPlayer();
-  for(let i=0;i<6&&ble.dev&&!ble.on;i++){
-    await new Promise(r=>setTimeout(r,2000));
-    try{const s=await ble.dev.gatt.connect();await setupTrainer(s);ble.on=true;if(P)P.sent=-1;toast($t('Trainer opnieuw verbonden.'))}catch(e){}
+  for(let i=0;i<45&&n===ble.tTry;i++){
+    await wait(i<5?2000:5000);
+    if(n!==ble.tTry)return;
+    try{
+      await linkTrainer(dev);if(n!==ble.tTry)return;
+      /* wel vermogen maar geen besturing, terwijl die er eerst was: nog eens proberen */
+      if(ctl&&!ble.cp&&i<5){dev.gatt.disconnect();continue}
+      trainerBack();toast($t('Trainer opnieuw verbonden.'));return renderPlayer();
+    }catch(e){}
   }
-  renderPlayer();
+  if(n===ble.tTry){ble.lost=false;renderPlayer()}
 }
 /* hartslagmeting (0x2a37): bit 0 van de vlaggen zegt of de waarde 1 of 2 bytes is; 0 betekent geen contact.
    Bit 2 zegt dat de meter huidcontact meldt, bit 1 of er contact is: zonder contact (een droge of losse borstband)

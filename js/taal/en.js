@@ -1200,6 +1200,8 @@ Object.assign(TAAL.en,{
 
 /* js/samen.js */
 Object.assign(TAAL.en,{
+"Rijden doe je in de Kopwerk-app, of in Chrome op je laptop.":"Riding works in the Kopwerk app, or in Chrome on your laptop.",
+"Opslaan…":"Saving…",
 "Rijden doe je op je laptop, in Chrome of Edge.":"Riding works on your laptop, in Chrome or Edge.",
 "Log eerst in om samen te rijden.":"Sign in first to ride together.",
 "Een code heeft zes letters of cijfers.":"A code has six letters or digits.",
